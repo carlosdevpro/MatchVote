@@ -2,135 +2,36 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 // =====================================
-// TYPES
+// SHARED COMPONENTS
 // =====================================
 
-type Role = "manager" | "parent";
-
-type VotingStatus = "waiting" | "open" | "closed" | "cancelled";
-
-type Votes = Record<string, string>;
-
-type Confirmation = "close" | "cancel" | "publish" | null;
+import ActionButton from "../components/ActionButton";
+import ParticipationCard from "../components/ParticipationCard";
+import PlayerSelection from "../components/PlayerSelection";
 
 // =====================================
-// TEMPORARY DATA
+// TEMPORARY DEVELOPMENT DATA
 // =====================================
 
-const players = ["Player 1", "Player 2", "Player 3", "Player 4", "Player 5"];
-
-const parents = [
-  "Parent 1",
-  "Parent 2",
-  "Parent 3",
-  "Parent 4",
-  "Parent 5",
-  "Parent 6",
-  "Parent 7",
-  "Parent 8",
-  "Parent 9",
-  "Parent 10",
-];
+import { demoFixture, parents, players } from "../constants/demoData";
 
 // =====================================
-// REUSABLE BUTTON COMPONENT
+// SHARED TYPES
 // =====================================
 
-type ButtonProps = {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  colour?: string;
-};
-
-function ActionButton({
-  label,
-  onPress,
-  disabled = false,
-  colour = "#166534",
-}: ButtonProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={[
-        styles.actionButton,
-        { backgroundColor: colour },
-        disabled && styles.disabledButton,
-      ]}
-    >
-      <Text style={styles.buttonText}>{label}</Text>
-    </Pressable>
-  );
-}
+import type { Confirmation, Role, Votes, VotingStatus } from "../types";
 
 // =====================================
-// REUSABLE PARTICIPATION COMPONENT
+// VOTING CALCULATIONS
 // =====================================
 
-type ParticipationProps = {
-  totalVotes: number;
-  totalParents: number;
-};
-
-function ParticipationCard({ totalVotes, totalParents }: ParticipationProps) {
-  const percentage =
-    totalParents > 0 ? Math.round((totalVotes / totalParents) * 100) : 0;
-
-  return (
-    <View style={styles.card}>
-      <Text style={styles.heading}>Parent participation</Text>
-
-      <View style={styles.resultHeader}>
-        <Text style={styles.statNumber}>
-          {totalVotes}/{totalParents}
-        </Text>
-
-        <Text style={styles.percentage}>{percentage}%</Text>
-      </View>
-
-      <View style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: `${percentage}%` }]} />
-      </View>
-
-      <Text style={styles.footer}>
-        {totalParents - totalVotes} parents yet to vote
-      </Text>
-    </View>
-  );
-}
-
-// =====================================
-// REUSABLE PLAYER SELECTION
-// =====================================
-
-type PlayerSelectionProps = {
-  selected: string | null;
-  onSelect: (player: string) => void;
-};
-
-function PlayerSelection({ selected, onSelect }: PlayerSelectionProps) {
-  return (
-    <View>
-      {players.map((player) => (
-        <Pressable
-          key={player}
-          onPress={() => onSelect(player)}
-          style={[
-            styles.playerButton,
-            selected === player && styles.activeButton,
-          ]}
-        >
-          <Text style={styles.playerText}>{player}</Text>
-
-          <Text style={styles.greenText}>
-            {selected === player ? "✓" : "○"}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
+import {
+  getOutstandingParents,
+  getTotalVotes,
+  getVoteBreakdown,
+  getWinners,
+  hasParentVoted,
+} from "../lib/voting";
 
 // =====================================
 // MAIN APPLICATION
@@ -167,20 +68,21 @@ export default function HomeScreen() {
 
   const submittedVote = votes[activeParent];
 
-  const totalVotes = Object.keys(votes).length;
+  const totalVotes = getTotalVotes(votes);
 
-  const outstandingParents = parents.filter((parent) => !votes[parent]);
+  const outstandingParents = getOutstandingParents(parents, votes);
+
+  const breakdown = getVoteBreakdown(players, votes);
 
   const results = players.map((player) => ({
     player,
-    count: Object.values(votes).filter((vote) => vote === player).length,
+    count: breakdown[player],
   }));
 
-  const highestVotes = Math.max(0, ...results.map((result) => result.count));
-
-  const winners = results.filter(
-    (result) => result.count === highestVotes && highestVotes > 0,
-  );
+  const winners = getWinners(players, votes).map((player) => ({
+    player,
+    count: breakdown[player],
+  }));
 
   // =====================================
   // ROLE SWITCHING
@@ -361,7 +263,7 @@ export default function HomeScreen() {
       role !== "parent" ||
       votingStatus !== "open" ||
       !selectedPlayer ||
-      submittedVote ||
+      hasParentVoted(votes, activeParent) ||
       awardsPublished ||
       !players.includes(selectedPlayer)
     ) {
@@ -371,8 +273,9 @@ export default function HomeScreen() {
     const player = selectedPlayer;
 
     setVotes((previousVotes) => {
-      // Prevent duplicate voting
-      if (previousVotes[activeParent]) {
+      // Prevent duplicate voting.
+
+      if (hasParentVoted(previousVotes, activeParent)) {
         return previousVotes;
       }
 
@@ -495,6 +398,8 @@ export default function HomeScreen() {
             <View key={winner.player} style={styles.winnerItem}>
               <Text style={styles.winnerName}>{winner.player}</Text>
 
+              {/* Only managers see vote counts */}
+
               {showVoteCounts && (
                 <Text style={styles.greenText}>
                   {winner.count} {winner.count === 1 ? "vote" : "votes"}
@@ -566,15 +471,20 @@ export default function HomeScreen() {
         <View style={styles.matchCard}>
           <Text style={styles.label}>Today's fixture</Text>
 
-          <Text style={styles.matchTitle}>Home vs Away</Text>
+          <Text style={styles.matchTitle}>
+            {demoFixture.homeTeam} vs {demoFixture.awayTeam}
+          </Text>
 
           <Text
             style={[
               styles.label,
+
               votingStatus === "open" && styles.greenText,
+
               votingStatus === "cancelled" &&
                 !awardsPublished &&
                 styles.redText,
+
               awardsPublished && styles.greenText,
             ]}
           >
@@ -800,7 +710,8 @@ export default function HomeScreen() {
                     </Text>
 
                     <PlayerSelection
-                      selected={managerWinner}
+                      players={players}
+                      selectedPlayer={managerWinner}
                       onSelect={selectManagerWinner}
                     />
 
@@ -1003,7 +914,8 @@ export default function HomeScreen() {
                 </Text>
 
                 <PlayerSelection
-                  selected={selectedPlayer}
+                  players={players}
+                  selectedPlayer={selectedPlayer}
                   onSelect={setSelectedPlayer}
                 />
 
@@ -1046,7 +958,7 @@ export default function HomeScreen() {
 }
 
 // =====================================
-// STYLING
+// APPLICATION STYLING
 // =====================================
 
 const styles = StyleSheet.create({
@@ -1178,12 +1090,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-  percentage: {
-    color: "#4ade80",
-    fontSize: 25,
-    fontWeight: "bold",
-  },
-
   progressTrack: {
     height: 9,
     backgroundColor: "#35463c",
@@ -1198,23 +1104,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
 
-  actionButton: {
-    padding: 17,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 12,
-  },
-
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
     fontWeight: "bold",
     textAlign: "center",
-  },
-
-  disabledButton: {
-    backgroundColor: "#35463c",
-    opacity: 0.5,
   },
 
   outlineButton: {
@@ -1259,18 +1153,6 @@ const styles = StyleSheet.create({
     color: "#94a3b8",
     marginBottom: 20,
     fontSize: 15,
-  },
-
-  playerButton: {
-    backgroundColor: "#203329",
-    padding: 16,
-    borderRadius: 10,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: "#35463c",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
   },
 
   playerText: {
