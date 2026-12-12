@@ -1,4 +1,12 @@
 import { useState } from "react";
+import { useAppTheme } from "../hooks/useAppTheme";
+import {
+  spacing,
+  radius,
+  fontSize,
+  layout,
+  type ThemeColours,
+} from "../constants/appTheme";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 // =====================================
@@ -38,6 +46,9 @@ import {
 // =====================================
 
 export default function HomeScreen() {
+  const { theme } = useAppTheme();
+  const styles = createStyles(theme);
+
   // =====================================
   // STATE
   // =====================================
@@ -459,7 +470,7 @@ export default function HomeScreen() {
               onPress={() => switchRole(item)}
               style={[styles.roleButton, role === item && styles.activeButton]}
             >
-              <Text style={styles.buttonText}>
+              <Text style={[styles.buttonText, role === item && styles.activeButtonText]}>
                 {item === "manager" ? "Manager" : "Parent"}
               </Text>
             </Pressable>
@@ -538,7 +549,7 @@ export default function HomeScreen() {
                 <ActionButton
                   label={`Remind Parents (${outstandingParents.length})`}
                   onPress={remindParents}
-                  colour="#1d4ed8"
+                  variant="secondary"
                   disabled={
                     outstandingParents.length === 0 || confirmation !== null
                   }
@@ -574,7 +585,7 @@ export default function HomeScreen() {
                 <ActionButton
                   label="Close Voting"
                   onPress={requestCloseVoting}
-                  colour="#b91c1c"
+                  variant="danger"
                   disabled={totalVotes === 0 || confirmation !== null}
                 />
 
@@ -587,7 +598,7 @@ export default function HomeScreen() {
                 <ActionButton
                   label="Cancel Voting"
                   onPress={requestCancelVoting}
-                  colour="#374151"
+                  variant="neutral"
                   disabled={confirmation !== null}
                 />
 
@@ -626,14 +637,14 @@ export default function HomeScreen() {
                 <ActionButton
                   label="Reopen Voting"
                   onPress={reopenVoting}
-                  colour="#1d4ed8"
+                  variant="secondary"
                   disabled={confirmation !== null}
                 />
 
                 <ActionButton
                   label="Cancel Voting"
                   onPress={requestCancelVoting}
-                  colour="#374151"
+                  variant="neutral"
                   disabled={confirmation !== null}
                 />
 
@@ -771,7 +782,7 @@ export default function HomeScreen() {
 
                 <ActionButton
                   label="Go Back"
-                  colour="#374151"
+                  variant="neutral"
                   onPress={() => setConfirmation(null)}
                 />
 
@@ -783,7 +794,7 @@ export default function HomeScreen() {
                         ? "Confirm Cancellation"
                         : "Confirm Publish Awards"
                   }
-                  colour={confirmation === "publish" ? "#166534" : "#b91c1c"}
+                  variant={confirmation === "publish" ? "success" : "danger"}
                   onPress={
                     confirmation === "close"
                       ? closeVoting
@@ -821,10 +832,10 @@ export default function HomeScreen() {
                     activeParent === parent && styles.activeButton,
                   ]}
                 >
-                  <Text style={styles.parentButtonText}>{parent}</Text>
+                  <Text style={[styles.parentButtonText, activeParent === parent && styles.activeButtonText]}>{parent}</Text>
 
                   {activeParent === parent && submittedVote && (
-                    <Text style={styles.votedLabel}>✓ Voted</Text>
+                    <Text style={[styles.votedLabel, styles.activeButtonText]}>✓ Voted</Text>
                   )}
                 </Pressable>
               ))}
@@ -961,10 +972,11 @@ export default function HomeScreen() {
 // APPLICATION STYLING
 // =====================================
 
-const styles = StyleSheet.create({
+function createStyles(theme: ThemeColours) {
+  return StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#101c16",
+    backgroundColor: theme.background,
   },
 
   scrollContent: {
@@ -972,7 +984,7 @@ const styles = StyleSheet.create({
   },
 
   container: {
-    padding: 24,
+    padding: spacing.xl,
     width: "100%",
     maxWidth: 600,
     alignSelf: "center",
@@ -988,21 +1000,21 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 36,
     fontWeight: "bold",
-    color: "#ffffff",
+    color: theme.text,
     textAlign: "center",
   },
 
   subtitle: {
-    fontSize: 16,
-    color: "#94a3b8",
+    fontSize: fontSize.md,
+    color: theme.secondaryText,
     textAlign: "center",
     marginTop: 8,
     marginBottom: 25,
   },
 
   developmentLabel: {
-    color: "#94a3b8",
-    fontSize: 12,
+    color: theme.secondaryText,
+    fontSize: fontSize.xs,
     textAlign: "center",
     marginBottom: 10,
   },
@@ -1014,54 +1026,59 @@ const styles = StyleSheet.create({
   },
 
   roleButton: {
+    minHeight: layout.buttonMinHeight,
     flex: 1,
     padding: 14,
-    backgroundColor: "#203329",
-    borderRadius: 10,
+    backgroundColor: theme.surface,
+    borderRadius: radius.md,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#35463c",
+    borderColor: theme.border,
   },
 
   activeButton: {
-    backgroundColor: "#166534",
-    borderColor: "#4ade80",
+    backgroundColor: theme.primary,
+    borderColor: theme.primary,
+  },
+
+  activeButtonText: {
+    color: theme.onPrimary,
   },
 
   matchCard: {
-    backgroundColor: "#203329",
-    padding: 20,
-    borderRadius: 12,
+    backgroundColor: theme.surface,
+    padding: spacing.xl,
+    borderRadius: radius.lg,
     alignItems: "center",
     marginTop: 10,
     marginBottom: 25,
   },
 
   label: {
-    color: "#94a3b8",
-    fontSize: 14,
+    color: theme.secondaryText,
+    fontSize: fontSize.sm,
   },
 
   matchTitle: {
-    color: "#ffffff",
+    color: theme.text,
     fontSize: 24,
     fontWeight: "bold",
     marginVertical: 10,
   },
 
   greenText: {
-    color: "#4ade80",
-    fontSize: 16,
+    color: theme.success,
+    fontSize: fontSize.md,
   },
 
   redText: {
-    color: "#f87171",
+    color: theme.danger,
   },
 
   heading: {
-    fontSize: 22,
+    fontSize: fontSize.xl,
     fontWeight: "bold",
-    color: "#ffffff",
+    color: theme.text,
     marginBottom: 15,
   },
 
@@ -1070,98 +1087,98 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: "#203329",
-    padding: 20,
-    borderRadius: 12,
+    backgroundColor: theme.surface,
+    padding: spacing.xl,
+    borderRadius: radius.lg,
     marginBottom: 15,
   },
 
   statCard: {
     flex: 1,
-    backgroundColor: "#203329",
+    backgroundColor: theme.surface,
     padding: 18,
-    borderRadius: 12,
+    borderRadius: radius.lg,
   },
 
   statNumber: {
-    color: "#ffffff",
-    fontSize: 30,
+    color: theme.text,
+    fontSize: fontSize.xxl,
     fontWeight: "bold",
     marginTop: 5,
   },
 
   progressTrack: {
     height: 9,
-    backgroundColor: "#35463c",
-    borderRadius: 10,
+    backgroundColor: theme.surfaceSecondary,
+    borderRadius: radius.md,
     overflow: "hidden",
     marginTop: 10,
   },
 
   progressFill: {
     height: "100%",
-    backgroundColor: "#4ade80",
-    borderRadius: 10,
+    backgroundColor: theme.primary,
+    borderRadius: radius.md,
   },
 
   buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
+    color: theme.text,
+    fontSize: fontSize.md,
     fontWeight: "bold",
     textAlign: "center",
   },
 
   outlineButton: {
     borderWidth: 1,
-    borderColor: "#35463c",
-    borderRadius: 10,
+    borderColor: theme.border,
+    borderRadius: radius.md,
     padding: 14,
     alignItems: "center",
     marginVertical: 10,
   },
 
   outstandingName: {
-    color: "#ffffff",
+    color: theme.text,
     fontSize: 15,
     marginVertical: 6,
   },
 
   notificationCard: {
-    backgroundColor: "#203329",
-    borderRadius: 10,
+    backgroundColor: theme.successBackground,
+    borderRadius: radius.md,
     padding: 12,
     marginTop: 15,
   },
 
   notification: {
-    color: "#86efac",
+    color: theme.success,
     textAlign: "center",
     marginVertical: 10,
-    fontSize: 14,
+    fontSize: fontSize.sm,
     lineHeight: 21,
   },
 
   warningText: {
-    color: "#fbbf24",
-    fontSize: 14,
+    color: theme.warning,
+    fontSize: fontSize.sm,
     textAlign: "center",
     marginVertical: 12,
     lineHeight: 22,
   },
 
   instructions: {
-    color: "#94a3b8",
+    color: theme.secondaryText,
     marginBottom: 20,
     fontSize: 15,
   },
 
   playerText: {
-    color: "#ffffff",
+    color: theme.text,
     fontSize: 18,
   },
 
   footer: {
-    color: "#94a3b8",
+    color: theme.secondaryText,
     fontSize: 13,
     textAlign: "center",
     marginTop: 15,
@@ -1169,21 +1186,21 @@ const styles = StyleSheet.create({
   },
 
   messageCard: {
-    backgroundColor: "#203329",
+    backgroundColor: theme.surface,
     padding: 25,
-    borderRadius: 12,
+    borderRadius: radius.lg,
     alignItems: "center",
     marginTop: 15,
   },
 
   successIcon: {
     fontSize: 60,
-    color: "#4ade80",
+    color: theme.success,
     marginBottom: 15,
   },
 
   messageText: {
-    color: "#94a3b8",
+    color: theme.secondaryText,
     fontSize: 15,
     lineHeight: 24,
     textAlign: "center",
@@ -1199,40 +1216,40 @@ const styles = StyleSheet.create({
   parentButton: {
     flexBasis: "30%",
     flexGrow: 1,
-    backgroundColor: "#203329",
+    backgroundColor: theme.surface,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#35463c",
+    borderColor: theme.border,
     padding: 12,
     alignItems: "center",
   },
 
   parentButtonText: {
-    color: "#ffffff",
-    fontSize: 14,
+    color: theme.text,
+    fontSize: fontSize.sm,
   },
 
   votedLabel: {
-    color: "#4ade80",
+    color: theme.success,
     fontSize: 11,
     marginTop: 5,
   },
 
   parentsAwardCard: {
-    backgroundColor: "#203329",
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: "#eab308",
-    borderRadius: 16,
+    borderColor: theme.warning,
+    borderRadius: radius.xl,
     padding: 25,
     alignItems: "center",
     marginVertical: 20,
   },
 
   managerAwardCard: {
-    backgroundColor: "#203329",
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: "#60a5fa",
-    borderRadius: 16,
+    borderColor: theme.primary,
+    borderRadius: radius.xl,
     padding: 25,
     alignItems: "center",
     marginVertical: 15,
@@ -1245,16 +1262,16 @@ const styles = StyleSheet.create({
   },
 
   goldLabel: {
-    color: "#eab308",
-    fontSize: 16,
+    color: theme.warning,
+    fontSize: fontSize.md,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 15,
   },
 
   blueLabel: {
-    color: "#93c5fd",
-    fontSize: 16,
+    color: theme.text,
+    fontSize: fontSize.md,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 15,
@@ -1266,7 +1283,7 @@ const styles = StyleSheet.create({
   },
 
   winnerName: {
-    color: "#ffffff",
+    color: theme.text,
     fontSize: 26,
     fontWeight: "bold",
     textAlign: "center",
@@ -1274,9 +1291,9 @@ const styles = StyleSheet.create({
   },
 
   resultCard: {
-    backgroundColor: "#203329",
+    backgroundColor: theme.surface,
     padding: 15,
-    borderRadius: 10,
+    borderRadius: radius.md,
     marginBottom: 10,
   },
 
@@ -1288,11 +1305,11 @@ const styles = StyleSheet.create({
   },
 
   confirmationCard: {
-    backgroundColor: "#203329",
+    backgroundColor: theme.warningBackground,
     borderWidth: 1,
-    borderColor: "#eab308",
-    borderRadius: 12,
-    padding: 20,
+    borderColor: theme.warning,
+    borderRadius: radius.lg,
+    padding: spacing.xl,
     marginTop: 25,
   },
 
@@ -1301,8 +1318,9 @@ const styles = StyleSheet.create({
     marginTop: 30,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: "#35463c",
-    borderRadius: 10,
+    borderColor: theme.border,
+    borderRadius: radius.md,
     alignItems: "center",
   },
 });
+}

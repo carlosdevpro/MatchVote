@@ -3,20 +3,52 @@ import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import ActionButton from "../components/ActionButton";
+import ClubLogo from "../components/ClubLogo";
+
 import { useClubs } from "../context/ClubContext";
+
+import { useAppTheme } from "../hooks/useAppTheme";
+
+import {
+  fontSize,
+  layout,
+  radius,
+  spacing,
+  type ThemeColours,
+} from "../constants/appTheme";
+
+// ==========================================
+// CLUB DASHBOARD SCREEN
+// ==========================================
 
 export default function ClubDashboardScreen() {
   const router = useRouter();
 
-  // Retrieve club and team information from Context.
+  // Retrieve club and team information
+  // from our global Club Context.
+
   const { activeClub, clubs, selectClub, activeClubTeams } = useClubs();
 
-  // Calculate the number of active teams.
+  // ========================================
+  // INDIVIDUAL CLUB THEME
+  // ========================================
+
+  // Retrieve the active club's branding.
+  // If no club is selected, use MatchVote's
+  // default platform colours.
+
+  const { theme } = useAppTheme(activeClub?.id);
+
+  const styles = createStyles(theme);
+
+  // ========================================
+  // TEAM STATISTICS
+  // ========================================
+
   const activeTeams = activeClubTeams.filter(
     (team) => team.status === "active",
   );
 
-  // Calculate the number of archived teams.
   const archivedTeams = activeClubTeams.filter(
     (team) => team.status === "archived",
   );
@@ -55,21 +87,39 @@ export default function ClubDashboardScreen() {
           Create a club or select an existing club to access your dashboard.
         </Text>
 
+        {/* EXISTING CLUBS */}
+
         {clubs.map((club) => (
-          <ActionButton
+          <View
             key={club.id}
-            label={club.name}
-            onPress={() => selectClub(club.id)}
-            colour="#203329"
-          />
+            style={styles.clubSelectionRow}
+          >
+            <ClubLogo
+              clubId={club.id}
+              clubName={club.name}
+              size={48}
+            />
+
+            <View style={styles.clubSelectionButton}>
+              <ActionButton
+                label={club.name}
+                onPress={() => selectClub(club.id)}
+                variant="neutral"
+              />
+            </View>
+          </View>
         ))}
 
-        <ActionButton label="Create a Club" onPress={handleCreateClub} />
+        <ActionButton
+          label="Create a Club"
+          onPress={handleCreateClub}
+          variant="primary"
+        />
 
         <ActionButton
           label="Return Home"
           onPress={handleReturnHome}
-          colour="#374151"
+          variant="neutral"
         />
       </ScrollView>
     );
@@ -81,15 +131,23 @@ export default function ClubDashboardScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      {/* Club identity */}
-      <View style={styles.branding}>
-        <Text style={styles.icon}>🛡️</Text>
+      {/* ==================================
+          CLUB IDENTITY
+          ================================== */}
 
-        <Text style={styles.title}>{activeClub.name}</Text>
+      <View style={styles.branding}>
+        <ClubLogo
+          clubId={activeClub.id}
+          clubName={activeClub.name}
+          size={85}
+          style={{ marginBottom: spacing.lg }}
+        />
+
+        <Text style={styles.clubTitle}>{activeClub.name}</Text>
 
         <Text style={styles.clubReference}>{activeClub.id}</Text>
 
-        <Text style={styles.subtitle}>
+        <Text style={styles.clubLocation}>
           {[activeClub.town, activeClub.country].filter(Boolean).join(", ")}
         </Text>
 
@@ -98,10 +156,12 @@ export default function ClubDashboardScreen() {
         </View>
       </View>
 
-      {/* Club statistics */}
+      {/* ==================================
+          CLUB STATISTICS
+          ================================== */}
+
       <View style={styles.statsRow}>
         <View style={styles.statCard}>
-          {/* Dynamically display active team count. */}
           <Text style={styles.statNumber}>{activeTeams.length}</Text>
 
           <Text style={styles.statLabel}>Teams</Text>
@@ -120,11 +180,16 @@ export default function ClubDashboardScreen() {
         </View>
       </View>
 
-      {/* Active football teams */}
+      {/* ==================================
+          ACTIVE FOOTBALL TEAMS
+          ================================== */}
+
       <Text style={styles.sectionTitle}>Your Teams</Text>
 
       {activeTeams.length === 0 ? (
-        // Display this card if no teams exist.
+        // Display this card if the club
+        // does not have any active teams.
+
         <View style={styles.card}>
           <Text style={styles.emptyIcon}>👥</Text>
 
@@ -135,20 +200,28 @@ export default function ClubDashboardScreen() {
             parents.
           </Text>
 
-          {/* Team registration is now enabled. */}
           <ActionButton
             label="Create Your First Team"
             onPress={handleCreateTeam}
+            variant="primary"
+            clubId={activeClub.id}
           />
         </View>
       ) : (
         // Display all active teams.
+
         <View>
           {activeTeams.map((team) => (
             <View key={team.id} style={styles.teamCard}>
+              {/* TEAM IDENTITY */}
+
               <View style={styles.teamHeader}>
                 <View style={styles.teamIdentity}>
-                  <Text style={styles.teamIcon}>⚽</Text>
+                  <ClubLogo
+                    clubId={activeClub.id}
+                    clubName={activeClub.name}
+                    size={42}
+                  />
 
                   <View style={styles.teamNameContainer}>
                     <Text style={styles.teamName}>
@@ -159,6 +232,8 @@ export default function ClubDashboardScreen() {
                   </View>
                 </View>
 
+                {/* ACTIVE STATUS */}
+
                 <View style={styles.activeBadge}>
                   <Text style={styles.activeBadgeText}>Active</Text>
                 </View>
@@ -166,19 +241,26 @@ export default function ClubDashboardScreen() {
 
               <View style={styles.separator} />
 
+              {/* TEAM REFERENCE */}
+
               <Text style={styles.detailLabel}>Team reference</Text>
 
               <Text style={styles.detailValue} selectable>
                 {team.id}
               </Text>
 
+              {/* TEAM JOINING CODE */}
+
               <Text style={styles.detailLabel}>Team joining code</Text>
 
-              <Text style={styles.joiningCode} selectable>
-                {team.joiningCode}
-              </Text>
+              <View style={styles.joiningCodeContainer}>
+                <Text style={styles.joiningCode} selectable>
+                  {team.joiningCode}
+                </Text>
+              </View>
 
-              {/* Placeholder statistics */}
+              {/* TEAM STATISTICS */}
+
               <View style={styles.teamStatsRow}>
                 <View style={styles.teamStat}>
                   <Text style={styles.teamStatNumber}>0</Text>
@@ -199,20 +281,34 @@ export default function ClubDashboardScreen() {
                 </View>
               </View>
 
-              {/* Team management will be added later. */}
-              <ActionButton label="Manage Team" onPress={() => {}} disabled />
+              {/* TEAM MANAGEMENT
+                  Enabled in a future step. */}
+
+              <ActionButton
+                label="Manage Team"
+                onPress={() => {}}
+                variant="secondary"
+                clubId={activeClub.id}
+                disabled
+              />
             </View>
           ))}
 
-          {/* Allow the club to register more teams. */}
+          {/* REGISTER ADDITIONAL TEAMS */}
+
           <ActionButton
             label="+ Create Another Team"
             onPress={handleCreateTeam}
+            variant="primary"
+            clubId={activeClub.id}
           />
         </View>
       )}
 
-      {/* Archived teams */}
+      {/* ==================================
+          ARCHIVED TEAMS
+          ================================== */}
+
       {archivedTeams.length > 0 && (
         <View>
           <Text style={styles.sectionTitle}>Archived Teams</Text>
@@ -231,47 +327,81 @@ export default function ClubDashboardScreen() {
         </View>
       )}
 
-      {/* Club management */}
+      {/* ==================================
+          CLUB MANAGEMENT
+          ================================== */}
+
       <Text style={styles.sectionTitle}>Club Management</Text>
 
       <ActionButton
         label="Manage Club Members"
         onPress={() => {}}
-        colour="#203329"
+        variant="secondary"
+        clubId={activeClub.id}
         disabled
       />
 
       <ActionButton
         label="Membership Requests"
         onPress={() => {}}
-        colour="#203329"
+        variant="secondary"
+        clubId={activeClub.id}
         disabled
       />
+
+      {/* OPEN CLUB SETTINGS */}
 
       <ActionButton
         label="Club Settings"
-        onPress={() => {}}
-        colour="#203329"
-        disabled
+        onPress={() => router.push("/club-settings")}
+        variant="secondary"
+        clubId={activeClub.id}
       />
 
-      {/* Switch between registered clubs */}
+      {/* ==================================
+          SWITCH BETWEEN CLUBS
+          ================================== */}
+
       {clubs.length > 1 && (
         <View style={styles.switchSection}>
           <Text style={styles.sectionTitle}>Switch Club</Text>
 
           {clubs.map((club) => (
-            <ActionButton
+            <View
               key={club.id}
-              label={club.id === activeClub.id ? `${club.name} ✓` : club.name}
-              onPress={() => selectClub(club.id)}
-              colour={club.id === activeClub.id ? "#166534" : "#203329"}
-            />
+              style={styles.clubSelectionRow}
+            >
+              <ClubLogo
+                clubId={club.id}
+                clubName={club.name}
+                size={48}
+              />
+
+              <View style={styles.clubSelectionButton}>
+                <ActionButton
+                  label={
+                    club.id === activeClub.id
+                      ? `${club.name} ✓`
+                      : club.name
+                  }
+                  onPress={() => selectClub(club.id)}
+                  variant={
+                    club.id === activeClub.id
+                      ? "primary"
+                      : "neutral"
+                  }
+                  clubId={club.id}
+                />
+              </View>
+            </View>
           ))}
         </View>
       )}
 
-      {/* Development notice */}
+      {/* ==================================
+          DEVELOPMENT NOTICE
+          ================================== */}
+
       <View style={styles.notice}>
         <Text style={styles.noticeText}>
           Development mode: club and team information is stored temporarily in
@@ -283,7 +413,7 @@ export default function ClubDashboardScreen() {
       <ActionButton
         label="Return Home"
         onPress={handleReturnHome}
-        colour="#374151"
+        variant="neutral"
       />
 
       <Text style={styles.footer}>MatchVote Development Version</Text>
@@ -292,268 +422,503 @@ export default function ClubDashboardScreen() {
 }
 
 // ==========================================
-// SCREEN STYLING
+// DYNAMIC CLUB DASHBOARD STYLING
 // ==========================================
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#101c16",
-  },
+function createStyles(theme: ThemeColours) {
+  return StyleSheet.create({
+    // ======================================
+    // GENERAL SCREEN
+    // ======================================
 
-  container: {
-    flexGrow: 1,
-    width: "100%",
-    maxWidth: 500,
-    alignSelf: "center",
-    padding: 24,
-    paddingTop: 35,
-    paddingBottom: 40,
-  },
+    screen: {
+      flex: 1,
 
-  branding: {
-    alignItems: "center",
-    marginBottom: 25,
-  },
+      backgroundColor: theme.background,
+    },
 
-  icon: {
-    fontSize: 60,
-    textAlign: "center",
-    marginBottom: 15,
-  },
+    container: {
+      flexGrow: 1,
 
-  title: {
-    fontSize: 30,
-    fontWeight: "bold",
-    color: "#ffffff",
-    textAlign: "center",
-    marginBottom: 10,
-  },
+      width: "100%",
 
-  clubReference: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#4ade80",
-    textAlign: "center",
-    marginBottom: 8,
-  },
+      maxWidth: layout.screenMaxWidth,
 
-  subtitle: {
-    fontSize: 15,
-    color: "#b5c7bb",
-    textAlign: "center",
-    lineHeight: 23,
-    marginBottom: 15,
-  },
+      alignSelf: "center",
 
-  roleBadge: {
-    backgroundColor: "#203329",
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
+      padding: spacing.xl,
 
-  roleText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#4ade80",
-  },
+      paddingTop: spacing.xxl,
 
-  statsRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 25,
-  },
+      paddingBottom: spacing.xxxl,
+    },
 
-  statCard: {
-    flex: 1,
-    backgroundColor: "#203329",
-    paddingVertical: 20,
-    paddingHorizontal: 8,
-    borderRadius: 12,
-    alignItems: "center",
-  },
+    // ======================================
+    // CLUB BRANDING
+    // ======================================
 
-  statNumber: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#4ade80",
-    marginBottom: 5,
-  },
+    branding: {
+      backgroundColor: theme.primary,
 
-  statLabel: {
-    fontSize: 13,
-    color: "#b5c7bb",
-  },
+      borderRadius: radius.xl,
 
-  sectionTitle: {
-    fontSize: 21,
-    fontWeight: "bold",
-    color: "#ffffff",
-    marginTop: 20,
-    marginBottom: 15,
-  },
+      padding: spacing.xl,
 
-  card: {
-    backgroundColor: "#203329",
-    padding: 20,
-    borderRadius: 14,
-    marginBottom: 15,
-  },
+      alignItems: "center",
 
-  emptyIcon: {
-    fontSize: 40,
-    textAlign: "center",
-    marginBottom: 12,
-  },
+      marginBottom: spacing.xl,
 
-  cardTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#ffffff",
-    textAlign: "center",
-    marginBottom: 10,
-  },
+      borderWidth: 1,
 
-  cardText: {
-    fontSize: 15,
-    color: "#b5c7bb",
-    textAlign: "center",
-    lineHeight: 23,
-    marginBottom: 10,
-  },
+      borderColor: theme.border,
+    },
 
-  teamCard: {
-    backgroundColor: "#203329",
-    borderRadius: 14,
-    padding: 20,
-    marginBottom: 15,
-    borderWidth: 1,
-    borderColor: "#405548",
-  },
+    // Club logos are now rendered by
+    // the reusable ClubLogo component.
 
-  teamHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-  },
+    icon: {
+      fontSize: 60,
 
-  teamIdentity: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-    gap: 12,
-  },
+      textAlign: "center",
 
-  teamIcon: {
-    fontSize: 30,
-  },
+      marginBottom: spacing.lg,
+    },
 
-  teamNameContainer: {
-    flex: 1,
-  },
+    title: {
+      fontSize: fontSize.xxl,
 
-  teamName: {
-    fontSize: 19,
-    fontWeight: "bold",
-    color: "#ffffff",
-    marginBottom: 5,
-  },
+      fontWeight: "bold",
 
-  teamSeason: {
-    fontSize: 13,
-    color: "#b5c7bb",
-  },
+      color: theme.text,
 
-  activeBadge: {
-    backgroundColor: "#166534",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-  },
+      textAlign: "center",
 
-  activeBadgeText: {
-    fontSize: 11,
-    fontWeight: "bold",
-    color: "#bbf7d0",
-  },
+      marginBottom: spacing.md,
+    },
 
-  separator: {
-    height: 1,
-    backgroundColor: "#405548",
-    marginVertical: 18,
-  },
+    clubTitle: {
+      fontSize: fontSize.xxl,
 
-  detailLabel: {
-    fontSize: 12,
-    color: "#a1b5a7",
-    marginBottom: 5,
-  },
+      fontWeight: "bold",
 
-  detailValue: {
-    fontSize: 15,
-    color: "#ffffff",
-    marginBottom: 15,
-  },
+      color: theme.onPrimary,
 
-  joiningCode: {
-    fontSize: 25,
-    fontWeight: "bold",
-    color: "#4ade80",
-    letterSpacing: 3,
-    marginBottom: 20,
-  },
+      textAlign: "center",
 
-  teamStatsRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginBottom: 5,
-  },
+      marginBottom: spacing.md,
+    },
 
-  teamStat: {
-    flex: 1,
-    backgroundColor: "#101c16",
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: "center",
-  },
+    clubReference: {
+      fontSize: fontSize.lg,
 
-  teamStatNumber: {
-    fontSize: 21,
-    fontWeight: "bold",
-    color: "#ffffff",
-    marginBottom: 4,
-  },
+      fontWeight: "600",
 
-  archivedText: {
-    color: "#a1b5a7",
-    fontSize: 13,
-    marginTop: 12,
-  },
+      color: theme.onPrimary,
 
-  switchSection: {
-    marginTop: 20,
-  },
+      textAlign: "center",
 
-  notice: {
-    backgroundColor: "#263b2e",
-    borderRadius: 10,
-    padding: 15,
-    marginTop: 30,
-    marginBottom: 10,
-  },
+      marginBottom: spacing.sm,
 
-  noticeText: {
-    fontSize: 13,
-    color: "#b5c7bb",
-    lineHeight: 21,
-  },
+      letterSpacing: 1,
+    },
 
-  footer: {
-    fontSize: 12,
-    color: "#84958b",
-    textAlign: "center",
-    marginTop: 35,
-  },
-});
+    subtitle: {
+      fontSize: fontSize.md,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+
+      lineHeight: 24,
+
+      marginBottom: spacing.lg,
+    },
+
+    clubLocation: {
+      fontSize: fontSize.md,
+
+      color: theme.onPrimary,
+
+      textAlign: "center",
+
+      lineHeight: 24,
+
+      marginBottom: spacing.lg,
+    },
+
+    roleBadge: {
+      backgroundColor: theme.secondary,
+
+      paddingHorizontal: spacing.lg,
+
+      paddingVertical: spacing.sm,
+
+      borderRadius: radius.full,
+    },
+
+    roleText: {
+      fontSize: fontSize.xs,
+
+      fontWeight: "600",
+
+      color: theme.onSecondary,
+
+      textAlign: "center",
+    },
+
+    // ======================================
+    // CLUB STATISTICS
+    // ======================================
+
+    statsRow: {
+      flexDirection: "row",
+
+      gap: spacing.sm,
+
+      marginBottom: spacing.xl,
+    },
+
+    statCard: {
+      flex: 1,
+
+      backgroundColor: theme.surface,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      paddingVertical: spacing.xl,
+
+      paddingHorizontal: spacing.sm,
+
+      borderRadius: radius.lg,
+
+      alignItems: "center",
+    },
+
+    statNumber: {
+      fontSize: fontSize.xxl,
+
+      fontWeight: "bold",
+
+      color: theme.text,
+
+      marginBottom: spacing.xs,
+    },
+
+    statLabel: {
+      fontSize: fontSize.xs,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+    },
+
+    // ======================================
+    // SECTION HEADINGS
+    // ======================================
+
+    sectionTitle: {
+      fontSize: fontSize.xl,
+
+      fontWeight: "bold",
+
+      color: theme.text,
+
+      marginTop: spacing.xl,
+
+      marginBottom: spacing.lg,
+    },
+
+    // ======================================
+    // GENERAL CARDS
+    // ======================================
+
+    card: {
+      backgroundColor: theme.surface,
+
+      padding: spacing.xl,
+
+      borderRadius: radius.lg,
+
+      marginBottom: spacing.lg,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+    },
+
+    emptyIcon: {
+      fontSize: 40,
+
+      textAlign: "center",
+
+      marginBottom: spacing.md,
+    },
+
+    cardTitle: {
+      fontSize: fontSize.xl,
+
+      fontWeight: "bold",
+
+      color: theme.text,
+
+      textAlign: "center",
+
+      marginBottom: spacing.md,
+    },
+
+    cardText: {
+      fontSize: fontSize.md,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+
+      lineHeight: 24,
+
+      marginBottom: spacing.md,
+    },
+
+    // ======================================
+    // TEAM CARDS
+    // ======================================
+
+    teamCard: {
+      backgroundColor: theme.surface,
+
+      borderRadius: radius.lg,
+
+      padding: spacing.xl,
+
+      marginBottom: spacing.lg,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+    },
+
+    teamHeader: {
+      flexDirection: "row",
+
+      alignItems: "center",
+
+      justifyContent: "space-between",
+
+      gap: spacing.sm,
+    },
+
+    teamIdentity: {
+      flexDirection: "row",
+
+      alignItems: "center",
+
+      flex: 1,
+
+      gap: spacing.md,
+    },
+
+    // Team cards inherit the club logo.
+
+    teamNameContainer: {
+      flex: 1,
+    },
+
+    teamName: {
+      fontSize: fontSize.lg,
+
+      fontWeight: "bold",
+
+      color: theme.text,
+
+      marginBottom: spacing.xs,
+    },
+
+    teamSeason: {
+      fontSize: fontSize.sm,
+
+      color: theme.secondaryText,
+    },
+
+    // ======================================
+    // ACTIVE TEAM STATUS
+    // ======================================
+
+    // Status colours remain independent
+    // of the club's chosen branding.
+
+    activeBadge: {
+      backgroundColor: theme.successBackground,
+
+      paddingHorizontal: spacing.md,
+
+      paddingVertical: spacing.sm,
+
+      borderRadius: radius.full,
+    },
+
+    activeBadgeText: {
+      fontSize: fontSize.xs,
+
+      fontWeight: "bold",
+
+      color: theme.success,
+    },
+
+    separator: {
+      height: 1,
+
+      backgroundColor: theme.border,
+
+      marginVertical: spacing.lg,
+    },
+
+    detailLabel: {
+      fontSize: fontSize.xs,
+
+      color: theme.secondaryText,
+
+      marginBottom: spacing.xs,
+    },
+
+    detailValue: {
+      fontSize: fontSize.md,
+
+      color: theme.text,
+
+      marginBottom: spacing.lg,
+    },
+
+    // ======================================
+    // TEAM JOINING CODE
+    // ======================================
+
+    joiningCodeContainer: {
+      backgroundColor: theme.secondary,
+
+      borderRadius: radius.md,
+
+      padding: spacing.lg,
+
+      alignItems: "center",
+
+      marginBottom: spacing.xl,
+    },
+
+    joiningCode: {
+      fontSize: fontSize.xl,
+
+      fontWeight: "bold",
+
+      color: theme.onSecondary,
+
+      letterSpacing: 3,
+
+      textAlign: "center",
+    },
+
+    // ======================================
+    // INDIVIDUAL TEAM STATISTICS
+    // ======================================
+
+    teamStatsRow: {
+      flexDirection: "row",
+
+      gap: spacing.sm,
+
+      marginBottom: spacing.xs,
+    },
+
+    teamStat: {
+      flex: 1,
+
+      backgroundColor: theme.surfaceSecondary,
+
+      borderRadius: radius.md,
+
+      paddingVertical: spacing.md,
+
+      alignItems: "center",
+    },
+
+    teamStatNumber: {
+      fontSize: fontSize.xl,
+
+      fontWeight: "bold",
+
+      color: theme.text,
+
+      marginBottom: spacing.xs,
+    },
+
+    // ======================================
+    // ARCHIVED TEAMS
+    // ======================================
+
+    archivedText: {
+      color: theme.secondaryText,
+
+      fontSize: fontSize.sm,
+
+      marginTop: spacing.md,
+    },
+
+    // ======================================
+    // CLUB SWITCHING
+    // ======================================
+
+    switchSection: {
+      marginTop: spacing.xl,
+    },
+
+    clubSelectionRow: {
+      flexDirection: "row",
+
+      alignItems: "center",
+
+      gap: spacing.md,
+
+      marginBottom: spacing.sm,
+    },
+
+    clubSelectionButton: {
+      flex: 1,
+
+      minWidth: 0,
+    },
+
+    // ======================================
+    // DEVELOPMENT NOTICE
+    // ======================================
+
+    notice: {
+      backgroundColor: theme.surfaceSecondary,
+
+      borderRadius: radius.md,
+
+      padding: spacing.lg,
+
+      marginTop: spacing.xxl,
+
+      marginBottom: spacing.md,
+    },
+
+    noticeText: {
+      fontSize: fontSize.xs,
+
+      color: theme.secondaryText,
+
+      lineHeight: 21,
+    },
+
+    footer: {
+      fontSize: fontSize.xs,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+
+      marginTop: spacing.xxl,
+    },
+  });
+}

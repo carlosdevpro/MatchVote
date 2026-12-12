@@ -1,16 +1,28 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useAppTheme } from "../hooks/useAppTheme";
+
+import {
+  fontSize,
+  layout,
+  radius,
+  spacing,
+  type ThemeColours,
+} from "../constants/appTheme";
+
 // =====================================
 // MATCHVOTE - PLAYER SELECTION
 // =====================================
 
 // Information required by the component.
+// clubId is optional for club-specific branding.
 
 type PlayerSelectionProps = {
   players: string[];
   selectedPlayer: string | null;
   onSelect: (player: string) => void;
   disabled?: boolean;
+  clubId?: string;
 };
 
 // =====================================
@@ -22,15 +34,26 @@ export default function PlayerSelection({
   selectedPlayer,
   onSelect,
   disabled = false,
+  clubId,
 }: PlayerSelectionProps) {
+  // Retrieve the platform or club-specific theme.
+
+  const { theme } = useAppTheme(clubId);
+
+  const styles = createStyles(theme);
+
   return (
     <View style={styles.container}>
       {/* DISPLAY MESSAGE IF NO PLAYERS */}
 
       {players.length === 0 && (
-        <Text style={styles.emptyMessage}>
-          No players have been added to this team.
-        </Text>
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyIcon}>⚽</Text>
+
+          <Text style={styles.emptyMessage}>
+            No players have been added to this team.
+          </Text>
+        </View>
       )}
 
       {/* LOOP THROUGH THE PLAYER LIST */}
@@ -46,19 +69,28 @@ export default function PlayerSelection({
             onPress={() => onSelect(player)}
             disabled={disabled}
             accessibilityRole="radio"
+            accessibilityLabel={player}
             accessibilityState={{
               checked: isSelected,
               disabled: disabled,
             }}
-            style={[
+            style={({ pressed }) => [
               styles.playerButton,
               isSelected && styles.selectedPlayer,
               disabled && styles.disabledPlayer,
+              pressed && !disabled && styles.pressedPlayer,
             ]}
           >
             {/* PLAYER NAME */}
 
-            <Text style={styles.playerName}>{player}</Text>
+            <Text
+              style={[
+                styles.playerName,
+                isSelected && styles.selectedPlayerName,
+              ]}
+            >
+              {player}
+            </Text>
 
             {/* SELECTION INDICATOR */}
 
@@ -78,67 +110,116 @@ export default function PlayerSelection({
 }
 
 // =====================================
-// COMPONENT STYLING
+// DYNAMIC COMPONENT STYLING
 // =====================================
 
-const styles = StyleSheet.create({
-  container: {
-    marginTop: 10,
-  },
+function createStyles(theme: ThemeColours) {
+  return StyleSheet.create({
+    container: {
+      marginTop: spacing.md,
+    },
 
-  playerButton: {
-    backgroundColor: "#203329",
-    padding: 16,
-    borderRadius: 10,
-    marginBottom: 10,
-    borderWidth: 2,
-    borderColor: "transparent",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
+    // =================================
+    // DEFAULT PLAYER BUTTON
+    // =================================
 
-  selectedPlayer: {
-    backgroundColor: "#166534",
-    borderColor: "#4ade80",
-  },
+    playerButton: {
+      backgroundColor: theme.surface,
+      padding: spacing.lg,
+      borderRadius: radius.md,
+      marginBottom: spacing.md,
+      borderWidth: 2,
+      borderColor: theme.border,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: layout.buttonMinHeight,
+    },
 
-  playerName: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
-    flex: 1,
-  },
+    playerName: {
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: "600",
+      flex: 1,
+      marginRight: spacing.md,
+    },
 
-  selectionCircle: {
-    width: 25,
-    height: 25,
-    borderRadius: 13,
-    borderWidth: 2,
-    borderColor: "#94a3b8",
-    alignItems: "center",
-    justifyContent: "center",
-  },
+    // =================================
+    // SELECTED PLAYER
+    // =================================
 
-  selectedCircle: {
-    backgroundColor: "#4ade80",
-    borderColor: "#4ade80",
-  },
+    // The selected player inherits the
+    // club's primary branding colour.
 
-  checkmark: {
-    color: "#14532d",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+    selectedPlayer: {
+      backgroundColor: theme.primary,
+      borderColor: theme.primary,
+    },
 
-  disabledPlayer: {
-    opacity: 0.5,
-  },
+    selectedPlayerName: {
+      color: theme.onPrimary,
+    },
 
-  emptyMessage: {
-    color: "#94a3b8",
-    fontSize: 14,
-    textAlign: "center",
-    padding: 15,
-  },
-});
+    // =================================
+    // SELECTION INDICATOR
+    // =================================
+
+    selectionCircle: {
+      width: 26,
+      height: 26,
+      borderRadius: radius.full,
+      borderWidth: 2,
+      borderColor: theme.secondaryText,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    selectedCircle: {
+      backgroundColor: theme.onPrimary,
+      borderColor: theme.onPrimary,
+    },
+
+    checkmark: {
+      color: theme.primary,
+      fontSize: fontSize.md,
+      fontWeight: "bold",
+    },
+
+    // =================================
+    // INTERACTION STATES
+    // =================================
+
+    disabledPlayer: {
+      opacity: 0.5,
+    },
+
+    pressedPlayer: {
+      opacity: 0.8,
+    },
+
+    // =================================
+    // EMPTY PLAYER LIST
+    // =================================
+
+    emptyCard: {
+      backgroundColor: theme.surfaceSecondary,
+      borderRadius: radius.lg,
+      padding: spacing.xl,
+      borderWidth: 1,
+      borderColor: theme.border,
+      alignItems: "center",
+    },
+
+    emptyIcon: {
+      fontSize: 32,
+      marginBottom: spacing.md,
+    },
+
+    emptyMessage: {
+      color: theme.secondaryText,
+      fontSize: fontSize.sm,
+      textAlign: "center",
+      lineHeight: 22,
+    },
+  });
+}

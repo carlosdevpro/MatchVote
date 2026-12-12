@@ -11,8 +11,19 @@ import {
 } from "react-native";
 
 import ActionButton from "../components/ActionButton";
+import ClubLogo from "../components/ClubLogo";
 
 import { useClubs } from "../context/ClubContext";
+
+import { useAppTheme } from "../hooks/useAppTheme";
+
+import {
+  fontSize,
+  layout,
+  radius,
+  spacing,
+  type ThemeColours,
+} from "../constants/appTheme";
 
 import {
   createTeam,
@@ -28,6 +39,8 @@ import type { Team, TeamValidationErrors } from "../types";
 // ==========================================
 
 // Generate age groups from Under 5s to Under 18s.
+// Additional age groups are included for older teams.
+
 const ageGroups = [
   ...Array.from({ length: 14 }, (_, index) => `Under ${index + 5}s`),
   "Under 21s",
@@ -43,10 +56,30 @@ const ageGroups = [
 export default function CreateTeamScreen() {
   const router = useRouter();
 
+  // ========================================
+  // CLUB CONTEXT
+  // ========================================
+
   // Access the selected club and team storage.
+
   const { activeClub, addTeam } = useClubs();
 
-  // Team registration form.
+  // ========================================
+  // INDIVIDUAL CLUB THEME
+  // ========================================
+
+  // Retrieve the selected club's branding.
+  // If no club is selected, use the default
+  // MatchVote platform theme.
+
+  const { theme } = useAppTheme(activeClub?.id);
+
+  const styles = createStyles(theme);
+
+  // ========================================
+  // TEAM REGISTRATION FORM
+  // ========================================
+
   const [name, setName] = useState("");
 
   const [ageGroup, setAgeGroup] = useState("");
@@ -54,9 +87,13 @@ export default function CreateTeamScreen() {
   const [season, setSeason] = useState(getCurrentSeason);
 
   // Control whether the age group list is visible.
+
   const [showAgeGroups, setShowAgeGroups] = useState(false);
 
-  // Validation and registration state.
+  // ========================================
+  // VALIDATION AND REGISTRATION STATE
+  // ========================================
+
   const [errors, setErrors] = useState<TeamValidationErrors>({});
 
   const [createdTeam, setCreatedTeam] = useState<Team | null>(null);
@@ -71,6 +108,7 @@ export default function CreateTeamScreen() {
     setRegistrationError("");
 
     // Ensure a club has been selected.
+
     if (!activeClub) {
       setRegistrationError("Please select a club before creating a team.");
 
@@ -78,17 +116,24 @@ export default function CreateTeamScreen() {
     }
 
     // Collect the registration details.
+
     const input = {
       clubId: activeClub.id,
+
       name,
+
       ageGroup,
+
       season,
     };
 
     // Validate the information.
+
     const validationErrors = validateTeamInput(input);
 
     setErrors(validationErrors);
+
+    // Stop registration if validation fails.
 
     if (hasTeamValidationErrors(validationErrors)) {
       return;
@@ -97,15 +142,19 @@ export default function CreateTeamScreen() {
     try {
       // Temporary user ID until authentication
       // is introduced.
+
       const userId = "demo-user-001";
 
       // Generate the complete team object.
+
       const newTeam = createTeam(input, userId);
 
       // Save the team to our shared Context.
+
       addTeam(newTeam);
 
       // Display the success screen.
+
       setCreatedTeam(newTeam);
 
       console.log("Team created:", newTeam);
@@ -130,11 +179,17 @@ export default function CreateTeamScreen() {
 
   function handleReset() {
     setName("");
+
     setAgeGroup("");
+
     setSeason(getCurrentSeason());
+
     setShowAgeGroups(false);
+
     setErrors({});
+
     setCreatedTeam(null);
+
     setRegistrationError("");
   }
 
@@ -159,6 +214,7 @@ export default function CreateTeamScreen() {
         <ActionButton
           label="Return to Club Dashboard"
           onPress={handleReturnToDashboard}
+          variant="primary"
         />
       </ScrollView>
     );
@@ -174,7 +230,11 @@ export default function CreateTeamScreen() {
         style={styles.screen}
         contentContainerStyle={styles.container}
       >
-        <Text style={styles.successIcon}>✓</Text>
+        {/* SUCCESS ICON */}
+
+        <View style={styles.successIconContainer}>
+          <Text style={styles.successIcon}>✓</Text>
+        </View>
 
         <Text style={styles.title}>Team Created!</Text>
 
@@ -182,33 +242,60 @@ export default function CreateTeamScreen() {
           Your new team has been successfully registered.
         </Text>
 
+        {/* REGISTERED TEAM DETAILS */}
+
         <View style={styles.card}>
+          <ClubLogo
+            clubId={activeClub.id}
+            clubName={activeClub.name}
+            size={85}
+            style={{
+              alignSelf: "center",
+              marginBottom: spacing.lg,
+            }}
+          />
+
           <Text style={styles.label}>Football club</Text>
 
           <Text style={styles.detail}>{activeClub.name}</Text>
+
+          <View style={styles.separator} />
 
           <Text style={styles.label}>Team name</Text>
 
           <Text style={styles.detail}>{createdTeam.name}</Text>
 
+          <View style={styles.separator} />
+
           <Text style={styles.label}>Age group</Text>
 
           <Text style={styles.detail}>{createdTeam.ageGroup}</Text>
+
+          <View style={styles.separator} />
 
           <Text style={styles.label}>Football season</Text>
 
           <Text style={styles.detail}>{createdTeam.season}</Text>
 
+          <View style={styles.separator} />
+
           <Text style={styles.label}>Team reference</Text>
 
-          <Text style={styles.detail}>{createdTeam.id}</Text>
+          <Text style={styles.detail} selectable>
+            {createdTeam.id}
+          </Text>
+
+          <View style={styles.separator} />
 
           <Text style={styles.label}>Team status</Text>
 
-          <Text style={styles.activeText}>Active</Text>
+          <View style={styles.activeBadge}>
+            <Text style={styles.activeText}>Active</Text>
+          </View>
         </View>
 
-        {/* Display the team's unique joining code. */}
+        {/* TEAM JOINING CODE */}
+
         <View style={styles.joiningCodeCard}>
           <Text style={styles.joiningCodeLabel}>Team Joining Code</Text>
 
@@ -221,6 +308,8 @@ export default function CreateTeamScreen() {
           </Text>
         </View>
 
+        {/* DEVELOPMENT NOTICE */}
+
         <View style={styles.notice}>
           <Text style={styles.noticeText}>
             Development mode: this team is stored temporarily in React Context.
@@ -229,16 +318,22 @@ export default function CreateTeamScreen() {
           </Text>
         </View>
 
+        {/* NAVIGATION BUTTONS */}
+
         <ActionButton
           label="Return to Club Dashboard"
           onPress={handleReturnToDashboard}
+          variant="primary"
+          clubId={activeClub.id}
         />
 
         <ActionButton
           label="Register Another Team"
           onPress={handleReset}
-          colour="#203329"
+          variant="neutral"
         />
+
+        <Text style={styles.footer}>MatchVote Development Version</Text>
       </ScrollView>
     );
   }
@@ -253,14 +348,26 @@ export default function CreateTeamScreen() {
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
+      {/* SCREEN HEADING */}
+
       <Text style={styles.icon}>⚽</Text>
 
       <Text style={styles.title}>Create Your Team</Text>
 
       <Text style={styles.subtitle}>Start building your squad.</Text>
 
-      {/* Automatically display the selected club. */}
+      {/* ==================================
+          SELECTED CLUB
+          ================================== */}
+
       <View style={styles.clubCard}>
+        <ClubLogo
+          clubId={activeClub.id}
+          clubName={activeClub.name}
+          size={85}
+          style={{ marginBottom: spacing.lg }}
+        />
+
         <Text style={styles.clubLabel}>Registering a team for</Text>
 
         <Text style={styles.clubName}>{activeClub.name}</Text>
@@ -268,8 +375,13 @@ export default function CreateTeamScreen() {
         <Text style={styles.clubReference}>{activeClub.id}</Text>
       </View>
 
+      {/* ==================================
+          REGISTRATION FORM CARD
+          ================================== */}
+
       <View style={styles.card}>
-        {/* Team name */}
+        {/* TEAM NAME */}
+
         <Text style={styles.label}>Team name *</Text>
 
         <TextInput
@@ -282,9 +394,11 @@ export default function CreateTeamScreen() {
               ...previous,
               name: undefined,
             }));
+
+            setRegistrationError("");
           }}
           placeholder="e.g. Reds, Blues or Tigers"
-          placeholderTextColor="#84958b"
+          placeholderTextColor={theme.placeholder}
           autoCapitalize="words"
           maxLength={100}
           accessibilityLabel="Team name"
@@ -297,7 +411,10 @@ export default function CreateTeamScreen() {
           the same age group.
         </Text>
 
-        {/* Age group selection */}
+        {/* ==================================
+            AGE GROUP SELECTION
+            ================================== */}
+
         <Text style={styles.label}>Age group *</Text>
 
         <Pressable
@@ -316,7 +433,8 @@ export default function CreateTeamScreen() {
           <Text style={styles.dropdownArrow}>{showAgeGroups ? "▲" : "▼"}</Text>
         </Pressable>
 
-        {/* Display available age groups. */}
+        {/* AVAILABLE AGE GROUPS */}
+
         {showAgeGroups && (
           <View style={styles.optionsContainer}>
             {ageGroups.map((group) => (
@@ -339,9 +457,18 @@ export default function CreateTeamScreen() {
                     ...previous,
                     ageGroup: undefined,
                   }));
+
+                  setRegistrationError("");
                 }}
               >
-                <Text style={styles.optionText}>{group}</Text>
+                <Text
+                  style={[
+                    styles.optionText,
+                    ageGroup === group && styles.selectedOptionText,
+                  ]}
+                >
+                  {group}
+                </Text>
 
                 {ageGroup === group && <Text style={styles.checkmark}>✓</Text>}
               </Pressable>
@@ -353,7 +480,10 @@ export default function CreateTeamScreen() {
           <Text style={styles.errorText}>{errors.ageGroup}</Text>
         )}
 
-        {/* Football season */}
+        {/* ==================================
+            FOOTBALL SEASON
+            ================================== */}
+
         <Text style={styles.label}>Football season *</Text>
 
         <TextInput
@@ -366,9 +496,11 @@ export default function CreateTeamScreen() {
               ...previous,
               season: undefined,
             }));
+
+            setRegistrationError("");
           }}
           placeholder="2026/27"
-          placeholderTextColor="#84958b"
+          placeholderTextColor={theme.placeholder}
           maxLength={7}
           accessibilityLabel="Football season"
         />
@@ -383,16 +515,31 @@ export default function CreateTeamScreen() {
         <Text style={styles.requiredText}>* Required fields</Text>
       </View>
 
+      {/* ==================================
+          REGISTRATION ERROR
+          ================================== */}
+
       {registrationError !== "" && (
-        <Text style={styles.errorText}>{registrationError}</Text>
+        <View style={styles.errorMessage}>
+          <Text style={styles.registrationErrorText}>{registrationError}</Text>
+        </View>
       )}
 
-      <ActionButton label="Create Team" onPress={handleCreateTeam} />
+      {/* ==================================
+          ACTION BUTTONS
+          ================================== */}
+
+      <ActionButton
+        label="Create Team"
+        onPress={handleCreateTeam}
+        variant="primary"
+        clubId={activeClub.id}
+      />
 
       <ActionButton
         label="Cancel"
         onPress={handleReturnToDashboard}
-        colour="#374151"
+        variant="neutral"
       />
 
       <Text style={styles.footer}>MatchVote Development Version</Text>
@@ -401,253 +548,486 @@ export default function CreateTeamScreen() {
 }
 
 // ==========================================
-// SCREEN STYLING
+// DYNAMIC TEAM REGISTRATION STYLING
 // ==========================================
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#101c16",
-  },
+function createStyles(theme: ThemeColours) {
+  return StyleSheet.create({
+    // ======================================
+    // GENERAL SCREEN
+    // ======================================
 
-  container: {
-    flexGrow: 1,
-    width: "100%",
-    maxWidth: 500,
-    alignSelf: "center",
-    padding: 24,
-    paddingTop: 35,
-    paddingBottom: 40,
-  },
+    screen: {
+      flex: 1,
 
-  icon: {
-    fontSize: 52,
-    textAlign: "center",
-    marginBottom: 15,
-  },
+      backgroundColor: theme.background,
+    },
 
-  successIcon: {
-    fontSize: 65,
-    color: "#4ade80",
-    textAlign: "center",
-    marginBottom: 15,
-  },
+    container: {
+      flexGrow: 1,
 
-  title: {
-    fontSize: 30,
-    fontWeight: "bold",
-    color: "#ffffff",
-    textAlign: "center",
-    marginBottom: 10,
-  },
+      width: "100%",
 
-  subtitle: {
-    fontSize: 16,
-    color: "#b5c7bb",
-    textAlign: "center",
-    lineHeight: 24,
-    marginBottom: 25,
-  },
+      maxWidth: layout.screenMaxWidth,
 
-  clubCard: {
-    backgroundColor: "#263b2e",
-    borderWidth: 1,
-    borderColor: "#405548",
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 20,
-    alignItems: "center",
-  },
+      alignSelf: "center",
 
-  clubLabel: {
-    fontSize: 13,
-    color: "#b5c7bb",
-    marginBottom: 8,
-  },
+      padding: spacing.xl,
 
-  clubName: {
-    fontSize: 21,
-    fontWeight: "bold",
-    color: "#ffffff",
-    textAlign: "center",
-    marginBottom: 6,
-  },
+      paddingTop: spacing.xxl,
 
-  clubReference: {
-    fontSize: 14,
-    color: "#4ade80",
-  },
+      paddingBottom: spacing.xxxl,
+    },
 
-  card: {
-    backgroundColor: "#203329",
-    borderRadius: 14,
-    padding: 20,
-    marginBottom: 15,
-  },
+    icon: {
+      fontSize: 52,
 
-  label: {
-    color: "#ffffff",
-    fontSize: 15,
-    fontWeight: "600",
-    marginTop: 12,
-    marginBottom: 8,
-  },
+      textAlign: "center",
 
-  input: {
-    backgroundColor: "#101c16",
-    borderWidth: 1,
-    borderColor: "#405548",
-    borderRadius: 10,
-    padding: 14,
-    fontSize: 16,
-    color: "#ffffff",
-    marginBottom: 8,
-  },
+      marginBottom: spacing.lg,
+    },
 
-  inputError: {
-    borderColor: "#f87171",
-  },
+    title: {
+      fontSize: fontSize.xxl,
 
-  errorText: {
-    color: "#f87171",
-    fontSize: 13,
-    marginBottom: 10,
-  },
+      fontWeight: "bold",
 
-  helpText: {
-    fontSize: 12,
-    color: "#a1b5a7",
-    lineHeight: 18,
-    marginBottom: 12,
-  },
+      color: theme.text,
 
-  dropdown: {
-    backgroundColor: "#101c16",
-    borderWidth: 1,
-    borderColor: "#405548",
-    borderRadius: 10,
-    padding: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
+      textAlign: "center",
 
-  dropdownText: {
-    fontSize: 16,
-    color: "#ffffff",
-  },
+      marginBottom: spacing.md,
+    },
 
-  placeholder: {
-    color: "#84958b",
-  },
+    subtitle: {
+      fontSize: fontSize.md,
 
-  dropdownArrow: {
-    fontSize: 12,
-    color: "#4ade80",
-  },
+      color: theme.secondaryText,
 
-  optionsContainer: {
-    backgroundColor: "#101c16",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#405548",
-    overflow: "hidden",
-    marginBottom: 12,
-  },
+      textAlign: "center",
 
-  option: {
-    padding: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#203329",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
+      lineHeight: 24,
 
-  selectedOption: {
-    backgroundColor: "#166534",
-  },
+      marginBottom: spacing.xl,
+    },
 
-  optionText: {
-    fontSize: 15,
-    color: "#ffffff",
-  },
+    // ======================================
+    // REGISTRATION SUCCESS
+    // ======================================
 
-  checkmark: {
-    color: "#4ade80",
-    fontWeight: "bold",
-    fontSize: 18,
-  },
+    successIconContainer: {
+      width: 85,
 
-  requiredText: {
-    color: "#a1b5a7",
-    fontSize: 12,
-    marginTop: 12,
-  },
+      height: 85,
 
-  detail: {
-    fontSize: 18,
-    color: "#d1e0d5",
-    marginBottom: 15,
-  },
+      backgroundColor: theme.successBackground,
 
-  activeText: {
-    color: "#4ade80",
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 10,
-  },
+      borderRadius: radius.full,
 
-  joiningCodeCard: {
-    backgroundColor: "#203329",
-    borderWidth: 1,
-    borderColor: "#4ade80",
-    borderRadius: 14,
-    padding: 24,
-    alignItems: "center",
-    marginBottom: 20,
-  },
+      alignItems: "center",
 
-  joiningCodeLabel: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#ffffff",
-    marginBottom: 15,
-  },
+      justifyContent: "center",
 
-  joiningCode: {
-    fontSize: 36,
-    fontWeight: "bold",
-    letterSpacing: 5,
-    color: "#4ade80",
-    marginBottom: 15,
-  },
+      alignSelf: "center",
 
-  joiningCodeDescription: {
-    fontSize: 13,
-    color: "#b5c7bb",
-    textAlign: "center",
-    lineHeight: 20,
-  },
+      marginBottom: spacing.xl,
+    },
 
-  notice: {
-    backgroundColor: "#263b2e",
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 10,
-  },
+    successIcon: {
+      fontSize: 42,
 
-  noticeText: {
-    color: "#b5c7bb",
-    fontSize: 13,
-    lineHeight: 21,
-  },
+      fontWeight: "bold",
 
-  footer: {
-    color: "#84958b",
-    fontSize: 12,
-    textAlign: "center",
-    marginTop: 35,
-  },
-});
+      color: theme.success,
+    },
+
+    // ======================================
+    // SELECTED CLUB BRANDING
+    // ======================================
+
+    clubCard: {
+      backgroundColor: theme.primary,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      borderRadius: radius.lg,
+
+      padding: spacing.xl,
+
+      marginBottom: spacing.xl,
+
+      alignItems: "center",
+    },
+
+    clubLabel: {
+      fontSize: fontSize.sm,
+
+      color: theme.onPrimary,
+
+      marginBottom: spacing.sm,
+    },
+
+    clubName: {
+      fontSize: fontSize.xl,
+
+      fontWeight: "bold",
+
+      color: theme.onPrimary,
+
+      textAlign: "center",
+
+      marginBottom: spacing.sm,
+    },
+
+    clubReference: {
+      fontSize: fontSize.sm,
+
+      color: theme.onPrimary,
+
+      letterSpacing: 1,
+    },
+
+    // ======================================
+    // FORM CARD
+    // ======================================
+
+    card: {
+      backgroundColor: theme.surface,
+
+      borderRadius: radius.lg,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      padding: spacing.xl,
+
+      marginBottom: spacing.lg,
+    },
+
+    label: {
+      color: theme.text,
+
+      fontSize: fontSize.sm,
+
+      fontWeight: "600",
+
+      marginTop: spacing.md,
+
+      marginBottom: spacing.sm,
+    },
+
+    input: {
+      backgroundColor: theme.background,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      borderRadius: radius.md,
+
+      padding: spacing.lg,
+
+      fontSize: fontSize.md,
+
+      color: theme.text,
+
+      marginBottom: spacing.sm,
+
+      minHeight: 52,
+    },
+
+    // ======================================
+    // VALIDATION ERRORS
+    // ======================================
+
+    inputError: {
+      borderColor: theme.danger,
+
+      borderWidth: 2,
+    },
+
+    errorText: {
+      color: theme.danger,
+
+      fontSize: fontSize.sm,
+
+      marginBottom: spacing.md,
+
+      lineHeight: 20,
+    },
+
+    errorMessage: {
+      backgroundColor: theme.dangerBackground,
+
+      borderRadius: radius.md,
+
+      padding: spacing.lg,
+
+      marginBottom: spacing.md,
+    },
+
+    registrationErrorText: {
+      color: theme.danger,
+
+      fontSize: fontSize.sm,
+
+      lineHeight: 22,
+    },
+
+    helpText: {
+      fontSize: fontSize.xs,
+
+      color: theme.secondaryText,
+
+      lineHeight: 18,
+
+      marginBottom: spacing.md,
+    },
+
+    // ======================================
+    // AGE GROUP DROPDOWN
+    // ======================================
+
+    dropdown: {
+      backgroundColor: theme.background,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      borderRadius: radius.md,
+
+      padding: spacing.lg,
+
+      flexDirection: "row",
+
+      alignItems: "center",
+
+      justifyContent: "space-between",
+
+      marginBottom: spacing.sm,
+
+      minHeight: 52,
+    },
+
+    dropdownText: {
+      fontSize: fontSize.md,
+
+      color: theme.text,
+
+      flex: 1,
+    },
+
+    placeholder: {
+      color: theme.placeholder,
+    },
+
+    dropdownArrow: {
+      fontSize: fontSize.xs,
+
+      color: theme.secondaryText,
+
+      marginLeft: spacing.sm,
+    },
+
+    optionsContainer: {
+      backgroundColor: theme.surface,
+
+      borderRadius: radius.md,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      overflow: "hidden",
+
+      marginBottom: spacing.md,
+    },
+
+    option: {
+      padding: spacing.lg,
+
+      borderBottomWidth: 1,
+
+      borderBottomColor: theme.border,
+
+      flexDirection: "row",
+
+      alignItems: "center",
+
+      justifyContent: "space-between",
+
+      minHeight: layout.buttonMinHeight,
+    },
+
+    // Selected options use the club's
+    // primary colour and contrasting text.
+
+    selectedOption: {
+      backgroundColor: theme.primary,
+    },
+
+    optionText: {
+      fontSize: fontSize.md,
+
+      color: theme.text,
+    },
+
+    selectedOptionText: {
+      color: theme.onPrimary,
+
+      fontWeight: "600",
+    },
+
+    checkmark: {
+      color: theme.onPrimary,
+
+      fontWeight: "bold",
+
+      fontSize: fontSize.lg,
+    },
+
+    requiredText: {
+      color: theme.secondaryText,
+
+      fontSize: fontSize.xs,
+
+      marginTop: spacing.md,
+    },
+
+    // ======================================
+    // REGISTERED TEAM DETAILS
+    // ======================================
+
+    detail: {
+      fontSize: fontSize.lg,
+
+      fontWeight: "600",
+
+      color: theme.text,
+
+      marginBottom: spacing.sm,
+    },
+
+    separator: {
+      height: 1,
+
+      backgroundColor: theme.border,
+
+      marginVertical: spacing.sm,
+    },
+
+    // Status colours remain independent
+    // of the club's branding.
+
+    activeBadge: {
+      backgroundColor: theme.successBackground,
+
+      borderRadius: radius.full,
+
+      paddingHorizontal: spacing.md,
+
+      paddingVertical: spacing.sm,
+
+      alignSelf: "flex-start",
+
+      marginBottom: spacing.sm,
+    },
+
+    activeText: {
+      color: theme.success,
+
+      fontSize: fontSize.sm,
+
+      fontWeight: "bold",
+    },
+
+    // ======================================
+    // TEAM JOINING CODE
+    // ======================================
+
+    // Use the club's secondary colour
+    // to highlight the joining code.
+
+    joiningCodeCard: {
+      backgroundColor: theme.secondary,
+
+      borderRadius: radius.lg,
+
+      padding: spacing.xl,
+
+      alignItems: "center",
+
+      marginBottom: spacing.xl,
+    },
+
+    joiningCodeLabel: {
+      fontSize: fontSize.md,
+
+      fontWeight: "600",
+
+      color: theme.onSecondary,
+
+      marginBottom: spacing.lg,
+    },
+
+    joiningCode: {
+      fontSize: fontSize.display,
+
+      fontWeight: "bold",
+
+      letterSpacing: 4,
+
+      color: theme.onSecondary,
+
+      marginBottom: spacing.lg,
+
+      textAlign: "center",
+    },
+
+    joiningCodeDescription: {
+      fontSize: fontSize.sm,
+
+      color: theme.onSecondary,
+
+      textAlign: "center",
+
+      lineHeight: 22,
+    },
+
+    // ======================================
+    // DEVELOPMENT NOTICE
+    // ======================================
+
+    notice: {
+      backgroundColor: theme.surfaceSecondary,
+
+      borderRadius: radius.md,
+
+      padding: spacing.lg,
+
+      marginBottom: spacing.md,
+    },
+
+    noticeText: {
+      color: theme.secondaryText,
+
+      fontSize: fontSize.xs,
+
+      lineHeight: 21,
+    },
+
+    footer: {
+      color: theme.secondaryText,
+
+      fontSize: fontSize.xs,
+
+      textAlign: "center",
+
+      marginTop: spacing.xxl,
+    },
+  });
+}

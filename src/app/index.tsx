@@ -1,20 +1,49 @@
 import { useRouter } from "expo-router";
 
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import ActionButton from "../components/ActionButton";
 
+import { useAppTheme } from "../hooks/useAppTheme";
+
+import {
+  fontSize,
+  layout,
+  radius,
+  spacing,
+  type ThemeColours,
+} from "../constants/appTheme";
+
 // ==========================================
-// MATCHVOTE - WELCOME SCREEN
+// WELCOME SCREEN
 // ==========================================
 
 export default function WelcomeScreen() {
-  // Allows us to navigate between screens.
   const router = useRouter();
 
-  // ==========================================
-  // NAVIGATION HANDLERS
-  // ==========================================
+  // ========================================
+  // GLOBAL APPLICATION THEME
+  // ========================================
+
+  // No club ID is supplied because the
+  // welcome screen uses MatchVote branding.
+
+  const { theme, isDark, toggleMode } = useAppTheme();
+
+  // Generate styles using the current theme.
+
+  const styles = createStyles(theme);
+
+  // ========================================
+  // NAVIGATION FUNCTIONS
+  // ========================================
 
   function handleCreateClub() {
     router.push("/create-club");
@@ -32,12 +61,37 @@ export default function WelcomeScreen() {
     router.push("/voting");
   }
 
-  // ==========================================
-  // WELCOME SCREEN INTERFACE
-  // ==========================================
+  // ========================================
+  // RENDER WELCOME SCREEN
+  // ========================================
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      {/* LIGHT AND DARK MODE SWITCH */}
+
+      <View style={styles.appearanceRow}>
+        <Pressable
+          onPress={toggleMode}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isDark ? "Switch to light mode" : "Switch to dark mode"
+          }
+          style={({ pressed }) => [
+            styles.appearanceButton,
+
+            pressed && {
+              opacity: 0.7,
+            },
+          ]}
+        >
+          <Text style={styles.appearanceIcon}>{isDark ? "☀️" : "🌙"}</Text>
+
+          <Text style={styles.appearanceText}>
+            {isDark ? "Light mode" : "Dark mode"}
+          </Text>
+        </Pressable>
+      </View>
+
       {/* MATCHVOTE BRANDING */}
 
       <View style={styles.branding}>
@@ -58,7 +112,11 @@ export default function WelcomeScreen() {
 
       {/* CREATE A CLUB */}
 
-      <ActionButton label="Create a Club" onPress={handleCreateClub} />
+      <ActionButton
+        label="Create a Club"
+        onPress={handleCreateClub}
+        variant="primary"
+      />
 
       <Text style={styles.description}>
         Register your football club and start creating teams.
@@ -69,7 +127,7 @@ export default function WelcomeScreen() {
       <ActionButton
         label="Join a Team"
         onPress={handleJoinTeam}
-        colour="#203329"
+        variant="neutral"
       />
 
       <Text style={styles.description}>
@@ -78,7 +136,7 @@ export default function WelcomeScreen() {
 
       {/* SIGN IN */}
 
-      <ActionButton label="Sign In" onPress={handleSignIn} colour="#203329" />
+      <ActionButton label="Sign In" onPress={handleSignIn} variant="neutral" />
 
       <Text style={styles.description}>
         Already registered? Access your account.
@@ -92,11 +150,11 @@ export default function WelcomeScreen() {
         <ActionButton
           label="Open Voting Demo"
           onPress={handleOpenVoting}
-          colour="#374151"
+          variant="neutral"
         />
       </View>
 
-      {/* FOOTER */}
+      {/* APPLICATION FOOTER */}
 
       <Text style={styles.footer}>MatchVote Development Version</Text>
     </ScrollView>
@@ -104,90 +162,172 @@ export default function WelcomeScreen() {
 }
 
 // ==========================================
-// SCREEN STYLES
+// DYNAMIC SCREEN STYLES
 // ==========================================
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#101c16",
-  },
+// This function receives the current theme
+// and generates the appropriate screen styles.
+//
+// No hardcoded colours are required.
 
-  container: {
-    flexGrow: 1,
-    width: "100%",
-    maxWidth: 500,
-    alignSelf: "center",
-    padding: 24,
-    paddingTop: 60,
-    paddingBottom: 40,
-  },
+function createStyles(theme: ThemeColours) {
+  return StyleSheet.create({
+    screen: {
+      flex: 1,
 
-  branding: {
-    alignItems: "center",
-    marginBottom: 40,
-  },
+      backgroundColor: theme.background,
+    },
 
-  logo: {
-    fontSize: 65,
-    marginBottom: 10,
-  },
+    container: {
+      flexGrow: 1,
 
-  appName: {
-    fontSize: 42,
-    fontWeight: "bold",
-    color: "#ffffff",
-  },
+      width: "100%",
 
-  tagline: {
-    fontSize: 16,
-    color: "#4ade80",
-    marginTop: 8,
-  },
+      maxWidth: layout.screenMaxWidth,
 
-  title: {
-    fontSize: 26,
-    fontWeight: "bold",
-    color: "#ffffff",
-    textAlign: "center",
-    marginBottom: 12,
-  },
+      alignSelf: "center",
 
-  subtitle: {
-    fontSize: 16,
-    color: "#b5c7bb",
-    textAlign: "center",
-    lineHeight: 24,
-    marginBottom: 25,
-  },
+      padding: spacing.xl,
 
-  description: {
-    fontSize: 13,
-    color: "#a1b5a7",
-    textAlign: "center",
-    lineHeight: 20,
-    marginTop: 8,
-    marginBottom: 12,
-  },
+      paddingTop: spacing.xxxl,
 
-  developmentSection: {
-    marginTop: 30,
-    paddingTop: 25,
-    borderTopWidth: 1,
-    borderTopColor: "#405548",
-  },
+      paddingBottom: spacing.xxxl,
+    },
 
-  developmentTitle: {
-    fontSize: 14,
-    color: "#a1b5a7",
-    textAlign: "center",
-    fontWeight: "600",
-  },
+    appearanceRow: {
+      flexDirection: "row",
 
-  footer: {
-    fontSize: 12,
-    color: "#84958b",
-    textAlign: "center",
-    marginTop: 35,
-  },
-});
+      justifyContent: "flex-end",
+
+      marginBottom: spacing.xl,
+    },
+
+    appearanceButton: {
+      flexDirection: "row",
+
+      alignItems: "center",
+
+      justifyContent: "center",
+
+      backgroundColor: theme.surfaceSecondary,
+
+      paddingHorizontal: spacing.md,
+
+      paddingVertical: spacing.sm,
+
+      borderRadius: radius.full,
+
+      gap: spacing.sm,
+
+      minHeight: 44,
+    },
+
+    appearanceIcon: {
+      fontSize: fontSize.md,
+    },
+
+    appearanceText: {
+      fontSize: fontSize.xs,
+
+      fontWeight: "600",
+
+      color: theme.text,
+    },
+
+    branding: {
+      alignItems: "center",
+
+      marginBottom: spacing.xxxl,
+    },
+
+    logo: {
+      fontSize: 65,
+
+      marginBottom: spacing.md,
+    },
+
+    appName: {
+      fontSize: fontSize.display,
+
+      fontWeight: "bold",
+
+      color: theme.text,
+    },
+
+    tagline: {
+      fontSize: fontSize.md,
+
+      color: theme.secondaryText,
+
+      marginTop: spacing.sm,
+    },
+
+    title: {
+      fontSize: fontSize.xl,
+
+      fontWeight: "bold",
+
+      color: theme.text,
+
+      textAlign: "center",
+
+      marginBottom: spacing.md,
+    },
+
+    subtitle: {
+      fontSize: fontSize.md,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+
+      lineHeight: 24,
+
+      marginBottom: spacing.xl,
+    },
+
+    description: {
+      fontSize: fontSize.sm,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+
+      lineHeight: 20,
+
+      marginTop: spacing.sm,
+
+      marginBottom: spacing.md,
+    },
+
+    developmentSection: {
+      marginTop: spacing.xxl,
+
+      paddingTop: spacing.xl,
+
+      borderTopWidth: 1,
+
+      borderTopColor: theme.border,
+    },
+
+    developmentTitle: {
+      fontSize: fontSize.sm,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+
+      fontWeight: "600",
+    },
+
+    footer: {
+      fontSize: fontSize.xs,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+
+      marginTop: spacing.xxl,
+    },
+  });
+}

@@ -1,67 +1,210 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 
-// =====================================
-// MATCHVOTE - REUSABLE ACTION BUTTON
-// =====================================
+import {
+  fontSize,
+  getContrastText,
+  layout,
+  radius,
+  spacing,
+} from "../constants/appTheme";
 
-// Defines the information that can
-// be passed into our button component.
+import { useAppTheme } from "../hooks/useAppTheme";
 
-type ButtonProps = {
+// ==========================================
+// AVAILABLE BUTTON VARIANTS
+// ==========================================
+
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "neutral"
+  | "danger"
+  | "success";
+
+// ==========================================
+// BUTTON PROPERTIES
+// ==========================================
+
+interface ActionButtonProps {
   label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  colour?: string;
-};
 
-// =====================================
-// BUTTON COMPONENT
-// =====================================
+  onPress: () => void;
+
+  disabled?: boolean;
+
+  variant?: ButtonVariant;
+
+  clubId?: string | null;
+
+  // Retained temporarily for compatibility
+  // with our existing screens.
+
+  colour?: string;
+}
+
+// ==========================================
+// REUSABLE ACTION BUTTON
+// ==========================================
 
 export default function ActionButton({
   label,
+
   onPress,
+
   disabled = false,
-  colour = "#166534",
-}: ButtonProps) {
+
+  variant = "primary",
+
+  clubId,
+
+  colour,
+}: ActionButtonProps) {
+  // Retrieve the correct application theme.
+  // Without a club ID, use MatchVote branding.
+
+  const { theme } = useAppTheme(clubId);
+
+  // ========================================
+  // SELECT BUTTON COLOURS
+  // ========================================
+
+  let backgroundColour = theme.primary;
+
+  let textColour = theme.onPrimary;
+
+  switch (variant) {
+    case "secondary":
+      backgroundColour = theme.secondary;
+
+      textColour = theme.onSecondary;
+
+      break;
+
+    case "neutral":
+      backgroundColour = theme.surfaceSecondary;
+
+      textColour = theme.text;
+
+      break;
+
+    case "danger":
+      backgroundColour = theme.danger;
+
+      textColour = getContrastText(backgroundColour);
+
+      break;
+
+    case "success":
+      backgroundColour = theme.success;
+
+      textColour = getContrastText(backgroundColour);
+
+      break;
+
+    case "primary":
+
+    default:
+      backgroundColour = theme.primary;
+
+      textColour = theme.onPrimary;
+
+      break;
+  }
+
+  // ========================================
+  // LEGACY COLOUR SUPPORT
+  // ========================================
+
+  // Existing screens may still supply
+  // a hardcoded colour.
+  //
+  // Keep these working until we migrate
+  // all screens to our new theme system.
+
+  if (colour) {
+    backgroundColour = colour;
+
+    textColour = getContrastText(colour);
+  }
+
+  // ========================================
+  // DISABLED BUTTON APPEARANCE
+  // ========================================
+
+  if (disabled) {
+    backgroundColour = theme.disabled;
+
+    textColour = theme.disabledText;
+  }
+
+  // ========================================
+  // RENDER BUTTON
+  // ========================================
+
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      style={[
-        styles.actionButton,
-        { backgroundColor: colour },
-        disabled && styles.disabledButton,
+      accessibilityLabel={label}
+      accessibilityState={{
+        disabled,
+      }}
+      style={({ pressed }) => [
+        styles.button,
+
+        {
+          backgroundColor: backgroundColour,
+        },
+
+        pressed && !disabled && styles.pressedButton,
       ]}
     >
-      <Text style={styles.buttonText}>{label}</Text>
+      <Text
+        style={[
+          styles.buttonText,
+
+          {
+            color: textColour,
+          },
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
-// =====================================
-// COMPONENT STYLING
-// =====================================
+// ==========================================
+// GLOBAL BUTTON STYLING
+// ==========================================
 
 const styles = StyleSheet.create({
-  actionButton: {
-    padding: 17,
-    borderRadius: 10,
+  button: {
+    minHeight: layout.buttonMinHeight,
+
+    paddingVertical: spacing.lg,
+
+    paddingHorizontal: spacing.xl,
+
+    borderRadius: radius.md,
+
     alignItems: "center",
-    marginTop: 12,
+
+    justifyContent: "center",
+
+    marginTop: spacing.md,
   },
 
   buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
+    fontSize: fontSize.md,
+
     fontWeight: "bold",
+
     textAlign: "center",
   },
 
-  disabledButton: {
-    backgroundColor: "#35463c",
-    opacity: 0.5,
+  pressedButton: {
+    opacity: 0.8,
   },
 });

@@ -1,82 +1,183 @@
-import { DarkTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 
-import { ClubProvider } from "../context/ClubContext";
+import { ClubProvider, useClubs } from "../context/ClubContext";
 
-// Prevent the splash screen from hiding automatically.
+import { AppThemeProvider } from "../context/ThemeContext";
+import { useAppTheme } from "../hooks/useAppTheme";
+
+// ==========================================
+// SPLASH SCREEN
+// ==========================================
+
 SplashScreen.preventAutoHideAsync();
+
+// ==========================================
+// ROOT APPLICATION LAYOUT
+// ==========================================
+
+// Provide access to club information and
+// application branding throughout MatchVote.
 
 export default function RootLayout() {
   return (
-    <ThemeProvider value={DarkTheme}>
-      <ClubProvider>
-        <AnimatedSplashOverlay />
+    <ClubProvider>
+      <AppThemeProvider>
+        <AppNavigation />
+      </AppThemeProvider>
+    </ClubProvider>
+  );
+}
 
-        <Stack
-          screenOptions={{
-            headerStyle: {
-              backgroundColor: "#101c16",
-            },
-            headerTintColor: "#ffffff",
-            headerTitleStyle: {
-              fontWeight: "bold",
-            },
-            headerShadowVisible: false,
-            contentStyle: {
-              backgroundColor: "#101c16",
-            },
-            animation: "slide_from_right",
+// ==========================================
+// DYNAMIC APPLICATION NAVIGATION
+// ==========================================
+
+function AppNavigation() {
+  // Retrieve the currently selected club.
+
+  const { activeClub } = useClubs();
+
+  // Retrieve the default MatchVote theme.
+
+  const { theme: platformTheme, isDark } = useAppTheme();
+
+  // Retrieve the selected club's branding.
+
+  const { theme: clubTheme } = useAppTheme(activeClub?.id);
+
+  // ==========================================
+  // LIGHT AND DARK NAVIGATION THEME
+  // ==========================================
+
+  const baseTheme = isDark ? DarkTheme : DefaultTheme;
+
+  const navigationTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      primary: platformTheme.primary,
+      background: platformTheme.background,
+      card: platformTheme.surface,
+      text: platformTheme.text,
+      border: platformTheme.border,
+      notification: platformTheme.danger,
+    },
+  };
+
+  // ==========================================
+  // CLUB-SPECIFIC NAVIGATION HEADERS
+  // ==========================================
+
+  // Club headers use the secondary club colour.
+  // Text automatically contrasts with that colour.
+
+  const clubHeaderOptions = {
+    headerStyle: {
+      backgroundColor: clubTheme.secondary,
+    },
+
+    headerTintColor: clubTheme.onSecondary,
+  };
+
+  // ==========================================
+  // APPLICATION SCREENS
+  // ==========================================
+
+  return (
+    <ThemeProvider value={navigationTheme}>
+      <AnimatedSplashOverlay />
+
+      <StatusBar style={isDark ? "light" : "dark"} />
+
+      <Stack
+        screenOptions={{
+          headerStyle: {
+            backgroundColor: platformTheme.surface,
+          },
+
+          headerTintColor: platformTheme.text,
+
+          headerTitleStyle: {
+            fontWeight: "bold",
+          },
+
+          headerShadowVisible: false,
+
+          contentStyle: {
+            backgroundColor: platformTheme.background,
+          },
+
+          animation: "slide_from_right",
+        }}
+      >
+        {/* WELCOME SCREEN */}
+
+        <Stack.Screen
+          name="index"
+          options={{
+            title: "MatchVote",
+            headerShown: false,
           }}
-        >
-          {/* Welcome screen */}
-          <Stack.Screen
-            name="index"
-            options={{
-              title: "MatchVote",
-              headerShown: false,
-            }}
-          />
+        />
 
-          {/* Club registration */}
-          <Stack.Screen
-            name="create-club"
-            options={{
-              title: "Club Registration",
-              headerShown: true,
-            }}
-          />
+        {/* CLUB REGISTRATION */}
 
-          {/* Club dashboard */}
-          <Stack.Screen
-            name="club-dashboard"
-            options={{
-              title: "Club Dashboard",
-              headerShown: true,
-            }}
-          />
+        <Stack.Screen
+          name="create-club"
+          options={{
+            title: "Club Registration",
+            headerShown: true,
+          }}
+        />
 
-          {/* Team registration */}
-          <Stack.Screen
-            name="create-team"
-            options={{
-              title: "Team Registration",
-              headerShown: true,
-            }}
-          />
+        {/* CLUB DASHBOARD */}
 
-          {/* Voting dashboard */}
-          <Stack.Screen
-            name="voting"
-            options={{
-              title: "Voting Dashboard",
-              headerShown: true,
-            }}
-          />
-        </Stack>
-      </ClubProvider>
+        <Stack.Screen
+          name="club-dashboard"
+          options={{
+            title: "Club Dashboard",
+            headerShown: true,
+            ...clubHeaderOptions,
+          }}
+        />
+
+        {/* TEAM REGISTRATION */}
+
+        <Stack.Screen
+          name="create-team"
+          options={{
+            title: "Team Registration",
+            headerShown: true,
+            ...clubHeaderOptions,
+          }}
+        />
+
+        {/* CLUB SETTINGS */}
+
+        <Stack.Screen
+          name="club-settings"
+          options={{
+            title: "Club Settings",
+            headerShown: true,
+            ...clubHeaderOptions,
+          }}
+        />
+
+        {/* VOTING DEMONSTRATION */}
+
+        <Stack.Screen
+          name="voting"
+          options={{
+            title: "Voting Dashboard",
+            headerShown: true,
+          }}
+        />
+      </Stack>
     </ThemeProvider>
   );
 }
