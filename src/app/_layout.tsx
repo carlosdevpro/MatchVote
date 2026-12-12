@@ -1,18 +1,54 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { DarkTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { AnimatedSplashOverlay } from "@/components/animated-icon";
 
+// Prevent the splash screen from hiding automatically.
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    // Use a consistent dark theme on both the server
+    // and the client to prevent hydration mismatches.
+    <ThemeProvider value={DarkTheme}>
+      {/* Display the application splash screen */}
       <AnimatedSplashOverlay />
-      <AppTabs />
+
+      {/* Configure application navigation */}
+      <Stack
+        screenOptions={{
+          headerStyle: {
+            backgroundColor: "#101c16",
+          },
+          headerTintColor: "#ffffff",
+          headerTitleStyle: {
+            fontWeight: "bold",
+          },
+          headerShadowVisible: false,
+          contentStyle: {
+            backgroundColor: "#101c16",
+          },
+          animation: "slide_from_right",
+        }}
+      >
+        {/* Welcome screen */}
+        <Stack.Screen
+          name="index"
+          options={{
+            title: "MatchVote",
+            headerShown: false,
+          }}
+        />
+
+        {/* Voting dashboard */}
+        <Stack.Screen
+          name="voting"
+          options={{
+            title: "Voting Dashboard",
+            headerShown: true,
+          }}
+        />
+      </Stack>
     </ThemeProvider>
   );
 }
