@@ -4,162 +4,108 @@ import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import ActionButton from "../components/ActionButton";
 
-// =====================================
-// MATCHVOTE WELCOME SCREEN
-// =====================================
+// ==========================================
+// MATCHVOTE - WELCOME SCREEN
+// ==========================================
 
 export default function WelcomeScreen() {
-  // Expo Router allows us to navigate
-  // between different application screens.
-
+  // Allows us to navigate between screens.
   const router = useRouter();
 
-  // =====================================
-  // CREATE A CLUB
-  // =====================================
+  // ==========================================
+  // NAVIGATION HANDLERS
+  // ==========================================
 
-  const handleCreateClub = () => {
-    // Temporary placeholder.
-    // We will build club registration
-    // in a future development step.
+  function handleCreateClub() {
+    router.push("/create-club");
+  }
 
-    Alert.alert("Create a Club", "Club registration is coming soon.");
-  };
-
-  // =====================================
-  // JOIN A TEAM
-  // =====================================
-
-  const handleJoinTeam = () => {
-    // Temporary placeholder.
-    // Parents will eventually enter
-    // their unique team joining code.
-
+  function handleJoinTeam() {
     Alert.alert("Join a Team", "Team registration is coming soon.");
-  };
+  }
 
-  // =====================================
-  // SIGN IN
-  // =====================================
+  function handleSignIn() {
+    Alert.alert("Sign In", "Account registration is coming soon.");
+  }
 
-  const handleSignIn = () => {
-    // Temporary placeholder.
-    // Authentication will be connected
-    // to our database later.
-
-    Alert.alert("Sign In", "Account sign in is coming soon.");
-  };
-
-  // =====================================
-  // OPEN EXISTING VOTING DEMO
-  // =====================================
-
-  const handleOpenVoting = () => {
-    // Navigate to src/app/voting.tsx.
-
+  function handleOpenVoting() {
     router.push("/voting");
-  };
+  }
 
-  // =====================================
+  // ==========================================
   // WELCOME SCREEN INTERFACE
-  // =====================================
+  // ==========================================
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.scrollContent}
-    >
-      <View style={styles.container}>
-        {/* APPLICATION BRANDING */}
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      {/* MATCHVOTE BRANDING */}
 
-        <View style={styles.brandContainer}>
-          <Text style={styles.logo}>⚽</Text>
+      <View style={styles.branding}>
+        <Text style={styles.logo}>⚽</Text>
 
-          <Text style={styles.appName}>MatchVote</Text>
+        <Text style={styles.appName}>MatchVote</Text>
 
-          <Text style={styles.tagline}>Every performance counts</Text>
-        </View>
-
-        {/* WELCOME MESSAGE */}
-
-        <View style={styles.welcomeContainer}>
-          <Text style={styles.heading}>Welcome to MatchVote</Text>
-
-          <Text style={styles.description}>
-            Bring your football community together, one match at a time.
-          </Text>
-        </View>
-
-        {/* CREATE A CLUB */}
-
-        <View style={styles.optionContainer}>
-          <ActionButton label="Create a Club" onPress={handleCreateClub} />
-
-          <Text style={styles.optionDescription}>
-            Register and manage your football club.
-          </Text>
-        </View>
-
-        {/* JOIN A TEAM */}
-
-        <View style={styles.optionContainer}>
-          <ActionButton
-            label="Join a Team"
-            onPress={handleJoinTeam}
-            colour="#203329"
-          />
-
-          <Text style={styles.optionDescription}>
-            Connect with your team using a joining code.
-          </Text>
-        </View>
-
-        {/* SIGN IN */}
-
-        <View style={styles.optionContainer}>
-          <ActionButton
-            label="Sign In"
-            onPress={handleSignIn}
-            colour="#203329"
-          />
-
-          <Text style={styles.optionDescription}>
-            Access your existing MatchVote account.
-          </Text>
-        </View>
-
-        {/* TEMPORARY DEVELOPMENT ACCESS */}
-
-        <View style={styles.developmentContainer}>
-          <Text style={styles.developmentHeading}>Development Access</Text>
-
-          <Text style={styles.developmentDescription}>
-            Access the existing voting system while MatchVote is being
-            developed.
-          </Text>
-
-          <ActionButton
-            label="Open Voting Demo"
-            onPress={handleOpenVoting}
-            colour="#374151"
-          />
-        </View>
-
-        {/* APPLICATION FOOTER */}
-
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>MatchVote</Text>
-
-          <Text style={styles.versionText}>Development Version</Text>
-        </View>
+        <Text style={styles.tagline}>Every performance counts.</Text>
       </View>
+
+      {/* WELCOME MESSAGE */}
+
+      <Text style={styles.title}>Welcome to MatchVote</Text>
+
+      <Text style={styles.subtitle}>
+        Bring your football community together one match at a time.
+      </Text>
+
+      {/* CREATE A CLUB */}
+
+      <ActionButton label="Create a Club" onPress={handleCreateClub} />
+
+      <Text style={styles.description}>
+        Register your football club and start creating teams.
+      </Text>
+
+      {/* JOIN A TEAM */}
+
+      <ActionButton
+        label="Join a Team"
+        onPress={handleJoinTeam}
+        colour="#203329"
+      />
+
+      <Text style={styles.description}>
+        Join an existing team using your unique joining code.
+      </Text>
+
+      {/* SIGN IN */}
+
+      <ActionButton label="Sign In" onPress={handleSignIn} colour="#203329" />
+
+      <Text style={styles.description}>
+        Already registered? Access your account.
+      </Text>
+
+      {/* DEVELOPMENT ACCESS */}
+
+      <View style={styles.developmentSection}>
+        <Text style={styles.developmentTitle}>Development Access</Text>
+
+        <ActionButton
+          label="Open Voting Demo"
+          onPress={handleOpenVoting}
+          colour="#374151"
+        />
+      </View>
+
+      {/* FOOTER */}
+
+      <Text style={styles.footer}>MatchVote Development Version</Text>
     </ScrollView>
   );
 }
 
-// =====================================
-// WELCOME SCREEN STYLING
-// =====================================
+// ==========================================
+// SCREEN STYLES
+// ==========================================
 
 const styles = StyleSheet.create({
   screen: {
@@ -167,12 +113,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#101c16",
   },
 
-  scrollContent: {
-    flexGrow: 1,
-  },
-
   container: {
-    flex: 1,
+    flexGrow: 1,
     width: "100%",
     maxWidth: 500,
     alignSelf: "center",
@@ -181,14 +123,14 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
 
-  brandContainer: {
+  branding: {
     alignItems: "center",
-    marginBottom: 45,
+    marginBottom: 40,
   },
 
   logo: {
     fontSize: 65,
-    marginBottom: 15,
+    marginBottom: 10,
   },
 
   appName: {
@@ -198,81 +140,54 @@ const styles = StyleSheet.create({
   },
 
   tagline: {
-    fontSize: 15,
-    color: "#94a3b8",
+    fontSize: 16,
+    color: "#4ade80",
     marginTop: 8,
-    textAlign: "center",
   },
 
-  welcomeContainer: {
-    alignItems: "center",
-    marginBottom: 25,
-  },
-
-  heading: {
-    fontSize: 25,
+  title: {
+    fontSize: 26,
     fontWeight: "bold",
     color: "#ffffff",
     textAlign: "center",
     marginBottom: 12,
   },
 
-  description: {
+  subtitle: {
     fontSize: 16,
-    color: "#94a3b8",
+    color: "#b5c7bb",
     textAlign: "center",
     lineHeight: 24,
+    marginBottom: 25,
   },
 
-  optionContainer: {
-    marginBottom: 15,
-  },
-
-  optionDescription: {
+  description: {
     fontSize: 13,
-    color: "#94a3b8",
+    color: "#a1b5a7",
     textAlign: "center",
-    marginTop: 10,
     lineHeight: 20,
+    marginTop: 8,
+    marginBottom: 12,
   },
 
-  developmentContainer: {
-    marginTop: 25,
+  developmentSection: {
+    marginTop: 30,
     paddingTop: 25,
     borderTopWidth: 1,
-    borderTopColor: "#35463c",
+    borderTopColor: "#405548",
   },
 
-  developmentHeading: {
-    fontSize: 15,
-    fontWeight: "bold",
-    color: "#94a3b8",
+  developmentTitle: {
+    fontSize: 14,
+    color: "#a1b5a7",
     textAlign: "center",
-    marginBottom: 10,
-  },
-
-  developmentDescription: {
-    fontSize: 13,
-    color: "#94a3b8",
-    textAlign: "center",
-    lineHeight: 20,
-    marginBottom: 5,
+    fontWeight: "600",
   },
 
   footer: {
-    alignItems: "center",
-    marginTop: 40,
-  },
-
-  footerText: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: "#94a3b8",
-  },
-
-  versionText: {
     fontSize: 12,
-    color: "#64748b",
-    marginTop: 5,
+    color: "#84958b",
+    textAlign: "center",
+    marginTop: 35,
   },
 });
