@@ -1,0 +1,135 @@
+# MatchVote — Development Roadmap
+
+Last updated: 13 December 2026
+
+## Current development phase
+
+Step 21 — Team and Player Management
+
+## Completed steps
+
+- [x] 21.1 Active team selection
+- [x] 21.2 Individual team dashboard
+- [x] 21.3 Manage Team navigation
+- [x] 21.4 Team settings
+- [x] 21.5 Player registration
+- [x] 21.6 Squad management
+- [x] 21.7.1 Player update types
+- [x] 21.7.2 Player validation
+- [x] 21.7.3 Player context functions
+- [x] 21.7.4 Individual player profiles
+- [x] 21.7.4A Development demo mode
+- [x] 21.7.5 Squad profile navigation
+- [x] 21.7.6 Player editing
+- [x] 21.7.7 Player photographs
+- [x] 21.7.7A.1 Global player identity types
+- [x] 21.7.7A.2 Global player data functions
+- [x] 21.7.7A.3 PlayerContext restructuring
+- [x] 21.7.7A.4.1 Profile registration numbers
+- [x] 21.7.7A.4.2 Registration success screen
+- [x] 21.7.7A.4.3 Squad registration numbers and search
+- [x] 21.7.7A.4.3A Shorter alphanumeric registration format
+- [x] 21.7.7A.4.3B Demo registration number migration
+
+## Next steps
+
+- [ ] 21.7.7A.4.4 Edit player registration number references
+- [ ] 21.7.7A.4.5 Final registration number integration checks
+- [ ] 21.7.7A.5 Register new or existing players
+- [ ] 21.7.7A.6 Duplicate player detection interface
+- [ ] 21.7.7A.7 Squad membership integration
+- [ ] 21.7.7A.8 Global player profile integration
+- [ ] 21.7.7A.9 Multiple team memberships
+- [ ] 21.7.7A.10 Cross-team integration testing
+- [ ] 21.7.8 Archive and restore player memberships
+- [ ] 21.7.9 Final player management testing
+- [ ] 21.8 Coaching staff management
+- [ ] 21.9 Parent and player membership management
+- [ ] 21.10 Final testing and Git checkpoint
+
+## Future workstreams
+
+The following are planned workstreams, not fixed
+development step numbers or delivery dates.
+
+### Account and membership management
+
+- Player accounts.
+- Parent and guardian accounts.
+- Multiple children under one account.
+- Club administrators.
+- Managers and assistants.
+- Membership requests and approval.
+- Player identity claiming and ownership.
+- Secure invitation links.
+- Account recovery.
+- Appropriate transfer of control as children mature.
+
+### Match management
+
+- Fixtures and calendar.
+- Opponents and venues.
+- Availability.
+- Team selection.
+- Starting lineups.
+- Substitutes.
+- Live scores.
+- Match events.
+- Match notifications.
+
+### Voting integration
+
+- Connect voting to real team and fixture records.
+- Configurable voting eligibility.
+- Open and close voting.
+- Manager and member awards.
+- Joint winners.
+- Publish results.
+- Voting notifications.
+- Private management analytics.
+
+### Statistics and season management
+
+- Appearances.
+- Goals and assists.
+- Clean sheets.
+- Match awards.
+- Team-specific statistics.
+- Combined authorised player statistics.
+- Season awards.
+- Season transitions.
+- Historical memberships and records.
+
+### Backend and production security
+
+- Supabase project.
+- Database schema and migrations.
+- Authentication.
+- Row Level Security.
+- Secure server-side registration number generation.
+- Unique database constraints.
+- Private photograph storage.
+- Membership and ownership permissions.
+- Audit logging.
+- Realtime functionality.
+- Notification infrastructure.
+- Data protection and safeguarding.
+- Backup and recovery procedures.
+
+Backend security must be implemented before real
+personal data or production users are introduced.
+
+### Product release
+
+- Responsive web testing.
+- Native mobile testing.
+- Accessibility.
+- Automated testing.
+- Performance.
+- Production deployment.
+- Apple App Store publishing.
+- Premium features.
+- Additional sports.
+
+Review priorities as development progresses.
+Do not treat this roadmap as an immutable schedule.

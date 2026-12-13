@@ -1,0 +1,185 @@
+# MatchVote — Project Decisions
+
+Last updated: 13 December 2026
+
+This document records agreed product and technical decisions.
+
+## D001 — Product scope
+
+MatchVote is a complete sports club and team management
+platform, with match voting at its core.
+
+It is intended for youth and adult sports.
+
+## D002 — Football first
+
+Develop football functionality first.
+
+Keep the architecture adaptable to additional sports.
+
+## D003 — Global player identity
+
+A player receives one permanent global identity.
+
+Do not create a new identity merely because the player
+joins another team, club or season.
+
+## D004 — Player ownership
+
+The player or authorised parent or guardian must
+ultimately own and control the player identity.
+
+Clubs may initiate registration but must not become
+permanent owners of personal player information.
+
+## D005 — Separate memberships
+
+Store team-specific information separately from
+the player's permanent personal information.
+
+Shirt numbers, positions, membership status and
+membership dates belong to the team membership.
+
+## D006 — Permanent registration numbers
+
+Use the format MVP-K7R4X9.
+
+Six alphanumeric characters following the MVP prefix.
+
+Exclude O, I, 0 and 1.
+
+The registration number remains with the player
+throughout their MatchVote history.
+
+## D007 — Registration numbers are not credentials
+
+Knowing a registration number must not automatically
+grant access to private information or account ownership.
+
+Existing-player linking must require appropriate approval.
+
+## D008 — Duplicate player detection
+
+Use first name, last name and date of birth to identify
+potential duplicate identities.
+
+New player registration should require date of birth
+when the registration workflow is updated.
+
+A matching name and date of birth is a warning,
+not definitive proof of identity.
+
+Do not automatically merge matching players.
+
+Genuine identical names and dates of birth must be
+supported through an appropriate verification process.
+
+Email may support account claiming but is not a
+permanent player identity.
+
+## D009 — Membership approval
+
+A team joining code initiates a membership request.
+
+It does not automatically grant access.
+
+Additional player memberships should require approval
+from the appropriate authorised person.
+
+## D010 — Fixed team joining codes
+
+Team joining codes remain fixed under normal circumstances.
+
+Emergency regeneration functionality may exist but
+should be restricted to authorised administrators.
+
+## D011 — Multiple teams and clubs
+
+Players can belong to multiple teams and clubs.
+
+Parents can manage multiple children under one account.
+
+Club administrators and teams may have multiple
+authorised management users.
+
+## D012 — Archiving and history
+
+Archive individual team memberships rather than
+deleting the global player identity.
+
+Preserve match statistics and historical records.
+
+Archiving one membership must not affect another club.
+
+## D013 — Voting
+
+Support separate manager and member voting awards.
+
+Parents may vote for their own child.
+
+Support joint winners.
+
+Managers control voting opening, closing and publication.
+
+Voting eligibility should be configurable for adult
+and youth teams.
+
+## D014 — Privacy
+
+Managers should only access information necessary
+for their authorised team responsibilities.
+
+Other clubs, private contact details and unrelated
+player information must not be exposed.
+
+Email control alone does not prove guardian authority.
+
+## D015 — Development approach
+
+Build and test incrementally.
+
+Use fictional development data.
+
+Do not introduce real personal information until
+authentication, permissions and secure storage exist.
+
+## D016 — Backend
+
+Supabase is the planned backend.
+
+Current in-memory state is a development prototype.
+
+Database design and security remain to be implemented.
+
+## D017 — Branding
+
+Support club-specific colours and logos.
+
+Support light and dark appearance.
+
+Use reusable theme components.
+
+## D018 — Localisation
+
+Support British and American English.
+
+Additional languages may be introduced later.
+
+Keep regional terminology separate from core data.
+
+## D019 — Git workflow
+
+Use feature branches and incremental commits.
+
+Push completed development checkpoints to GitHub.
+
+Do not merge incomplete features into main.
+
+## D020 — Documentation
+
+Keep project documentation in the repository.
+
+Update development progress at the end of each session.
+
+Use the documentation to transfer development context
+between conversations, developers and AI assistants.
