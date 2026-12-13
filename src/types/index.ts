@@ -137,6 +137,137 @@ export type PlayerPosition =
   | "midfielder"
   | "forward";
 
+// ==========================================
+// GLOBAL PLAYER IDENTITY
+// ==========================================
+
+// A permanent player identity independent
+// of any individual club or team.
+
+export interface PlayerIdentity {
+  // Permanent internal player identifier.
+  id: string;
+
+  // Unique MatchVote registration number.
+  registrationNumber: string;
+
+  firstName: string;
+  lastName: string;
+
+  // Stored in YYYY-MM-DD format.
+  dateOfBirth: string | null;
+
+  // Shared player profile photograph.
+  photoUri: string | null;
+
+  // Original registration information.
+  createdAt: string;
+  createdBy: string;
+}
+
+// ==========================================
+// PLAYER TEAM MEMBERSHIPS
+// ==========================================
+
+// Status of an individual team membership.
+export type PlayerMembershipStatus =
+  | "pending"
+  | "active"
+  | "archived"
+  | "rejected";
+
+// Connects a permanent player identity
+// to an individual team and season.
+
+export interface PlayerMembership {
+  // Unique membership identifier.
+  id: string;
+
+  // Permanent global player identifier.
+  playerId: string;
+
+  // Associated team.
+  teamId: string;
+
+  // Season associated with this membership.
+  season: string;
+
+  // Team-specific playing information.
+  shirtNumber: number | null;
+  preferredPosition: PlayerPosition | null;
+
+  // Current membership status.
+  status: PlayerMembershipStatus;
+
+  // Membership history.
+  joinedAt: string | null;
+  leftAt: string | null;
+
+  // Original membership request information.
+  createdAt: string;
+  createdBy: string;
+}
+
+// ==========================================
+// COMBINED TEAM PLAYER
+// ==========================================
+
+// Combines global player information with
+// the player's individual team membership.
+//
+// Used by squad lists, player profiles,
+// team selection and future match features.
+
+export interface TeamPlayer extends PlayerIdentity {
+  membershipId: string;
+  teamId: string;
+  season: string;
+  shirtNumber: number | null;
+  preferredPosition: PlayerPosition | null;
+  status: PlayerMembershipStatus;
+  joinedAt: string | null;
+  leftAt: string | null;
+}
+
+// ==========================================
+// GLOBAL PLAYER REGISTRATION INPUTS
+// ==========================================
+
+// Information required to register
+// a completely new player identity.
+
+export interface CreatePlayerIdentityInput {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string | null;
+}
+
+// Information required to associate
+// an existing player with a team.
+
+export interface CreatePlayerMembershipInput {
+  playerId: string;
+  teamId: string;
+  season: string;
+  shirtNumber: number | null;
+  preferredPosition: PlayerPosition | null;
+}
+
+// Editable global personal information.
+
+export interface UpdatePlayerIdentityInput {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string | null;
+}
+
+// Editable team-specific information.
+
+export interface UpdatePlayerMembershipInput {
+  shirtNumber: number | null;
+  preferredPosition: PlayerPosition | null;
+}
+
 // Complete player record.
 export interface Player {
   id: string;

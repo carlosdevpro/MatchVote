@@ -104,10 +104,22 @@ export default function ManagePlayersScreen() {
     .filter((player) => {
       const fullName = getPlayerFullName(player).toLowerCase();
 
+      // Normalise registration numbers for flexible searching.
+
+      const registrationNumber = player.registrationNumber
+        .toLowerCase()
+        .replace(/[\s-]/g, "");
+
+      const registrationSearch = searchTerm.replace(/[\s-]/g, "");
+
+      // Search by player name, shirt number or registration number.
+
       const matchesSearch =
         fullName.includes(searchTerm) ||
         (player.shirtNumber !== null &&
-          String(player.shirtNumber).includes(searchTerm));
+          String(player.shirtNumber).includes(searchTerm)) ||
+        (registrationSearch !== "" &&
+          registrationNumber.includes(registrationSearch));
 
       const matchesPosition =
         positionFilter === "all" || player.preferredPosition === positionFilter;
@@ -225,9 +237,11 @@ export default function ManagePlayersScreen() {
         style={styles.searchInput}
         value={search}
         onChangeText={setSearch}
-        placeholder="Search by name or number..."
+        placeholder="Name, shirt no. or registration no."
         placeholderTextColor={theme.placeholder}
-        accessibilityLabel="Search players"
+        accessibilityLabel="Search by player name, shirt number or registration number"
+        autoCorrect={false}
+        autoCapitalize="none"
       />
 
       {/* POSITION FILTERS */}
@@ -324,7 +338,9 @@ export default function ManagePlayersScreen() {
                 : "Position not specified"}
             </Text>
 
-            <Text style={styles.playerReference}>{player.id}</Text>
+            <Text style={styles.playerReference}>
+              {player.registrationNumber}
+            </Text>
           </View>
 
           <View style={styles.statusBadge}>

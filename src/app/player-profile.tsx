@@ -4,6 +4,10 @@
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 
+import { useState } from "react";
+
+import * as Clipboard from "expo-clipboard";
+
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import ActionButton from "../components/ActionButton";
@@ -30,6 +34,9 @@ import {
 
 export default function PlayerProfileScreen() {
   const router = useRouter();
+  // Registration number clipboard feedback.
+
+  const [copyMessage, setCopyMessage] = useState("");
 
   // Retrieve the permanent player reference
   // passed from the squad management screen.
@@ -96,7 +103,29 @@ export default function PlayerProfileScreen() {
     : "Not specified";
 
   const isArchived = player.status === "archived";
+  // ========================================
+  // COPY PLAYER REGISTRATION NUMBER
+  // ========================================
 
+  const registrationNumber = player.registrationNumber;
+
+  async function handleCopyRegistrationNumber(): Promise<void> {
+    setCopyMessage("");
+
+    try {
+      const copied = await Clipboard.setStringAsync(registrationNumber);
+
+      if (!copied) {
+        throw new Error("Clipboard unavailable.");
+      }
+
+      setCopyMessage("Registration number copied successfully.");
+    } catch {
+      setCopyMessage(
+        "Unable to copy. Please select and copy the number manually.",
+      );
+    }
+  }
   // Future statistics will be retrieved
   // from actual match and season records.
 
@@ -136,7 +165,7 @@ export default function PlayerProfileScreen() {
         </Text>
 
         <Text style={styles.playerReference} selectable>
-          {player.id}
+          {player.registrationNumber}
         </Text>
 
         <View
@@ -242,11 +271,24 @@ export default function PlayerProfileScreen() {
       <View style={styles.infoCard}>
         <Text style={styles.cardTitle}>Player Information</Text>
 
-        <Text style={styles.infoLabel}>Permanent player reference</Text>
+        <Text style={styles.infoLabel}>
+          Permanent MatchVote Registration Number
+        </Text>
 
         <Text style={styles.infoValue} selectable>
-          {player.id}
+          {player.registrationNumber}
         </Text>
+
+        <ActionButton
+          label="Copy Registration Number"
+          onPress={handleCopyRegistrationNumber}
+          variant="neutral"
+          clubId={clubId}
+        />
+
+        {copyMessage !== "" && (
+          <Text style={styles.helperText}>{copyMessage}</Text>
+        )}
 
         <Text style={styles.infoLabel}>Registered team</Text>
 
@@ -261,8 +303,9 @@ export default function PlayerProfileScreen() {
         <Text style={styles.infoValue}>{activeTeam.season}</Text>
 
         <Text style={styles.helperText}>
-          The permanent player reference will remain unchanged when personal
-          details are updated.
+          This registration number belongs to the player and remains unchanged
+          when they join another team or club, change personal details or move
+          into a new season.
         </Text>
       </View>
 

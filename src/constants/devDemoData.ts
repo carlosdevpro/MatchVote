@@ -5,7 +5,14 @@
 // Fictional data for development and testing.
 // This must not be loaded into production.
 
-import type { Club, Player, PlayerPosition, Team } from "../types";
+import type {
+  Club,
+  Player,
+  PlayerIdentity,
+  PlayerMembership,
+  PlayerPosition,
+  Team,
+} from "../types";
 
 import { getCurrentSeason } from "../lib/teams";
 
@@ -178,3 +185,137 @@ export const demoPlayers: Player[] = demoTeams.flatMap((team, teamIndex) =>
     createdBy: "demo-user",
   })),
 );
+
+// ==========================================
+// GLOBAL DEMO PLAYER IDENTITIES
+// ==========================================
+
+// Convert our existing fictional players
+// into permanent global player identities.
+// Generate consistent registration numbers for demo players.
+// These remain unchanged whenever the demo club is reloaded.
+
+function generateDemoRegistrationNumber(index: number): string {
+  const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+  let value = index;
+  let code = "";
+
+  for (let position = 0; position < 4; position++) {
+    code = characters.charAt(value % characters.length) + code;
+
+    value = Math.floor(value / characters.length);
+  }
+
+  return `MVP-DM${code}`;
+}
+export const demoPlayerIdentities: PlayerIdentity[] = demoPlayers.map(
+  (player, index) => {
+    const team = demoTeams.find((item) => item.id === player.teamId);
+
+    // Generate fictional dates of birth
+    // appropriate to each team's age group.
+
+    const seasonYear = Number(
+      team?.season.slice(0, 4) ?? new Date().getFullYear(),
+    );
+
+    const birthYear =
+      team?.ageGroup === "Under 13s"
+        ? seasonYear - 13
+        : team?.ageGroup === "Under 10s"
+          ? seasonYear - 10
+          : seasonYear - 25;
+
+    return {
+      id: player.id,
+
+      registrationNumber: generateDemoRegistrationNumber(index + 1),
+
+      firstName: player.firstName,
+
+      lastName: player.lastName,
+
+      dateOfBirth: `${birthYear}-10-15`,
+
+      photoUri: player.photoUri,
+
+      createdAt: player.createdAt,
+
+      createdBy: player.createdBy,
+    };
+  },
+);
+
+// ==========================================
+// GLOBAL DEMO PLAYER MEMBERSHIPS
+// ==========================================
+
+// Each existing demo player receives
+// an individual team membership.
+
+export const demoPlayerMemberships: PlayerMembership[] = demoPlayers.map(
+  (player, index) => {
+    const team = demoTeams.find((item) => item.id === player.teamId);
+
+    if (!team) {
+      throw new Error("Demo player references a missing team.");
+    }
+
+    return {
+      id: `MVM-DEMO-${String(index + 1).padStart(4, "0")}`,
+
+      playerId: player.id,
+
+      teamId: team.id,
+
+      season: team.season,
+
+      shirtNumber: player.shirtNumber,
+
+      preferredPosition: player.preferredPosition,
+
+      status: "active",
+
+      joinedAt: player.createdAt,
+
+      leftAt: null,
+
+      createdAt: player.createdAt,
+
+      createdBy: player.createdBy,
+    };
+  },
+);
+
+// ==========================================
+// SHARED PLAYER MEMBERSHIP TEST
+// ==========================================
+
+// Oliver Smith already belongs to the Titans.
+// Give the same player an additional membership
+// with the Rockets without creating a new identity.
+
+demoPlayerMemberships.push({
+  id: "MVM-DEMO-SHARED-001",
+
+  playerId: "MVP-DEMO-2-1",
+
+  teamId: "MVT-DEMO-001",
+
+  season: getCurrentSeason(),
+
+  shirtNumber: 12,
+
+  preferredPosition: "defender",
+
+  status: "active",
+
+  joinedAt: new Date().toISOString(),
+
+  leftAt: null,
+
+  createdAt: new Date().toISOString(),
+
+  createdBy: "demo-user",
+});

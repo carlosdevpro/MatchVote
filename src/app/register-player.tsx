@@ -2,6 +2,7 @@
 // MATCHVOTE PLAYER REGISTRATION SCREEN
 // ==========================================
 
+import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
@@ -39,9 +40,9 @@ import {
 
 import type {
   CreatePlayerInput,
-  Player,
   PlayerPosition,
   PlayerValidationErrors,
+  TeamPlayer,
 } from "../types";
 
 // ==========================================
@@ -119,7 +120,13 @@ export default function RegisterPlayerScreen() {
 
   const [errorMessage, setErrorMessage] = useState("");
 
-  const [registeredPlayer, setRegisteredPlayer] = useState<Player | null>(null);
+  const [registeredPlayer, setRegisteredPlayer] = useState<TeamPlayer | null>(
+    null,
+  );
+
+  // Registration number clipboard feedback.
+
+  const [copyMessage, setCopyMessage] = useState("");
 
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
@@ -145,6 +152,7 @@ export default function RegisterPlayerScreen() {
     setErrorMessage("");
     setShowPositions(false);
     setRegisteredPlayer(null);
+    setCopyMessage("");
     setConfirmDiscard(false);
   }
 
@@ -211,6 +219,33 @@ export default function RegisterPlayerScreen() {
   // RETURN TO TEAM DASHBOARD
   // ========================================
 
+  // ========================================
+  // COPY PLAYER REGISTRATION NUMBER
+  // ========================================
+
+  async function handleCopyRegistrationNumber(): Promise<void> {
+    if (!registeredPlayer) {
+      return;
+    }
+
+    setCopyMessage("");
+
+    try {
+      const copied = await Clipboard.setStringAsync(
+        registeredPlayer.registrationNumber,
+      );
+
+      if (!copied) {
+        throw new Error("Clipboard unavailable.");
+      }
+
+      setCopyMessage("Registration number copied successfully.");
+    } catch {
+      setCopyMessage(
+        "Unable to copy. Please select and copy the number manually.",
+      );
+    }
+  }
   function handleReturn() {
     if (hasChanges && !registeredPlayer) {
       setConfirmDiscard(true);
@@ -282,15 +317,33 @@ export default function RegisterPlayerScreen() {
 
           <View style={styles.separator} />
 
-          <Text style={styles.label}>Permanent player reference</Text>
-
-          <Text style={styles.playerReference} selectable>
-            {registeredPlayer.id}
+          <Text style={styles.label}>
+            Permanent MatchVote Registration Number
           </Text>
 
-          <Text style={styles.description}>
-            This reference will remain associated with the player throughout
-            their MatchVote history.
+          <Text style={styles.playerReference} selectable>
+            {registeredPlayer.registrationNumber}
+          </Text>
+
+          <ActionButton
+            label="Copy Registration Number"
+            onPress={handleCopyRegistrationNumber}
+            variant="neutral"
+            clubId={clubId}
+          />
+
+          {copyMessage !== "" && (
+            <Text style={styles.helpText}>{copyMessage}</Text>
+          )}
+
+          <Text style={styles.helpText}>
+            This registration number belongs to the player throughout their
+            MatchVote history, regardless of which team or club they represent.
+          </Text>
+
+          <Text style={styles.helpText}>
+            Keep this number for future registrations. Additional team
+            memberships will require appropriate approval.
           </Text>
         </View>
 
