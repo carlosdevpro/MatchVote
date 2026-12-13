@@ -109,3 +109,81 @@ export interface TeamValidationErrors {
   ageGroup?: string;
   season?: string;
 }
+
+// ==========================================
+// TEAM MANAGEMENT TYPES
+// ==========================================
+
+// Information that can be edited after
+// a team has been registered.
+export interface UpdateTeamInput {
+  name: string;
+  ageGroup: string;
+  season: string;
+}
+
+// ==========================================
+// PLAYER MANAGEMENT TYPES
+// ==========================================
+
+// A player can be active or archived.
+// Archived players retain their historical records.
+export type PlayerStatus = "active" | "archived";
+
+// Supported football playing positions.
+export type PlayerPosition =
+  | "goalkeeper"
+  | "defender"
+  | "midfielder"
+  | "forward";
+
+// Complete player record.
+export interface Player {
+  id: string;
+  teamId: string;
+  firstName: string;
+  lastName: string;
+  shirtNumber: number | null;
+  preferredPosition: PlayerPosition | null;
+  dateOfBirth: string | null;
+  photoUri: string | null;
+  status: PlayerStatus;
+  createdAt: string;
+  createdBy: string;
+}
+
+// Information required when registering a player.
+export interface CreatePlayerInput {
+  teamId: string;
+  firstName: string;
+  lastName: string;
+  shirtNumber: number | null;
+  preferredPosition: PlayerPosition | null;
+  dateOfBirth: string | null;
+}
+
+// Validation messages for the registration form.
+export interface PlayerValidationErrors {
+  teamId?: string;
+  firstName?: string;
+  lastName?: string;
+  shirtNumber?: string;
+  preferredPosition?: string;
+  dateOfBirth?: string;
+}
+
+// ==========================================
+// UPDATE EXISTING PLAYER INFORMATION
+// ==========================================
+
+// Only editable player information is included.
+// Permanent references and historical records
+// must remain unchanged.
+
+export interface UpdatePlayerInput {
+  firstName: string;
+  lastName: string;
+  shirtNumber: number | null;
+  preferredPosition: PlayerPosition | null;
+  dateOfBirth: string | null;
+}

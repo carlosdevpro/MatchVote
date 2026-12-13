@@ -1,4 +1,12 @@
-import type { CreateTeamInput, Team, TeamValidationErrors } from "../types";
+import type {
+  CreateTeamInput,
+  Team,
+  TeamStatus,
+  TeamValidationErrors,
+  UpdateTeamInput,
+} from "../types";
+
+import { formatName } from "./formatting";
 
 // ==========================================
 // TEAM VALIDATION
@@ -132,7 +140,7 @@ export function createTeam(input: CreateTeamInput, userId: string): Team {
     // Null represents an independent team.
     clubId: input.clubId,
 
-    name: input.name.trim(),
+    name: formatName(input.name),
 
     ageGroup: input.ageGroup.trim(),
 
@@ -147,5 +155,120 @@ export function createTeam(input: CreateTeamInput, userId: string): Team {
     createdAt: new Date().toISOString(),
 
     createdBy: userId.trim(),
+  };
+}
+
+// ==========================================
+// UPDATE TEAM DETAILS
+// ==========================================
+
+// Update an existing team's editable details
+// without changing its permanent identity.
+
+export function updateTeamDetails(team: Team, input: UpdateTeamInput): Team {
+  // Prevent archived teams from being edited.
+  if (team.status !== "active") {
+    throw new Error("Restore this team before editing its details.");
+  }
+
+  // Reuse our existing team validation.
+  const errors = validateTeamInput({
+    clubId: team.clubId,
+    name: input.name,
+    ageGroup: input.ageGroup,
+    season: input.season,
+  });
+
+  if (hasTeamValidationErrors(errors)) {
+    throw new Error("Invalid team details.");
+  }
+
+  // Preserve the current season until we
+  // introduce proper season history.
+  if (input.season.trim() !== team.season) {
+    throw new Error(
+      "Season changes will be available when season management is introduced.",
+    );
+  }
+
+  // Preserve all existing team information
+  // and replace only the editable details.
+  return {
+    ...team,
+
+    name: formatName(input.name),
+
+    ageGroup: input.ageGroup.trim(),
+  };
+}
+
+// ==========================================
+// UNIQUE JOINING CODE
+// ==========================================
+
+// Generate a new joining code that is not
+// currently assigned to any registered team.
+
+export function generateUniqueJoiningCode(existingTeams: Team[]): string {
+  // Collect all existing joining codes,
+  // including those belonging to archived teams.
+  const existingCodes = new Set(existingTeams.map((team) => team.joiningCode));
+
+  // Limit the number of attempts to prevent
+  // an unlimited loop.
+  const maxAttempts = 100;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const newCode = generateJoiningCode();
+
+    if (!existingCodes.has(newCode)) {
+      return newCode;
+    }
+  }
+
+  throw new Error(
+    "Unable to generate a unique joining code. Please try again.",
+  );
+}
+
+// ==========================================
+// REGENERATE TEAM JOINING CODE
+// ==========================================
+
+// Replace the team's joining code without
+// changing its permanent team reference.
+
+export function regenerateTeamJoiningCode(
+  team: Team,
+  existingTeams: Team[],
+): Team {
+  // Archived teams cannot generate new codes.
+  if (team.status !== "active") {
+    throw new Error("Restore this team before generating a new joining code.");
+  }
+
+  // Include the current team to ensure that
+  // its existing code cannot be generated again.
+  const newCode = generateUniqueJoiningCode([...existingTeams, team]);
+
+  return {
+    ...team,
+
+    joiningCode: newCode,
+  };
+}
+
+// ==========================================
+// UPDATE TEAM STATUS
+// ==========================================
+
+// Archive or restore a team without deleting
+// any of its existing information.
+
+export function updateTeamStatus(team: Team, status: TeamStatus): Team {
+  return {
+    ...team,
+
+    status,
   };
 }

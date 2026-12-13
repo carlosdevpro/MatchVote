@@ -6,9 +6,12 @@ import { StatusBar } from "expo-status-bar";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 
 import { ClubProvider, useClubs } from "../context/ClubContext";
+import { PlayerProvider } from "../context/PlayerContext";
 
+import { LocaleProvider } from "../context/LocaleContext";
 import { AppThemeProvider } from "../context/ThemeContext";
 import { useAppTheme } from "../hooks/useAppTheme";
+import { useLocale } from "../hooks/useLocale";
 
 // ==========================================
 // SPLASH SCREEN
@@ -25,11 +28,15 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <ClubProvider>
-      <AppThemeProvider>
-        <AppNavigation />
-      </AppThemeProvider>
-    </ClubProvider>
+    <LocaleProvider>
+      <ClubProvider>
+        <PlayerProvider>
+          <AppThemeProvider>
+            <AppNavigation />
+          </AppThemeProvider>
+        </PlayerProvider>
+      </ClubProvider>
+    </LocaleProvider>
   );
 }
 
@@ -39,6 +46,9 @@ export default function RootLayout() {
 
 function AppNavigation() {
   // Retrieve the currently selected club.
+  // Access application translations.
+
+  const { t } = useLocale();
 
   const { activeClub } = useClubs();
 
@@ -120,7 +130,7 @@ function AppNavigation() {
         <Stack.Screen
           name="index"
           options={{
-            title: "MatchVote",
+            title: t.matchVoting,
             headerShown: false,
           }}
         />
@@ -165,6 +175,63 @@ function AppNavigation() {
             title: "Club Settings",
             headerShown: true,
             ...clubHeaderOptions,
+          }}
+        />
+
+        <Stack.Screen
+          name="team-dashboard"
+          options={{
+            title: "Team Dashboard",
+            headerShown: true,
+            ...clubHeaderOptions,
+          }}
+        />
+        <Stack.Screen
+          name="team-settings"
+          options={{
+            title: "Team Settings",
+            ...clubHeaderOptions,
+          }}
+        />
+        {/* Player registration screen */}
+        <Stack.Screen
+          name="register-player"
+          options={{
+            title: "Register Player",
+            ...clubHeaderOptions,
+          }}
+        />
+
+        {/* SQUAD MANAGEMENT SCREEN */}
+
+        <Stack.Screen
+          name="manage-players"
+          options={{
+            ...clubHeaderOptions,
+            title: t.manageSquad,
+          }}
+        />
+        {/* Individual player profile */}
+        <Stack.Screen
+          name="player-profile"
+          options={{
+            title: "Player Profile",
+            ...clubHeaderOptions,
+          }}
+        />
+        {/* Edit individual player details */}
+        <Stack.Screen
+          name="edit-player"
+          options={{
+            title: "Edit Player Details",
+            ...clubHeaderOptions,
+          }}
+        />
+        <Stack.Screen
+          name="player-photo"
+          options={{
+            ...clubHeaderOptions,
+            title: "Player Photograph",
           }}
         />
 

@@ -1,4 +1,8 @@
 import { useRouter } from "expo-router";
+import { useState } from "react";
+import { useClubs } from "../context/ClubContext";
+import { usePlayers } from "../context/PlayerContext";
+import { useLocale } from "../hooks/useLocale";
 
 import {
   Alert,
@@ -36,6 +40,26 @@ export default function WelcomeScreen() {
   // welcome screen uses MatchVote branding.
 
   const { theme, isDark, toggleMode } = useAppTheme();
+  // Access regional preferences and translations.
+
+  const { t, locale, preference, setLocalePreference } = useLocale();
+  // Development demo loading functions.
+  const { loadDemoClub } = useClubs();
+  const { loadDemoPlayers } = usePlayers();
+
+  // Launch the preconfigured development club.
+  function handleLaunchDemo() {
+    if (!__DEV__) {
+      return;
+    }
+
+    loadDemoClub();
+    loadDemoPlayers();
+
+    router.push("/club-dashboard");
+  }
+
+  const [showLanguageOptions, setShowLanguageOptions] = useState(false);
 
   // Generate styles using the current theme.
 
@@ -71,6 +95,20 @@ export default function WelcomeScreen() {
 
       <View style={styles.appearanceRow}>
         <Pressable
+          onPress={() => setShowLanguageOptions(!showLanguageOptions)}
+          accessibilityRole="button"
+          accessibilityLabel="Change language"
+          accessibilityState={{ expanded: showLanguageOptions }}
+          style={styles.appearanceButton}
+        >
+          <Text style={styles.appearanceIcon}>
+            {preference === "system" ? "🌐" : locale === "en-GB" ? "🇬🇧" : "🇺🇸"}
+          </Text>
+
+          <Text style={styles.appearanceText}>Language</Text>
+        </Pressable>
+
+        <Pressable
           onPress={toggleMode}
           accessibilityRole="button"
           accessibilityLabel={
@@ -92,6 +130,44 @@ export default function WelcomeScreen() {
         </Pressable>
       </View>
 
+      {/* LANGUAGE SELECTION MENU */}
+
+      {showLanguageOptions && (
+        <View style={styles.languageMenu}>
+          <Text style={styles.languageTitle}>Language Preferences</Text>
+
+          {(
+            [
+              { value: "system", label: "🌐 Automatic" },
+              { value: "en-GB", label: "🇬🇧 British English" },
+              { value: "en-US", label: "🇺🇸 American English" },
+            ] as const
+          ).map((option) => (
+            <Pressable
+              key={option.value}
+              accessibilityRole="radio"
+              accessibilityState={{
+                checked: preference === option.value,
+              }}
+              onPress={() => {
+                setLocalePreference(option.value);
+                setShowLanguageOptions(false);
+              }}
+              style={[
+                styles.languageOption,
+                preference === option.value && styles.selectedLanguageOption,
+              ]}
+            >
+              <Text style={styles.languageOptionText}>{option.label}</Text>
+
+              {preference === option.value && (
+                <Text style={styles.languageCheck}>✓</Text>
+              )}
+            </Pressable>
+          ))}
+        </View>
+      )}
+
       {/* MATCHVOTE BRANDING */}
 
       <View style={styles.branding}>
@@ -106,9 +182,7 @@ export default function WelcomeScreen() {
 
       <Text style={styles.title}>Welcome to MatchVote</Text>
 
-      <Text style={styles.subtitle}>
-        Bring your football community together one match at a time.
-      </Text>
+      <Text style={styles.subtitle}>{t.welcomeSubtitle}</Text>
 
       {/* CREATE A CLUB */}
 
@@ -118,9 +192,7 @@ export default function WelcomeScreen() {
         variant="primary"
       />
 
-      <Text style={styles.description}>
-        Register your football club and start creating teams.
-      </Text>
+      <Text style={styles.description}>{t.createClubDescription}</Text>
 
       {/* JOIN A TEAM */}
 
@@ -142,21 +214,54 @@ export default function WelcomeScreen() {
         Already registered? Access your account.
       </Text>
 
-      {/* DEVELOPMENT ACCESS */}
+      {/* FUTURE SPORTS */}
 
-      <View style={styles.developmentSection}>
-        <Text style={styles.developmentTitle}>Development Access</Text>
+      <View style={styles.futureSportsSection}>
+        <Text style={styles.futureSportsTitle}>More Sports Coming Soon</Text>
 
-        <ActionButton
-          label="Open Voting Demo"
-          onPress={handleOpenVoting}
-          variant="neutral"
-        />
+        <Text style={styles.futureSportsIcons}>🏉 🏀 🏑 🏒 🏏 🏐</Text>
+
+        <Text style={styles.futureSportsDescription}>
+          {t.futureSportsMessage}
+        </Text>
+
+        <Text style={styles.futureSportsDescription}>
+          Support for rugby, basketball, hockey, ice hockey, cricket and more is
+          planned for future releases.
+        </Text>
       </View>
+
+      {/* DEVELOPMENT ACCESS - DEVELOPMENT BUILDS ONLY */}
+
+      {__DEV__ && (
+        <View style={styles.developmentSection}>
+          <Text style={styles.developmentTitle}>Development Access</Text>
+
+          <ActionButton
+            label="⚡ Launch Demo Club"
+            onPress={handleLaunchDemo}
+            variant="primary"
+          />
+
+          <Text style={styles.description}>
+            Instantly load a demo club, three teams and 33 fictional players for
+            testing.
+          </Text>
+
+          <ActionButton
+            label="Open Voting Demo"
+            onPress={handleOpenVoting}
+            variant="neutral"
+          />
+        </View>
+      )}
 
       {/* APPLICATION FOOTER */}
 
       <Text style={styles.footer}>MatchVote Development Version</Text>
+      {/* TEMPORARY REGIONAL DETECTION TEST */}
+
+      <Text style={styles.footer}>Detected locale: {locale}</Text>
     </ScrollView>
   );
 }
@@ -196,9 +301,8 @@ function createStyles(theme: ThemeColours) {
 
     appearanceRow: {
       flexDirection: "row",
-
-      justifyContent: "flex-end",
-
+      justifyContent: "space-between",
+      gap: spacing.sm,
       marginBottom: spacing.xl,
     },
 
@@ -238,6 +342,55 @@ function createStyles(theme: ThemeColours) {
       alignItems: "center",
 
       marginBottom: spacing.xxxl,
+    },
+
+    // ========================================
+    // LANGUAGE SELECTION STYLES
+    // ========================================
+
+    languageMenu: {
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: radius.lg,
+      padding: spacing.lg,
+      marginBottom: spacing.xl,
+      gap: spacing.sm,
+    },
+
+    languageTitle: {
+      fontSize: fontSize.md,
+      fontWeight: "bold",
+      color: theme.text,
+      marginBottom: spacing.sm,
+    },
+
+    languageOption: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: theme.border,
+      minHeight: 48,
+    },
+
+    selectedLanguageOption: {
+      backgroundColor: theme.surfaceSecondary,
+      borderColor: theme.primary,
+    },
+
+    languageOptionText: {
+      fontSize: fontSize.sm,
+      color: theme.text,
+      fontWeight: "600",
+    },
+
+    languageCheck: {
+      fontSize: fontSize.md,
+      color: theme.primary,
+      fontWeight: "bold",
     },
 
     logo: {
@@ -298,6 +451,54 @@ function createStyles(theme: ThemeColours) {
       marginTop: spacing.sm,
 
       marginBottom: spacing.md,
+    },
+
+    // ========================================
+    // FUTURE SPORTS SECTION
+    // ========================================
+
+    futureSportsSection: {
+      backgroundColor: theme.surfaceSecondary,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      borderRadius: radius.lg,
+
+      padding: spacing.xl,
+
+      marginTop: spacing.xl,
+
+      alignItems: "center",
+
+      gap: spacing.md,
+    },
+
+    futureSportsTitle: {
+      fontSize: fontSize.lg,
+
+      fontWeight: "bold",
+
+      color: theme.text,
+
+      textAlign: "center",
+    },
+
+    futureSportsIcons: {
+      fontSize: 28,
+
+      textAlign: "center",
+    },
+
+    futureSportsDescription: {
+      fontSize: fontSize.sm,
+
+      color: theme.secondaryText,
+
+      textAlign: "center",
+
+      lineHeight: 22,
     },
 
     developmentSection: {

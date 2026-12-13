@@ -32,8 +32,8 @@ import {
   validateTeamInput,
 } from "../lib/teams";
 
+import { capitaliseWords } from "../lib/formatting";
 import type { Team, TeamValidationErrors } from "../types";
-
 // ==========================================
 // AVAILABLE AGE GROUPS
 // ==========================================
@@ -388,7 +388,7 @@ export default function CreateTeamScreen() {
           style={[styles.input, errors.name && styles.inputError]}
           value={name}
           onChangeText={(value) => {
-            setName(value);
+            setName(capitaliseWords(value));
 
             setErrors((previous) => ({
               ...previous,

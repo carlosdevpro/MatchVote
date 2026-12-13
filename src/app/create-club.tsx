@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useLocale } from "../hooks/useLocale";
 
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -17,11 +18,16 @@ import {
 
 import type { Club, ClubValidationErrors } from "../types";
 
+import { capitaliseWords } from "../lib/formatting";
+
 export default function CreateClubScreen() {
   const router = useRouter();
 
   // Access the function that saves clubs to Context.
   const { addClub } = useClubs();
+
+  // Access application translations.
+  const { t } = useLocale();
 
   // Registration form state.
   const [name, setName] = useState("");
@@ -165,7 +171,7 @@ export default function CreateClubScreen() {
       <Text style={styles.title}>Create Your Club</Text>
 
       <Text style={styles.subtitle}>
-        Start building your football community.
+        Start building your {t.sportLowercase} community.
       </Text>
 
       <View style={styles.card}>
@@ -176,14 +182,14 @@ export default function CreateClubScreen() {
           style={[styles.input, errors.name && styles.inputError]}
           value={name}
           onChangeText={(value) => {
-            setName(value);
+            setName(capitaliseWords(value));
 
             setErrors((previous) => ({
               ...previous,
               name: undefined,
             }));
           }}
-          placeholder="Enter your football club name"
+          placeholder={`Enter your ${t.sportLowercase} club name`}
           placeholderTextColor="#84958b"
           autoCapitalize="words"
           maxLength={100}
@@ -199,7 +205,7 @@ export default function CreateClubScreen() {
           style={[styles.input, errors.town && styles.inputError]}
           value={town}
           onChangeText={(value) => {
-            setTown(value);
+            setTown(capitaliseWords(value));
 
             setErrors((previous) => ({
               ...previous,

@@ -1,11 +1,12 @@
 import { useRouter } from "expo-router";
-
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import ActionButton from "../components/ActionButton";
 import ClubLogo from "../components/ClubLogo";
 
 import { useClubs } from "../context/ClubContext";
+import { usePlayers } from "../context/PlayerContext";
 
 import { useAppTheme } from "../hooks/useAppTheme";
 
@@ -27,7 +28,20 @@ export default function ClubDashboardScreen() {
   // Retrieve club and team information
   // from our global Club Context.
 
-  const { activeClub, clubs, selectClub, activeClubTeams } = useClubs();
+  const {
+    activeClub,
+    clubs,
+    selectClub,
+    activeClubTeams,
+    selectTeam,
+    restoreTeam,
+  } = useClubs();
+
+  // Track which team is awaiting restoration confirmation.
+  const [confirmRestoreId, setConfirmRestoreId] = useState<string | null>(null);
+
+  // Store restoration feedback.
+  const [restoreError, setRestoreError] = useState("");
 
   // ========================================
   // INDIVIDUAL CLUB THEME
@@ -36,6 +50,12 @@ export default function ClubDashboardScreen() {
   // Retrieve the active club's branding.
   // If no club is selected, use MatchVote's
   // default platform colours.
+
+  // Access live player counts.
+  const { getClubPlayerCount, getTeamPlayerCount } = usePlayers();
+
+  // Calculate the total active players within the club.
+  const clubPlayerCount = activeClub ? getClubPlayerCount(activeClub.id) : 0;
 
   const { theme } = useAppTheme(activeClub?.id);
 
@@ -56,6 +76,22 @@ export default function ClubDashboardScreen() {
   // ========================================
   // NAVIGATION
   // ========================================
+
+  // Restore an archived team without changing
+  // its permanent reference or joining code.
+  function handleRestoreTeam(teamId: string) {
+    setRestoreError("");
+
+    try {
+      restoreTeam(teamId);
+
+      setConfirmRestoreId(null);
+    } catch (error) {
+      setRestoreError(
+        error instanceof Error ? error.message : "Unable to restore this team.",
+      );
+    }
+  }
 
   function handleCreateClub() {
     router.push("/create-club");
@@ -90,15 +126,8 @@ export default function ClubDashboardScreen() {
         {/* EXISTING CLUBS */}
 
         {clubs.map((club) => (
-          <View
-            key={club.id}
-            style={styles.clubSelectionRow}
-          >
-            <ClubLogo
-              clubId={club.id}
-              clubName={club.name}
-              size={48}
-            />
+          <View key={club.id} style={styles.clubSelectionRow}>
+            <ClubLogo clubId={club.id} clubName={club.name} size={48} />
 
             <View style={styles.clubSelectionButton}>
               <ActionButton
@@ -168,8 +197,7 @@ export default function ClubDashboardScreen() {
         </View>
 
         <View style={styles.statCard}>
-          <Text style={styles.statNumber}>0</Text>
-
+          <Text style={styles.statNumber}>{clubPlayerCount}</Text>
           <Text style={styles.statLabel}>Players</Text>
         </View>
 
@@ -224,11 +252,11 @@ export default function ClubDashboardScreen() {
                   />
 
                   <View style={styles.teamNameContainer}>
-                    <Text style={styles.teamName}>
-                      {team.ageGroup} {team.name}
-                    </Text>
+                    <Text style={styles.teamName}>{team.name}</Text>
 
-                    <Text style={styles.teamSeason}>Season {team.season}</Text>
+                    <Text style={styles.teamSeason}>
+                      {team.ageGroup} · Season {team.season}
+                    </Text>
                   </View>
                 </View>
 
@@ -263,7 +291,9 @@ export default function ClubDashboardScreen() {
 
               <View style={styles.teamStatsRow}>
                 <View style={styles.teamStat}>
-                  <Text style={styles.teamStatNumber}>0</Text>
+                  <Text style={styles.teamStatNumber}>
+                    {getTeamPlayerCount(team.id)}
+                  </Text>
 
                   <Text style={styles.statLabel}>Players</Text>
                 </View>
@@ -286,10 +316,12 @@ export default function ClubDashboardScreen() {
 
               <ActionButton
                 label="Manage Team"
-                onPress={() => {}}
+                onPress={() => {
+                  selectTeam(team.id);
+                  router.push("/team-dashboard");
+                }}
                 variant="secondary"
                 clubId={activeClub.id}
-                disabled
               />
             </View>
           ))}
@@ -311,17 +343,88 @@ export default function ClubDashboardScreen() {
 
       {archivedTeams.length > 0 && (
         <View>
-          <Text style={styles.sectionTitle}>Archived Teams</Text>
+          <Text style={styles.sectionTitle}>
+            Archived Teams ({archivedTeams.length})
+          </Text>
 
           {archivedTeams.map((team) => (
             <View key={team.id} style={styles.card}>
-              <Text style={styles.teamName}>
-                {team.ageGroup} {team.name}
+              <Text style={styles.teamName}>{team.name}</Text>
+
+              <Text style={styles.teamSeason}>
+                {team.ageGroup} · Season {team.season}
               </Text>
 
-              <Text style={styles.teamSeason}>Season {team.season}</Text>
-
               <Text style={styles.archivedText}>Archived</Text>
+
+              <View style={styles.separator} />
+
+              {/* PERMANENT TEAM REFERENCE */}
+
+              <Text style={styles.detailLabel}>Permanent team reference</Text>
+
+              <Text style={styles.detailValue} selectable>
+                {team.id}
+              </Text>
+
+              {/* EXISTING JOINING CODE */}
+
+              <Text style={styles.detailLabel}>Team joining code</Text>
+
+              <View style={styles.joiningCodeContainer}>
+                <Text style={styles.joiningCode} selectable>
+                  {team.joiningCode}
+                </Text>
+              </View>
+
+              {/* RESTORATION CONFIRMATION */}
+
+              {confirmRestoreId === team.id ? (
+                <View>
+                  <Text style={styles.cardTitle}>Restore this team?</Text>
+
+                  <Text style={styles.cardText}>
+                    This team will become active again. Its original reference,
+                    joining code and team information will be retained.
+                  </Text>
+
+                  {restoreError !== "" && (
+                    <Text
+                      style={{
+                        color: theme.danger,
+                        marginBottom: spacing.md,
+                      }}
+                    >
+                      {restoreError}
+                    </Text>
+                  )}
+
+                  <ActionButton
+                    label="Confirm Restore"
+                    onPress={() => handleRestoreTeam(team.id)}
+                    variant="success"
+                  />
+
+                  <ActionButton
+                    label="Cancel"
+                    onPress={() => {
+                      setConfirmRestoreId(null);
+                      setRestoreError("");
+                    }}
+                    variant="neutral"
+                  />
+                </View>
+              ) : (
+                <ActionButton
+                  label="Restore Team"
+                  onPress={() => {
+                    setRestoreError("");
+                    setConfirmRestoreId(team.id);
+                  }}
+                  variant="secondary"
+                  clubId={activeClub.id}
+                />
+              )}
             </View>
           ))}
         </View>
@@ -367,29 +470,16 @@ export default function ClubDashboardScreen() {
           <Text style={styles.sectionTitle}>Switch Club</Text>
 
           {clubs.map((club) => (
-            <View
-              key={club.id}
-              style={styles.clubSelectionRow}
-            >
-              <ClubLogo
-                clubId={club.id}
-                clubName={club.name}
-                size={48}
-              />
+            <View key={club.id} style={styles.clubSelectionRow}>
+              <ClubLogo clubId={club.id} clubName={club.name} size={48} />
 
               <View style={styles.clubSelectionButton}>
                 <ActionButton
                   label={
-                    club.id === activeClub.id
-                      ? `${club.name} ✓`
-                      : club.name
+                    club.id === activeClub.id ? `${club.name} ✓` : club.name
                   }
                   onPress={() => selectClub(club.id)}
-                  variant={
-                    club.id === activeClub.id
-                      ? "primary"
-                      : "neutral"
-                  }
+                  variant={club.id === activeClub.id ? "primary" : "neutral"}
                   clubId={club.id}
                 />
               </View>
