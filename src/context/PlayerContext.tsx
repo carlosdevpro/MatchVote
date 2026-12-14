@@ -21,6 +21,7 @@ import {
   combinePlayerMembership,
   createPlayerIdentity,
   createPlayerMembership,
+  findPlayerByRegistrationNumber,
   getTeamPlayersFromMemberships,
   updatePlayerIdentity,
   updatePlayerMembership,
@@ -76,6 +77,10 @@ interface PlayerContextType {
   ) => ManagedTeamPlayer;
 
   // Player retrieval.
+
+  getPlayerByRegistrationNumber: (
+    registrationNumber: string,
+  ) => PlayerIdentity | null;
 
   getPlayerById: (playerId: string) => ManagedTeamPlayer | null;
 
@@ -317,6 +322,16 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   }
 
   // ========================================
+  // FIND GLOBAL PLAYER BY REGISTRATION NUMBER
+  // ========================================
+
+  function getPlayerByRegistrationNumber(
+    registrationNumber: string,
+  ): PlayerIdentity | null {
+    return findPlayerByRegistrationNumber(registrationNumber, playerIdentities);
+  }
+
+  // ========================================
   // FIND PLAYER WITHIN SELECTED TEAM
   // ========================================
 
@@ -494,6 +509,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
         updatePlayer,
         updatePlayerPhoto,
         removePlayerPhoto,
+        getPlayerByRegistrationNumber,
         getPlayerById,
         getTeamPlayers,
         getActiveTeamPlayers,

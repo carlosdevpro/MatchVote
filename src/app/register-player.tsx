@@ -35,11 +35,14 @@ import {
 import {
   getPlayerFullName,
   hasPlayerValidationErrors,
+  isValidRegistrationNumber,
+  normaliseRegistrationNumber,
   validatePlayerInput,
 } from "../lib/players";
 
 import type {
   CreatePlayerInput,
+  PlayerIdentity,
   PlayerPosition,
   PlayerValidationErrors,
   TeamPlayer,
@@ -93,7 +96,8 @@ export default function RegisterPlayerScreen() {
 
   const { activeClub, activeTeam } = useClubs();
 
-  const { registerPlayer } = usePlayers();
+  const { registerPlayer, getPlayerByRegistrationNumber, playerMemberships } =
+    usePlayers();
 
   const clubId = activeTeam?.clubId ?? undefined;
 
@@ -104,6 +108,18 @@ export default function RegisterPlayerScreen() {
   // ========================================
   // FORM STATE
   // ========================================
+
+  const [registrationMethod, setRegistrationMethod] = useState<
+    "new" | "existing" | null
+  >(null);
+
+  // Existing player registration search.
+
+  const [registrationNumberInput, setRegistrationNumberInput] = useState("");
+
+  const [foundPlayer, setFoundPlayer] = useState<PlayerIdentity | null>(null);
+
+  const [lookupError, setLookupError] = useState("");
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -128,7 +144,9 @@ export default function RegisterPlayerScreen() {
 
   const [copyMessage, setCopyMessage] = useState("");
 
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState<
+    "players" | "methods" | false
+  >(false);
 
   // Check whether information has been entered.
   const hasChanges =
@@ -159,6 +177,46 @@ export default function RegisterPlayerScreen() {
   // ========================================
   // REGISTER PLAYER
   // ========================================
+
+  // ========================================
+  // EXISTING PLAYER REGISTRATION LOOKUP
+  // ========================================
+
+  function resetExistingPlayerSearch() {
+    setRegistrationNumberInput("");
+    setFoundPlayer(null);
+    setLookupError("");
+  }
+
+  function handleFindExistingPlayer() {
+    setFoundPlayer(null);
+    setLookupError("");
+
+    if (!registrationNumberInput.trim()) {
+      setLookupError("Enter the player's registration number.");
+      return;
+    }
+
+    const normalisedNumber = normaliseRegistrationNumber(
+      registrationNumberInput,
+    );
+
+    if (!isValidRegistrationNumber(normalisedNumber)) {
+      setLookupError("Enter a valid MatchVote registration number.");
+      return;
+    }
+
+    setRegistrationNumberInput(normalisedNumber);
+
+    const matchingPlayer = getPlayerByRegistrationNumber(normalisedNumber);
+
+    if (!matchingPlayer) {
+      setLookupError("No player was found with this registration number.");
+      return;
+    }
+
+    setFoundPlayer(matchingPlayer);
+  }
 
   function handleRegisterPlayer() {
     if (!activeTeam) {
@@ -248,11 +306,21 @@ export default function RegisterPlayerScreen() {
   }
   function handleReturn() {
     if (hasChanges && !registeredPlayer) {
-      setConfirmDiscard(true);
+      setConfirmDiscard("players");
       return;
     }
 
     router.dismissTo("/manage-players");
+  }
+
+  function handleBackToMethods() {
+    if (hasChanges && !registeredPlayer) {
+      setConfirmDiscard("methods");
+      return;
+    }
+
+    resetForm();
+    setRegistrationMethod(null);
   }
 
   // ========================================
@@ -349,7 +417,10 @@ export default function RegisterPlayerScreen() {
 
         <ActionButton
           label="Register Another Player"
-          onPress={resetForm}
+          onPress={() => {
+            resetForm();
+            setRegistrationMethod(null);
+          }}
           variant="primary"
           clubId={clubId}
         />
@@ -357,6 +428,258 @@ export default function RegisterPlayerScreen() {
         <ActionButton
           label="Return to Team Dashboard"
           onPress={() => router.dismissTo("/manage-players")}
+          variant="neutral"
+        />
+      </ScrollView>
+    );
+  }
+
+  // ========================================
+  // REGISTRATION METHOD SELECTION
+  // ========================================
+
+  if (registrationMethod === null) {
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+      >
+        <View style={styles.header}>
+          <ClubLogo clubId={clubId} clubName={activeClub?.name} size={85} />
+          <Text style={styles.heading}>Register a Player</Text>
+          <Text style={styles.teamName}>
+            {activeTeam.ageGroup} {activeTeam.name}
+          </Text>
+          <Text style={styles.description}>Season {activeTeam.season}</Text>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Registration Method</Text>
+          <Text style={styles.description}>
+            Choose whether the player is new to MatchVote or already has a
+            permanent registration number.
+          </Text>
+          <View style={styles.buttonContainer}>
+            <ActionButton
+              label="Register New Player"
+              onPress={() => setRegistrationMethod("new")}
+              variant="primary"
+              clubId={clubId}
+            />
+            <Text style={styles.helpText}>
+              For players who do not already have a MatchVote registration
+              number.
+            </Text>
+            <ActionButton
+              label="Register Existing Player"
+              onPress={() => setRegistrationMethod("existing")}
+              variant="neutral"
+              clubId={clubId}
+            />
+            <Text style={styles.helpText}>
+              For players who already have a permanent MatchVote registration
+              number.
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.noticeCard}>
+          <Text style={styles.noticeTitle}>Permanent Player Identity</Text>
+          <Text style={styles.helpText}>
+            Each player should only have one permanent MatchVote registration
+            number, regardless of how many teams or clubs they represent.
+          </Text>
+        </View>
+
+        <ActionButton
+          label="Return to Players"
+          onPress={handleReturn}
+          variant="neutral"
+        />
+      </ScrollView>
+    );
+  }
+
+  // ========================================
+  // EXISTING PLAYER REGISTRATION
+  // ========================================
+
+  if (registrationMethod === "existing") {
+    // Check every membership status for the selected team and season.
+    const existingMembership = foundPlayer
+      ? playerMemberships.find(
+          (membership) =>
+            membership.playerId === foundPlayer.id &&
+            membership.teamId === activeTeam.id &&
+            membership.season === activeTeam.season,
+        )
+      : undefined;
+
+    const membershipStatus = existingMembership?.status;
+    const canRequestMembership =
+      foundPlayer !== null &&
+      !existingMembership &&
+      activeTeam.status === "active";
+
+    const membershipTitle =
+      activeTeam.status !== "active"
+        ? "Team Unavailable"
+        : membershipStatus === "active"
+          ? "Already Registered"
+          : membershipStatus === "pending"
+            ? "Approval Already Pending"
+            : membershipStatus === "archived"
+              ? "Archived Membership"
+              : membershipStatus === "rejected"
+                ? "Previously Rejected Membership"
+                : existingMembership
+                  ? "Existing Membership"
+                  : "Eligible to Request Membership";
+
+    const membershipMessage =
+      activeTeam.status !== "active"
+        ? "Membership requests cannot be made for an archived team."
+        : membershipStatus === "active"
+          ? "This player already belongs to the selected team and season."
+          : membershipStatus === "pending"
+            ? "A membership request already exists for this team and season."
+            : existingMembership
+              ? "The existing membership must be addressed before proceeding. A duplicate cannot be created."
+              : "No existing membership was found for this team and season. Additional membership requires appropriate approval.";
+
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <ClubLogo clubId={clubId} clubName={activeClub?.name} size={85} />
+
+          <Text style={styles.heading}>Register Existing Player</Text>
+
+          <Text style={styles.teamName}>
+            {activeTeam.ageGroup} {activeTeam.name}
+          </Text>
+
+          <Text style={styles.description}>Season {activeTeam.season}</Text>
+        </View>
+
+        {/* REGISTRATION NUMBER LOOKUP */}
+
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Find Existing Player</Text>
+
+          <Text style={styles.description}>
+            Enter the player's permanent MatchVote registration number.
+          </Text>
+
+          <Text style={styles.label}>MatchVote registration number *</Text>
+
+          <TextInput
+            accessibilityLabel="MatchVote registration number"
+            style={[styles.input, lookupError !== "" && styles.inputError]}
+            value={registrationNumberInput}
+            onChangeText={(value) => {
+              setRegistrationNumberInput(value);
+              setFoundPlayer(null);
+              setLookupError("");
+            }}
+            placeholder="MVP-XXXXXX"
+            placeholderTextColor={theme.placeholder}
+            autoCapitalize="characters"
+            autoCorrect={false}
+          />
+
+          {lookupError !== "" && (
+            <Text style={styles.errorText}>{lookupError}</Text>
+          )}
+
+          <Text style={styles.helpText}>
+            You can enter the registration number with or without the MVP
+            prefix.
+          </Text>
+
+          <View style={styles.buttonContainer}>
+            <ActionButton
+              label="Find Player"
+              onPress={handleFindExistingPlayer}
+              variant="primary"
+              clubId={clubId}
+            />
+
+            <ActionButton
+              label="Clear Search"
+              onPress={resetExistingPlayerSearch}
+              variant="neutral"
+              disabled={
+                registrationNumberInput === "" &&
+                foundPlayer === null &&
+                lookupError === ""
+              }
+            />
+          </View>
+        </View>
+
+        {/* MATCHING GLOBAL PLAYER IDENTITY */}
+
+        {foundPlayer && (
+          <View style={styles.successCard}>
+            <Text style={styles.successIcon}>✓</Text>
+
+            <Text style={styles.successTitle}>Player Found</Text>
+
+            <Text style={styles.playerName}>
+              {getPlayerFullName(foundPlayer)}
+            </Text>
+
+            <Text style={styles.playerReference} selectable>
+              {foundPlayer.registrationNumber}
+            </Text>
+
+            <Text style={styles.description}>
+              An existing MatchVote player identity has been found.
+            </Text>
+
+            <View style={styles.separator} />
+
+            <View
+              style={
+                canRequestMembership ? styles.noticeCard : styles.warningCard
+              }
+            >
+              <Text style={styles.sectionTitle}>{membershipTitle}</Text>
+              <Text style={styles.description}>{membershipMessage}</Text>
+              {canRequestMembership && (
+                <Text style={styles.helpText}>
+                  Membership requests will be enabled in the next development
+                  stage.
+                </Text>
+              )}
+            </View>
+
+            <Text style={styles.helpText}>
+              No team membership has been created.
+            </Text>
+          </View>
+        )}
+
+        <View style={styles.noticeCard}>
+          <Text style={styles.noticeTitle}>Permanent Player Identity</Text>
+
+          <Text style={styles.helpText}>
+            Existing players retain their original MatchVote registration number
+            when joining another team or club. Additional memberships require
+            appropriate approval.
+          </Text>
+        </View>
+
+        <ActionButton
+          label="Back to Registration Methods"
+          onPress={() => {
+            resetExistingPlayerSearch();
+            setRegistrationMethod(null);
+          }}
           variant="neutral"
         />
       </ScrollView>
@@ -594,8 +917,20 @@ export default function RegisterPlayerScreen() {
           </Text>
 
           <ActionButton
-            label="Discard and Return"
-            onPress={() => router.dismissTo("/manage-players")}
+            label={
+              confirmDiscard === "methods"
+                ? "Discard and Return to Registration Methods"
+                : "Discard and Return"
+            }
+            onPress={() => {
+              if (confirmDiscard === "methods") {
+                resetForm();
+                setRegistrationMethod(null);
+                return;
+              }
+
+              router.dismissTo("/manage-players");
+            }}
             variant="danger"
           />
 
@@ -608,6 +943,12 @@ export default function RegisterPlayerScreen() {
       )}
 
       {/* RETURN BUTTON */}
+
+      <ActionButton
+        label="Back to Registration Methods"
+        onPress={handleBackToMethods}
+        variant="neutral"
+      />
 
       <ActionButton
         label="Return to Players"

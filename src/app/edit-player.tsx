@@ -35,9 +35,9 @@ import {
 } from "../constants/appTheme";
 
 import type {
-  Player,
   PlayerPosition,
   PlayerValidationErrors,
+  TeamPlayer,
   UpdatePlayerInput,
 } from "../types";
 
@@ -202,7 +202,7 @@ export default function EditPlayerScreen() {
 // ==========================================
 
 interface EditPlayerFormProps {
-  player: Player;
+  player: TeamPlayer;
   teamName: string;
   ageGroup: string;
   clubId?: string;
@@ -586,18 +586,21 @@ function EditPlayerForm({
         )}
       </View>
 
-      {/* PERMANENT PLAYER REFERENCE */}
+      {/* PERMANENT PLAYER REGISTRATION NUMBER */}
 
       <View style={styles.referenceCard}>
-        <Text style={styles.sectionTitle}>🔒 Permanent Player Reference</Text>
+        <Text style={styles.sectionTitle}>
+          🔒 Permanent Registration Number
+        </Text>
 
         <Text selectable style={styles.reference}>
-          {player.id}
+          {player.registrationNumber}
         </Text>
 
         <Text style={styles.helpText}>
-          This reference cannot be changed. Updating player details does not
-          change their identity or team association.
+          This registration number is permanent and cannot be changed. It
+          remains with the player across all teams, clubs and seasons. Updating
+          player details does not change their registration number.
         </Text>
       </View>
 

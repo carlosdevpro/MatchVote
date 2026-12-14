@@ -21,7 +21,7 @@ import {
   type ThemeColours,
 } from "../constants/appTheme";
 
-import type { Player } from "../types";
+import type { TeamPlayer } from "../types";
 
 // ==========================================
 // MATCHVOTE PLAYER PHOTOGRAPH SCREEN
@@ -116,7 +116,7 @@ export default function PlayerPhotoScreen() {
 // ==========================================
 
 interface PlayerPhotoFormProps {
-  player: Player;
+  player: TeamPlayer;
   teamName: string;
   ageGroup: string;
   clubId?: string;
@@ -343,7 +343,7 @@ function PlayerPhotoForm({
           </Text>
 
           <Text selectable style={styles.playerReference}>
-            {player.id}
+            {player.registrationNumber}
           </Text>
         </View>
 
