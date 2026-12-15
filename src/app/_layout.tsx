@@ -211,6 +211,16 @@ function AppNavigation() {
             title: t.manageSquad,
           }}
         />
+
+        {/* MEMBERSHIP REQUESTS SCREEN */}
+
+        <Stack.Screen
+          name="membership-requests"
+          options={{
+            title: "Membership Requests",
+            ...clubHeaderOptions,
+          }}
+        />
         {/* Individual player profile */}
         <Stack.Screen
           name="player-profile"

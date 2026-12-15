@@ -66,7 +66,11 @@ export default function ManagePlayersScreen() {
 
   // Access players belonging to the selected team.
 
-  const { activeTeamPlayers, activeTeamArchivedPlayers } = usePlayers();
+  const {
+    activeTeamPlayers,
+    activeTeamArchivedPlayers,
+    activeTeamPendingPlayers,
+  } = usePlayers();
 
   // Apply club branding and application theme.
 
@@ -200,6 +204,17 @@ export default function ManagePlayersScreen() {
         onPress={() => router.push("/register-player")}
         clubId={clubId}
       />
+
+      {/* PENDING MEMBERSHIP REQUESTS */}
+
+      <View style={{ marginTop: spacing.md }}>
+        <ActionButton
+          label={`Membership Requests (${activeTeamPendingPlayers.length})`}
+          onPress={() => router.push("/membership-requests")}
+          variant="neutral"
+          clubId={clubId}
+        />
+      </View>
 
       {/* ACTIVE AND ARCHIVED TABS */}
 

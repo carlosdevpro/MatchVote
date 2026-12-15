@@ -593,6 +593,51 @@ function normalisePlayerName(value: string): string {
     .replace(/[’‘]/g, "'")
     .toLowerCase();
 }
+// ==========================================
+// RESOLVE PENDING PLAYER MEMBERSHIP
+// ==========================================
+
+export function resolvePendingPlayerMembership(
+  membership: PlayerMembership,
+  decision: "active" | "rejected",
+): PlayerMembership {
+  // Only pending memberships can be resolved
+  // through the approval process.
+
+  if (membership.status !== "pending") {
+    throw new Error("Only pending memberships can be approved or rejected.");
+  }
+
+  // Protect against unsupported decisions.
+
+  if (decision !== "active" && decision !== "rejected") {
+    throw new Error("Invalid membership decision.");
+  }
+
+  // Pending memberships must not contain
+  // previous joining or leaving dates.
+
+  if (membership.joinedAt !== null || membership.leftAt !== null) {
+    throw new Error("The pending membership contains invalid history.");
+  }
+
+  // Revalidate membership information
+  // before allowing the player to join.
+
+  if (decision === "active") {
+    validatePlayerMembershipInput(membership);
+  }
+
+  // Preserve the existing membership record
+  // and update only its status and history.
+
+  return {
+    ...membership,
+    status: decision,
+    joinedAt: decision === "active" ? new Date().toISOString() : null,
+    leftAt: null,
+  };
+}
 
 // ==========================================
 // FIND POTENTIAL DUPLICATE PLAYERS

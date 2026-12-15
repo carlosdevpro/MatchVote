@@ -4,7 +4,7 @@
 
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   Pressable,
@@ -38,11 +38,13 @@ import {
   isValidRegistrationNumber,
   normaliseRegistrationNumber,
   validatePlayerInput,
+  validatePlayerMembershipInput,
 } from "../lib/players";
 
 import type {
   CreatePlayerInput,
   PlayerIdentity,
+  PlayerMembership,
   PlayerPosition,
   PlayerValidationErrors,
   TeamPlayer,
@@ -96,8 +98,12 @@ export default function RegisterPlayerScreen() {
 
   const { activeClub, activeTeam } = useClubs();
 
-  const { registerPlayer, getPlayerByRegistrationNumber, playerMemberships } =
-    usePlayers();
+  const {
+    registerPlayer,
+    registerExistingPlayer,
+    getPlayerByRegistrationNumber,
+    playerMemberships,
+  } = usePlayers();
 
   const clubId = activeTeam?.clubId ?? undefined;
 
@@ -120,6 +126,47 @@ export default function RegisterPlayerScreen() {
   const [foundPlayer, setFoundPlayer] = useState<PlayerIdentity | null>(null);
 
   const [lookupError, setLookupError] = useState("");
+
+  const [membershipDetailsOpen, setMembershipDetailsOpen] = useState(false);
+  const [membershipShirtNumber, setMembershipShirtNumber] = useState("");
+  const [membershipPosition, setMembershipPosition] =
+    useState<PlayerPosition | null>(null);
+  const [showMembershipPositions, setShowMembershipPositions] = useState(false);
+  const [confirmMembershipDiscard, setConfirmMembershipDiscard] =
+    useState(false);
+
+  const submissionLock = useRef(false);
+  const [submittedMembership, setSubmittedMembership] =
+    useState<PlayerMembership | null>(null);
+  const [membershipSubmissionError, setMembershipSubmissionError] =
+    useState("");
+
+  const savedMembership = submittedMembership
+    ? playerMemberships.find((item) => item.id === submittedMembership.id)
+    : undefined;
+
+  const hasMembershipChanges =
+    membershipShirtNumber !== "" || membershipPosition !== null;
+
+  let membershipDetailsError = "";
+  try {
+    if (
+      membershipShirtNumber.trim() !== "" &&
+      !/^\d+$/.test(membershipShirtNumber.trim())
+    ) {
+      throw new Error("Enter a whole shirt number between 1 and 99.");
+    }
+    validatePlayerMembershipInput({
+      shirtNumber:
+        membershipShirtNumber.trim() === ""
+          ? null
+          : Number(membershipShirtNumber),
+      preferredPosition: membershipPosition,
+    });
+  } catch (error) {
+    membershipDetailsError =
+      error instanceof Error ? error.message : "Invalid membership details.";
+  }
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -182,10 +229,27 @@ export default function RegisterPlayerScreen() {
   // EXISTING PLAYER REGISTRATION LOOKUP
   // ========================================
 
+  function resetMembershipDetails() {
+    submissionLock.current = false;
+    setSubmittedMembership(null);
+    setMembershipSubmissionError("");
+    setMembershipShirtNumber("");
+    setMembershipPosition(null);
+    setShowMembershipPositions(false);
+    setConfirmMembershipDiscard(false);
+  }
+
+  function closeMembershipDetails() {
+    resetMembershipDetails();
+    setMembershipDetailsOpen(false);
+  }
+
   function resetExistingPlayerSearch() {
+    resetMembershipDetails();
     setRegistrationNumberInput("");
     setFoundPlayer(null);
     setLookupError("");
+    setMembershipDetailsOpen(false);
   }
 
   function handleFindExistingPlayer() {
@@ -216,6 +280,43 @@ export default function RegisterPlayerScreen() {
     }
 
     setFoundPlayer(matchingPlayer);
+  }
+
+  function handleSubmitMembership() {
+    if (
+      submissionLock.current ||
+      membershipDetailsError ||
+      !foundPlayer ||
+      !activeTeam
+    ) {
+      return;
+    }
+
+    submissionLock.current = true;
+    setMembershipSubmissionError("");
+    try {
+      const membership = registerExistingPlayer(
+        {
+          playerId: foundPlayer.id,
+          teamId: activeTeam.id,
+          season: activeTeam.season,
+          shirtNumber:
+            membershipShirtNumber.trim() === ""
+              ? null
+              : Number(membershipShirtNumber),
+          preferredPosition: membershipPosition,
+        },
+        "demo-user",
+      );
+      setSubmittedMembership(membership);
+    } catch (error) {
+      submissionLock.current = false;
+      setMembershipSubmissionError(
+        error instanceof Error
+          ? error.message
+          : "Unable to submit membership request.",
+      );
+    }
   }
 
   function handleRegisterPlayer() {
@@ -521,6 +622,273 @@ export default function RegisterPlayerScreen() {
       !existingMembership &&
       activeTeam.status === "active";
 
+    if (submittedMembership && foundPlayer) {
+      const confirmed =
+        savedMembership?.status === "pending" &&
+        savedMembership.playerId === foundPlayer.id &&
+        savedMembership.teamId === activeTeam.id &&
+        savedMembership.season === activeTeam.season;
+
+      return (
+        <ScrollView
+          style={styles.screen}
+          contentContainerStyle={styles.container}
+        >
+          <View style={styles.header}>
+            <ClubLogo clubId={clubId} clubName={activeClub?.name} size={85} />
+            <Text style={styles.heading}>Membership Request</Text>
+          </View>
+          <View style={confirmed ? styles.successCard : styles.warningCard}>
+            {confirmed && <Text style={styles.successIcon}>✓</Text>}
+            <Text style={confirmed ? styles.successTitle : styles.sectionTitle}>
+              {confirmed
+                ? "Membership Request Submitted"
+                : "Submission Not Confirmed"}
+            </Text>
+            <Text style={styles.playerName}>
+              {getPlayerFullName(foundPlayer)}
+            </Text>
+            <Text style={styles.playerReference} selectable>
+              {foundPlayer.registrationNumber}
+            </Text>
+            <Text style={styles.description}>
+              {confirmed
+                ? "Your membership request is recorded in this development session and is awaiting approval."
+                : "The pending membership has not been confirmed. Return to player search to check its status before trying again."}
+            </Text>
+          </View>
+          {confirmed && savedMembership && (
+            <>
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Membership Summary</Text>
+                <Text style={styles.label}>Team</Text>
+                <Text style={styles.dropdownText}>
+                  {activeTeam.ageGroup} {activeTeam.name}
+                </Text>
+                <Text style={styles.label}>Season</Text>
+                <Text style={styles.dropdownText}>
+                  {savedMembership.season}
+                </Text>
+                <Text style={styles.label}>Shirt number</Text>
+                <Text style={styles.dropdownText}>
+                  {savedMembership.shirtNumber ?? "Not specified"}
+                </Text>
+                <Text style={styles.label}>Preferred position</Text>
+                <Text style={styles.dropdownText}>
+                  {positions.find(
+                    (position) =>
+                      position.value === savedMembership.preferredPosition,
+                  )?.label ?? "Not specified"}
+                </Text>
+                <Text style={styles.label}>Status</Text>
+                <Text style={[styles.dropdownText, { color: theme.warning }]}>
+                  Pending Approval
+                </Text>
+              </View>
+              <View style={styles.noticeCard}>
+                <Text style={styles.noticeTitle}>What happens next?</Text>
+                <Text style={styles.helpText}>
+                  The membership must be approved before this player can become
+                  an active member of your team.
+                </Text>
+                <Text style={styles.helpText}>
+                  The player's permanent registration number and existing team
+                  memberships remain unchanged.
+                </Text>
+                <Text style={styles.helpText}>
+                  Requests are stored temporarily in memory during development.
+                </Text>
+              </View>
+              <ActionButton
+                label="Register Another Player"
+                onPress={() => {
+                  resetExistingPlayerSearch();
+                  resetForm();
+                  setRegistrationMethod(null);
+                }}
+                variant="primary"
+                clubId={clubId}
+              />
+            </>
+          )}
+          <ActionButton
+            label="Back to Player Search"
+            onPress={closeMembershipDetails}
+            variant="neutral"
+          />
+          <ActionButton
+            label="Return to Players"
+            onPress={() => router.dismissTo("/manage-players")}
+            variant="neutral"
+          />
+        </ScrollView>
+      );
+    }
+
+    if (membershipDetailsOpen && canRequestMembership && foundPlayer) {
+      return (
+        <ScrollView
+          style={styles.screen}
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.header}>
+            <ClubLogo clubId={clubId} clubName={activeClub?.name} size={85} />
+
+            <Text style={styles.heading}>Membership Details</Text>
+
+            <Text style={styles.teamName}>
+              {activeTeam.ageGroup} {activeTeam.name}
+            </Text>
+
+            <Text style={styles.description}>Season {activeTeam.season}</Text>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Selected Player</Text>
+
+            <Text style={styles.playerName}>
+              {getPlayerFullName(foundPlayer)}
+            </Text>
+
+            <Text style={styles.playerReference} selectable>
+              {foundPlayer.registrationNumber}
+            </Text>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Team Membership Information</Text>
+            <Text style={styles.description}>
+              These details apply only to the selected team.
+            </Text>
+            <Text style={styles.label}>Shirt number (optional)</Text>
+            <TextInput
+              accessibilityLabel="Membership shirt number"
+              style={[
+                styles.input,
+                membershipDetailsError !== "" && styles.inputError,
+              ]}
+              value={membershipShirtNumber}
+              onChangeText={setMembershipShirtNumber}
+              placeholder="Enter shirt number"
+              placeholderTextColor={theme.placeholder}
+              keyboardType="number-pad"
+              maxLength={3}
+            />
+            {membershipDetailsError !== "" && (
+              <Text style={styles.errorText}>{membershipDetailsError}</Text>
+            )}
+            <Text style={styles.label}>Preferred position (optional)</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Select membership position"
+              accessibilityState={{ expanded: showMembershipPositions }}
+              onPress={() =>
+                setShowMembershipPositions((previous) => !previous)
+              }
+              style={styles.dropdown}
+            >
+              <Text style={styles.dropdownText}>
+                {
+                  positions.find(
+                    (position) => position.value === membershipPosition,
+                  )?.label
+                }
+              </Text>
+              <Text style={styles.dropdownArrow}>
+                {showMembershipPositions ? "▲" : "▼"}
+              </Text>
+            </Pressable>
+            {showMembershipPositions && (
+              <View style={styles.dropdownOptions}>
+                {positions.map((position) => (
+                  <Pressable
+                    key={position.value ?? "none"}
+                    accessibilityRole="button"
+                    accessibilityState={{
+                      selected: membershipPosition === position.value,
+                    }}
+                    onPress={() => {
+                      setMembershipPosition(position.value);
+                      setShowMembershipPositions(false);
+                    }}
+                    style={[
+                      styles.dropdownOption,
+                      membershipPosition === position.value &&
+                        styles.selectedOption,
+                    ]}
+                  >
+                    <Text style={styles.dropdownText}>{position.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+            {membershipSubmissionError !== "" && (
+              <Text style={styles.errorText}>{membershipSubmissionError}</Text>
+            )}
+            <View style={styles.buttonContainer}>
+              <ActionButton
+                label="Submit Membership Request"
+                onPress={handleSubmitMembership}
+                variant="primary"
+                clubId={clubId}
+                disabled={
+                  membershipDetailsError !== "" || confirmMembershipDiscard
+                }
+              />
+              <ActionButton
+                label="Clear Form"
+                onPress={resetMembershipDetails}
+                variant="neutral"
+                disabled={!hasMembershipChanges}
+              />
+            </View>
+          </View>
+          <View style={styles.noticeCard}>
+            <Text style={styles.noticeTitle}>Membership Approval</Text>
+            <Text style={styles.helpText}>
+              Additional team memberships require approval before the player
+              becomes an active squad member.
+            </Text>
+            <Text style={styles.helpText}>
+              Requests are stored temporarily in memory during development.
+            </Text>
+          </View>
+          {confirmMembershipDiscard && (
+            <View style={styles.warningCard}>
+              <Text style={styles.sectionTitle}>
+                Discard membership details?
+              </Text>
+              <Text style={styles.description}>
+                Any membership information entered will be lost.
+              </Text>
+              <ActionButton
+                label="Discard and Return to Player Search"
+                onPress={closeMembershipDetails}
+                variant="danger"
+              />
+              <ActionButton
+                label="Continue Editing"
+                onPress={() => setConfirmMembershipDiscard(false)}
+                variant="neutral"
+              />
+            </View>
+          )}
+          <ActionButton
+            label="Back to Player Search"
+            onPress={() => {
+              if (hasMembershipChanges) {
+                setConfirmMembershipDiscard(true);
+              } else {
+                closeMembershipDetails();
+              }
+            }}
+            variant="neutral"
+          />
+        </ScrollView>
+      );
+    }
+
     const membershipTitle =
       activeTeam.status !== "active"
         ? "Team Unavailable"
@@ -581,7 +949,14 @@ export default function RegisterPlayerScreen() {
             style={[styles.input, lookupError !== "" && styles.inputError]}
             value={registrationNumberInput}
             onChangeText={(value) => {
-              setRegistrationNumberInput(value);
+              const uppercaseValue = value.toUpperCase();
+
+              const formattedValue = uppercaseValue.replace(
+                /^MVP([^-])/,
+                "MVP-$1",
+              );
+
+              setRegistrationNumberInput(formattedValue);
               setFoundPlayer(null);
               setLookupError("");
             }}
@@ -651,15 +1026,22 @@ export default function RegisterPlayerScreen() {
               <Text style={styles.sectionTitle}>{membershipTitle}</Text>
               <Text style={styles.description}>{membershipMessage}</Text>
               {canRequestMembership && (
-                <Text style={styles.helpText}>
-                  Membership requests will be enabled in the next development
-                  stage.
-                </Text>
+                <View style={styles.buttonContainer}>
+                  <ActionButton
+                    label="Continue Registration"
+                    onPress={() => {
+                      resetMembershipDetails();
+                      setMembershipDetailsOpen(true);
+                    }}
+                    variant="primary"
+                    clubId={clubId}
+                  />
+                </View>
               )}
             </View>
 
             <Text style={styles.helpText}>
-              No team membership has been created.
+              No additional membership has been created by this search.
             </Text>
           </View>
         )}

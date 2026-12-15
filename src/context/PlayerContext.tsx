@@ -11,6 +11,7 @@ import {
 
 import type {
   CreatePlayerInput,
+  CreatePlayerMembershipInput,
   PlayerIdentity,
   PlayerMembership,
   TeamPlayer,
@@ -23,6 +24,7 @@ import {
   createPlayerMembership,
   findPlayerByRegistrationNumber,
   getTeamPlayersFromMemberships,
+  resolvePendingPlayerMembership,
   updatePlayerIdentity,
   updatePlayerMembership,
 } from "../lib/players";
@@ -41,6 +43,10 @@ import { useClubs } from "./ClubContext";
 
 type ManagedTeamPlayer = TeamPlayer & {
   status: "active" | "archived";
+};
+
+type PendingTeamPlayer = TeamPlayer & {
+  status: "pending";
 };
 
 // ==========================================
@@ -64,6 +70,7 @@ interface PlayerContextType {
 
   activeTeamPlayers: ManagedTeamPlayer[];
   activeTeamArchivedPlayers: ManagedTeamPlayer[];
+  activeTeamPendingPlayers: PendingTeamPlayer[];
 
   // Development demo loader.
 
@@ -75,6 +82,11 @@ interface PlayerContextType {
     input: CreatePlayerInput,
     createdBy: string,
   ) => ManagedTeamPlayer;
+
+  registerExistingPlayer: (
+    input: CreatePlayerMembershipInput,
+    createdBy: string,
+  ) => PlayerMembership;
 
   // Player retrieval.
 
@@ -90,6 +102,14 @@ interface PlayerContextType {
 
   getArchivedTeamPlayers: (teamId: string) => ManagedTeamPlayer[];
 
+  getPendingTeamPlayers: (teamId: string) => PendingTeamPlayer[];
+
+  // Membership request management.
+
+  approvePlayerMembership: (membershipId: string) => void;
+
+  rejectPlayerMembership: (membershipId: string) => void;
+
   // Player management.
 
   updatePlayer: (playerId: string, input: UpdatePlayerInput) => void;
@@ -101,6 +121,8 @@ interface PlayerContextType {
   // Player counts.
 
   getTeamPlayerCount: (teamId: string) => number;
+
+  getPendingTeamPlayerCount: (teamId: string) => number;
 
   getClubPlayerCount: (clubId: string) => number;
 }
@@ -125,6 +147,10 @@ const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
 
 function isManagedTeamPlayer(player: TeamPlayer): player is ManagedTeamPlayer {
   return player.status === "active" || player.status === "archived";
+}
+
+function isPendingTeamPlayer(player: TeamPlayer): player is PendingTeamPlayer {
+  return player.status === "pending";
 }
 
 // ==========================================
@@ -190,6 +216,25 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   }
 
   // ========================================
+  // RETRIEVE PENDING TEAM PLAYERS
+  // ========================================
+
+  function getPendingTeamPlayers(teamId: string): PendingTeamPlayer[] {
+    const team = getTeamById(teamId);
+
+    if (!team) {
+      return [];
+    }
+
+    return getTeamPlayersFromMemberships(
+      team.id,
+      team.season,
+      playerIdentities,
+      playerMemberships,
+    ).filter(isPendingTeamPlayer);
+  }
+
+  // ========================================
   // DERIVED PLAYER RECORDS
   // ========================================
 
@@ -208,6 +253,10 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
 
   const activeTeamArchivedPlayers = activeTeam
     ? getArchivedTeamPlayers(activeTeam.id)
+    : [];
+
+  const activeTeamPendingPlayers = activeTeam
+    ? getPendingTeamPlayers(activeTeam.id)
     : [];
 
   // ========================================
@@ -322,8 +371,162 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   }
 
   // ========================================
+  // REGISTER AN EXISTING PLAYER
+  // ========================================
+
+  function registerExistingPlayer(
+    input: CreatePlayerMembershipInput,
+    createdBy: string,
+  ): PlayerMembership {
+    const team = getTeamById(input.teamId);
+
+    if (!team || team.status !== "active") {
+      throw new Error("Select a valid active team.");
+    }
+
+    if (!activeTeam || activeTeam.id !== team.id) {
+      throw new Error("Select the correct team before registering a player.");
+    }
+
+    if (input.season !== team.season || activeTeam.season !== team.season) {
+      throw new Error("The selected season has changed. Please try again.");
+    }
+
+    const identity = playerIdentities.find(
+      (player) => player.id === input.playerId,
+    );
+
+    if (!identity) {
+      throw new Error("The selected player identity does not exist.");
+    }
+
+    // Reuse the identity and create only a pending membership.
+    const membership = createPlayerMembership(
+      {
+        playerId: identity.id,
+        teamId: team.id,
+        season: team.season,
+        shirtNumber: input.shirtNumber,
+        preferredPosition: input.preferredPosition,
+      },
+      createdBy,
+      playerMemberships,
+      "pending",
+    );
+
+    setPlayerMemberships((previousMemberships) => {
+      // Protect against repeated submissions before the next render.
+      if (
+        previousMemberships.some(
+          (item) =>
+            item.id === membership.id ||
+            (item.playerId === membership.playerId &&
+              item.teamId === membership.teamId &&
+              item.season === membership.season),
+        )
+      ) {
+        return previousMemberships;
+      }
+
+      return [...previousMemberships, membership];
+    });
+
+    return membership;
+  }
+
+  // ========================================
   // FIND GLOBAL PLAYER BY REGISTRATION NUMBER
   // ========================================
+
+  // ========================================
+  // RESOLVE PENDING MEMBERSHIP REQUEST
+  // ========================================
+
+  function resolveMembershipRequest(
+    membershipId: string,
+    decision: "active" | "rejected",
+  ): void {
+    // Require a currently selected active team.
+
+    if (!activeTeam || activeTeam.status !== "active") {
+      throw new Error("Select a valid active team.");
+    }
+
+    const team = getTeamById(activeTeam.id);
+
+    if (!team || team.status !== "active") {
+      throw new Error("The selected team is unavailable.");
+    }
+
+    if (team.season !== activeTeam.season) {
+      throw new Error("The selected season has changed. Please try again.");
+    }
+
+    // Find the individual membership request.
+
+    const membership = playerMemberships.find(
+      (item) => item.id === membershipId,
+    );
+
+    if (!membership) {
+      throw new Error("The membership request could not be found.");
+    }
+
+    // Prevent changes to another team or season.
+
+    if (membership.teamId !== team.id || membership.season !== team.season) {
+      throw new Error(
+        "This membership does not belong to the selected team and season.",
+      );
+    }
+
+    // Confirm that the global player identity exists.
+
+    const identity = playerIdentities.find(
+      (player) => player.id === membership.playerId,
+    );
+
+    if (!identity) {
+      throw new Error("The associated player identity could not be found.");
+    }
+
+    // Validate and resolve the pending membership.
+
+    const resolvedMembership = resolvePendingPlayerMembership(
+      membership,
+      decision,
+    );
+
+    // Update only the selected membership.
+    // Recheck its status to prevent repeated decisions.
+
+    setPlayerMemberships((previousMemberships) =>
+      previousMemberships.map((item) =>
+        item.id === membershipId &&
+        item.status === "pending" &&
+        item.teamId === team.id &&
+        item.season === team.season
+          ? resolvedMembership
+          : item,
+      ),
+    );
+  }
+
+  // ========================================
+  // APPROVE PLAYER MEMBERSHIP
+  // ========================================
+
+  function approvePlayerMembership(membershipId: string): void {
+    resolveMembershipRequest(membershipId, "active");
+  }
+
+  // ========================================
+  // REJECT PLAYER MEMBERSHIP
+  // ========================================
+
+  function rejectPlayerMembership(membershipId: string): void {
+    resolveMembershipRequest(membershipId, "rejected");
+  }
 
   function getPlayerByRegistrationNumber(
     registrationNumber: string,
@@ -470,6 +673,14 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   }
 
   // ========================================
+  // COUNT PENDING TEAM PLAYERS
+  // ========================================
+
+  function getPendingTeamPlayerCount(teamId: string): number {
+    return getPendingTeamPlayers(teamId).length;
+  }
+
+  // ========================================
   // COUNT UNIQUE ACTIVE CLUB PLAYERS
   // ========================================
 
@@ -504,7 +715,11 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
         playerMemberships,
         activeTeamPlayers,
         activeTeamArchivedPlayers,
+        activeTeamPendingPlayers,
         registerPlayer,
+        registerExistingPlayer,
+        approvePlayerMembership,
+        rejectPlayerMembership,
         loadDemoPlayers,
         updatePlayer,
         updatePlayerPhoto,
@@ -514,7 +729,9 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
         getTeamPlayers,
         getActiveTeamPlayers,
         getArchivedTeamPlayers,
+        getPendingTeamPlayers,
         getTeamPlayerCount,
+        getPendingTeamPlayerCount,
         getClubPlayerCount,
       }}
     >
