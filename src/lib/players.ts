@@ -488,7 +488,8 @@ export function createPlayerMembership(
     (membership) =>
       membership.playerId === playerId &&
       membership.teamId === teamId &&
-      membership.season === season,
+      membership.season === season &&
+      membership.status !== "withdrawn",
   );
 
   if (existingMembership) {
@@ -514,6 +515,7 @@ export function createPlayerMembership(
     preferredPosition: input.preferredPosition,
 
     status: initialStatus,
+    origin: initialStatus === "pending" ? "request" : "direct",
 
     joinedAt: initialStatus === "active" ? now : null,
 

@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 
 import { ClubProvider, useClubs } from "../context/ClubContext";
+import { PlayerAccountProvider } from "../context/PlayerAccountContext";
 import { PlayerProvider } from "../context/PlayerContext";
 
 import { LocaleProvider } from "../context/LocaleContext";
@@ -30,11 +31,13 @@ export default function RootLayout() {
   return (
     <LocaleProvider>
       <ClubProvider>
-        <PlayerProvider>
-          <AppThemeProvider>
-            <AppNavigation />
-          </AppThemeProvider>
-        </PlayerProvider>
+        <PlayerAccountProvider>
+          <PlayerProvider>
+            <AppThemeProvider>
+              <AppNavigation />
+            </AppThemeProvider>
+          </PlayerProvider>
+        </PlayerAccountProvider>
       </ClubProvider>
     </LocaleProvider>
   );

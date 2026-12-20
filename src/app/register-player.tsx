@@ -606,13 +606,14 @@ export default function RegisterPlayerScreen() {
   // ========================================
 
   if (registrationMethod === "existing") {
-    // Check every membership status for the selected team and season.
+    // Check blocking memberships, excluding withdrawn request history.
     const existingMembership = foundPlayer
       ? playerMemberships.find(
           (membership) =>
             membership.playerId === foundPlayer.id &&
             membership.teamId === activeTeam.id &&
-            membership.season === activeTeam.season,
+            membership.season === activeTeam.season &&
+            membership.status !== "withdrawn",
         )
       : undefined;
 

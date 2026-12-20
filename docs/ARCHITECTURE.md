@@ -1,6 +1,6 @@
 # MatchVote — Technical Architecture
 
-Last updated: 13 December 2026
+Last updated: 20 December 2026
 
 ## Development environment
 
@@ -41,6 +41,8 @@ src/app/
     create-team.tsx
     team-dashboard.tsx
     team-settings.tsx
+    player-account.tsx
+    membership-requests.tsx
     register-player.tsx
     manage-players.tsx
     player-profile.tsx
@@ -57,6 +59,7 @@ src/components/
 
 src/context/
     ClubContext.tsx
+    PlayerAccountContext.tsx
     PlayerContext.tsx
     ThemeContext.tsx
     LocaleContext.tsx
@@ -75,6 +78,7 @@ src/constants/
 src/lib/
     clubs.ts
     teams.ts
+    playerAccounts.ts
     players.ts
     voting.ts
     formatting.ts
@@ -103,9 +107,10 @@ Current state is in memory and is not permanently stored.
 
 LocaleProvider
   ClubProvider
-    PlayerProvider
-      AppThemeProvider
-        AppNavigation
+    PlayerAccountProvider
+      PlayerProvider
+        AppThemeProvider
+          AppNavigation
 
 ## Global player identity model
 
@@ -129,6 +134,7 @@ PlayerMembership contains:
 - shirtNumber
 - preferredPosition
 - status
+- origin (direct or request)
 - joinedAt
 - leftAt
 - createdAt
@@ -140,6 +146,7 @@ Membership statuses:
 - active
 - archived
 - rejected
+- withdrawn
 
 TeamPlayer combines a PlayerIdentity with the relevant
 PlayerMembership for display within a team.
@@ -162,8 +169,9 @@ A membership is specific to a team and season.
 
 The same player can belong to multiple teams and clubs.
 
-Prevent duplicate membership records for the same
-player, team and season.
+Prevent duplicate blocking membership records for the same
+player, team and season. Withdrawn history is excluded from
+this restriction; a fresh request has a new membership ID.
 
 Archiving a membership must not delete the global
 player identity or affect other memberships.
@@ -289,3 +297,28 @@ Avoid double counting shared players or match records.
 Preserve historical records when memberships end.
 
 Separate statistics by sport where appropriate.
+
+## Development account ownership and request lifecycle
+
+PlayerAccount contains id, firstName, lastName and createdAt.
+PlayerAccountLink contains id, accountId, playerId, relationship
+(self, parent, guardian), status (pending, active, revoked) and createdAt.
+PlayerAccountContext selects fictional accounts; playerAccounts.ts checks
+account existence, identity existence and active authorised links.
+
+Club Administration initiates pending existing-player requests and may
+withdraw its selected team's pending requests for the current season.
+The Parent / Player Account portal shows linked identities, active
+memberships and incoming pending requests. Only an active authorised
+account link permits acceptance or decline in PlayerContext. Acceptance
+sets active and joinedAt; decline sets rejected. Withdrawal sets withdrawn
+and preserves the record. Other memberships remain unchanged.
+Outgoing tracking filters all, pending, accepted, declined and withdrawn.
+Origin distinguishes direct registration from requests.
+
+These are client-side prototype checks, not authentication or server
+authorisation. Exclusive account mode, cross-club isolation, direct
+permission tests, age eligibility and full audit timestamps remain open.
+New-player direct registration and club editing of global identity still
+need reconciliation with ownership requirements. Notifications are in-app
+counts, not push notifications.

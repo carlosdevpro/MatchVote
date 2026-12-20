@@ -1,6 +1,6 @@
 # MatchVote — Project Decisions
 
-Last updated: 13 December 2026
+Last updated: 20 December 2026
 
 This document records agreed product and technical decisions.
 
@@ -183,3 +183,30 @@ Update development progress at the end of each session.
 
 Use the documentation to transfer development context
 between conversations, developers and AI assistants.
+
+## D021 — Existing-player request authority
+
+Agreed 20 December 2026: clubs initiate and track requests but cannot
+accept or decline their own requests. An authorised parent/guardian or
+adult self account decides. Acceptance adds a membership, not a transfer;
+other teams and clubs remain unchanged. Temporary fictional accounts
+are development-only and do not establish real guardianship.
+
+## D022 — Withdrawal and history
+
+A club may withdraw its own pending request. Withdrawal is distinct from
+decline and preserves history. A new request is allowed after withdrawal;
+active, pending, rejected and archived records still block duplicates
+for the same player, team and season.
+
+## D023 — Development delivery
+
+Prefer complete plain source files for substantial changes, targeted
+unique anchors for small edits, and consolidated functional testing.
+Avoid repeated requests for already supplied source. A guarded terminal
+script is an alternative when large file copying fails.
+
+## Proposed release priority (not a fixed commitment)
+
+Prioritise a private fictional-data web demonstration, followed by secure
+persistent storage, real authentication and permissions before real-data beta.

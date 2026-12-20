@@ -1,25 +1,16 @@
 # MatchVote — Development Progress
 
-Last updated: 13 December 2026
+Last updated: 20 December 2026
 
 ## Latest verified source-code checkpoint
 
 Branch: feature/global-player-identity
 
-Commit: 226cff0
-
-Commit message:
-Implement global player identities, team memberships
-and permanent registration numbers
-
-The commit was successfully pushed to GitHub.
-
-Git reported a clean working tree and synchronised branch.
-
-TypeScript checks passed.
-
-This is the source-code checkpoint immediately before
-the documentation files were introduced.
+Last verified pushed commit: 9414b75 (15 December session; verified 20 December).
+Previous checkpoint: 23b1963 — global player lookup and eligibility.
+Current 20 December changes are local and not yet committed.
+Final terminal check: zero TypeScript errors; 8 modified and 3 new source
+files; tracked diff +555/-197, excluding new files.
 
 ## Completed functionality
 
@@ -153,7 +144,7 @@ number throughout all relevant player screens.
 - Managers can currently edit shared identity details
   in the prototype; production permissions must restrict this.
 - Duplicate detection is not yet connected to the UI.
-- Existing-player membership requests are not implemented.
+- Existing-player membership requests are implemented in the fictional prototype.
 - Some localisation and theme conversions remain incomplete.
 - Browser/header back navigation may bypass unsaved-change
   confirmation on some forms.
@@ -175,3 +166,22 @@ number throughout all relevant player screens.
 8. Push the current branch to GitHub.
 9. Confirm a clean working tree.
 10. Record the latest verified source-code checkpoint.
+
+## 14–20 December 2026 checkpoint
+
+- Completed 21.7.7A.4.4–4.5 registration-number integration.
+- Completed 21.7.7A.5 functional prototype: new/existing selection, lookup,
+  membership eligibility, optional shirt/position, pending submission and feedback.
+- Revised approval authority from club to authorised player account.
+- Added demo accounts, active-link permission helpers, account portal, linked
+  players, active memberships, incoming counts and acceptance/decline.
+- Added outgoing tracking, origin, withdrawal, confirmation and resubmission.
+- Owner confirmed all nine R11.6 and all nine R12 interface checks passed.
+- Harry Wilson MVP-DMAAAP: Titans retained, Rockets request withdrawn,
+  resubmitted and accepted. Oliver Smith MVP-DMAAAN: Rockets and Titans
+  retained; Eagles request declined and resubmission blocked.
+- Direct context permission tests and multi-club isolation not yet verified.
+
+Next: install updated docs, commit/push and verify clean tree. Then review
+MVP release scope and remaining integration gaps before choosing the next
+implementation step. No deployment has been performed.

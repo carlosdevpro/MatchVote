@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useClubs } from "../context/ClubContext";
+import { usePlayerAccounts } from "../context/PlayerAccountContext";
 import { usePlayers } from "../context/PlayerContext";
 import { useLocale } from "../hooks/useLocale";
 
@@ -46,6 +47,7 @@ export default function WelcomeScreen() {
   // Development demo loading functions.
   const { loadDemoClub } = useClubs();
   const { loadDemoPlayers } = usePlayers();
+  const { clearPlayerAccount } = usePlayerAccounts();
 
   // Launch the preconfigured development club.
   function handleLaunchDemo() {
@@ -53,10 +55,24 @@ export default function WelcomeScreen() {
       return;
     }
 
+    clearPlayerAccount();
     loadDemoClub();
     loadDemoPlayers();
 
     router.push("/club-dashboard");
+  }
+
+  // Launch the development player account portal.
+  function handleLaunchPlayerAccount() {
+    if (!__DEV__) {
+      return;
+    }
+
+    clearPlayerAccount();
+    loadDemoClub();
+    loadDemoPlayers();
+
+    router.push("/player-account");
   }
 
   const [showLanguageOptions, setShowLanguageOptions] = useState(false);
@@ -238,14 +254,25 @@ export default function WelcomeScreen() {
           <Text style={styles.developmentTitle}>Development Access</Text>
 
           <ActionButton
-            label="⚡ Launch Demo Club"
+            label="⚡ Club Administration"
             onPress={handleLaunchDemo}
             variant="primary"
           />
 
           <Text style={styles.description}>
-            Instantly load a demo club, three teams and 33 fictional players for
-            testing.
+            Access the demo club, manage teams and players, and send membership
+            requests.
+          </Text>
+
+          <ActionButton
+            label="Parent / Player Account"
+            onPress={handleLaunchPlayerAccount}
+            variant="primary"
+          />
+
+          <Text style={styles.description}>
+            Access a fictional parent or player account and manage membership
+            requests.
           </Text>
 
           <ActionButton

@@ -8,6 +8,8 @@
 import type {
   Club,
   Player,
+  PlayerAccount,
+  PlayerAccountLink,
   PlayerIdentity,
   PlayerMembership,
   PlayerPosition,
@@ -276,6 +278,7 @@ export const demoPlayerMemberships: PlayerMembership[] = demoPlayers.map(
       preferredPosition: player.preferredPosition,
 
       status: "active",
+      origin: "direct",
 
       joinedAt: player.createdAt,
 
@@ -310,6 +313,7 @@ demoPlayerMemberships.push({
   preferredPosition: "defender",
 
   status: "active",
+  origin: "direct",
 
   joinedAt: new Date().toISOString(),
 
@@ -319,3 +323,110 @@ demoPlayerMemberships.push({
 
   createdBy: "demo-user",
 });
+
+// ==========================================
+// DEMO PLAYER ACCOUNTS
+// ==========================================
+
+// Fictional parent, guardian and adult player
+// accounts for development testing only.
+//
+// These accounts do not provide authentication
+// and must never be loaded into production.
+
+export const demoPlayerAccounts: PlayerAccount[] = [
+  {
+    id: "MVPA-DEMO-001",
+    firstName: "Sarah",
+    lastName: "Smith",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "MVPA-DEMO-002",
+    firstName: "David",
+    lastName: "Taylor",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "MVPA-DEMO-003",
+    firstName: "Jack",
+    lastName: "Wood",
+    createdAt: new Date().toISOString(),
+  },
+];
+
+// ==========================================
+// DEMO PLAYER ACCOUNT RELATIONSHIPS
+// ==========================================
+
+// Links reference permanent internal player IDs.
+//
+// Active links represent authorised relationships
+// within the fictional development environment.
+//
+// Pending and revoked links are included to test
+// that unauthorised accounts cannot manage players.
+
+export const demoPlayerAccountLinks: PlayerAccountLink[] = [
+  // Sarah Smith — authorised parent of Oliver.
+  {
+    id: "MVPAL-DEMO-001",
+    accountId: "MVPA-DEMO-001",
+    playerId: "MVP-DEMO-2-1",
+    relationship: "parent",
+    status: "active",
+    createdAt: new Date().toISOString(),
+  },
+
+  // Sarah Smith — authorised parent of Harry.
+  {
+    id: "MVPAL-DEMO-002",
+    accountId: "MVPA-DEMO-001",
+    playerId: "MVP-DEMO-2-2",
+    relationship: "parent",
+    status: "active",
+    createdAt: new Date().toISOString(),
+  },
+
+  // David Taylor — authorised parent of George.
+  {
+    id: "MVPAL-DEMO-003",
+    accountId: "MVPA-DEMO-002",
+    playerId: "MVP-DEMO-1-3",
+    relationship: "parent",
+    status: "active",
+    createdAt: new Date().toISOString(),
+  },
+
+  // Pending relationship for permission testing.
+  // David must not be allowed to manage Oliver.
+  {
+    id: "MVPAL-DEMO-004",
+    accountId: "MVPA-DEMO-002",
+    playerId: "MVP-DEMO-2-1",
+    relationship: "guardian",
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  },
+
+  // Revoked relationship for permission testing.
+  // David must not be allowed to manage Harry.
+  {
+    id: "MVPAL-DEMO-005",
+    accountId: "MVPA-DEMO-002",
+    playerId: "MVP-DEMO-2-2",
+    relationship: "guardian",
+    status: "revoked",
+    createdAt: new Date().toISOString(),
+  },
+
+  // Jack Wood — adult player managing himself.
+  {
+    id: "MVPAL-DEMO-006",
+    accountId: "MVPA-DEMO-003",
+    playerId: "MVP-DEMO-3-7",
+    relationship: "self",
+    status: "active",
+    createdAt: new Date().toISOString(),
+  },
+];

@@ -1,6 +1,6 @@
 # MatchVote — Development Roadmap
 
-Last updated: 13 December 2026
+Last updated: 20 December 2026
 
 ## Current development phase
 
@@ -31,11 +31,12 @@ Step 21 — Team and Player Management
 - [x] 21.7.7A.4.3A Shorter alphanumeric registration format
 - [x] 21.7.7A.4.3B Demo registration number migration
 
+- [x] 21.7.7A.4.4 Edit player registration number references
+- [x] 21.7.7A.4.5 Final registration number integration checks
+- [x] 21.7.7A.5 Register new or existing players (functional prototype)
+
 ## Next steps
 
-- [ ] 21.7.7A.4.4 Edit player registration number references
-- [ ] 21.7.7A.4.5 Final registration number integration checks
-- [ ] 21.7.7A.5 Register new or existing players
 - [ ] 21.7.7A.6 Duplicate player detection interface
 - [ ] 21.7.7A.7 Squad membership integration
 - [ ] 21.7.7A.8 Global player profile integration
@@ -133,3 +134,15 @@ personal data or production users are introduced.
 
 Review priorities as development progresses.
 Do not treat this roadmap as an immutable schedule.
+
+## Release readiness checkpoint — 20 December
+
+R11 withdrawal and R12 interface tests passed. Before real-data testing:
+- Verify direct context permissions, exclusive account mode and cross-club isolation.
+- Reconcile direct new-player registration and global identity editing with ownership.
+- Address age eligibility, duplicate identity warnings and registration input edge cases.
+- Implement persistent storage, real authentication, verified links and server permissions.
+- Review audit trail, privacy, safeguarding and secure photo storage.
+
+Suggested near-term priority: private fictional-data web demo, subject to
+MVP scope review. Existing numbered roadmap remains in place.

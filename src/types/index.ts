@@ -166,6 +166,63 @@ export interface PlayerIdentity {
 }
 
 // ==========================================
+// PLAYER ACCOUNT OWNERSHIP TYPES
+// ==========================================
+
+// Defines an account's relationship to
+// an individual global player identity.
+
+export type PlayerAccountRelationship = "self" | "parent" | "guardian";
+
+// Determines whether an account-to-player
+// relationship currently grants authority.
+
+export type PlayerAccountLinkStatus = "pending" | "active" | "revoked";
+
+// Represents an account that can manage
+// one or more linked player identities.
+//
+// Temporary development account structure.
+// Authentication will be introduced separately.
+
+export interface PlayerAccount {
+  // Unique account identifier.
+  id: string;
+
+  firstName: string;
+  lastName: string;
+
+  // Date the account was created.
+  createdAt: string;
+}
+
+// Connects a player account to an individual
+// permanent global player identity.
+//
+// An account can have multiple player links.
+// A player can have multiple authorised accounts.
+
+export interface PlayerAccountLink {
+  // Unique relationship identifier.
+  id: string;
+
+  // Associated player account.
+  accountId: string;
+
+  // Permanent global player identifier.
+  playerId: string;
+
+  // Account's relationship to the player.
+  relationship: PlayerAccountRelationship;
+
+  // Current authorisation status.
+  status: PlayerAccountLinkStatus;
+
+  // Date the relationship was created.
+  createdAt: string;
+}
+
+// ==========================================
 // PLAYER TEAM MEMBERSHIPS
 // ==========================================
 
@@ -174,7 +231,8 @@ export type PlayerMembershipStatus =
   | "pending"
   | "active"
   | "archived"
-  | "rejected";
+  | "rejected"
+  | "withdrawn";
 
 // Connects a permanent player identity
 // to an individual team and season.
@@ -202,6 +260,9 @@ export interface PlayerMembership {
   // Membership history.
   joinedAt: string | null;
   leftAt: string | null;
+
+  // How the membership was originally created.
+  origin: "direct" | "request";
 
   // Original membership request information.
   createdAt: string;

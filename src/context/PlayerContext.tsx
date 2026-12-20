@@ -30,6 +30,7 @@ import {
 } from "../lib/players";
 
 import { useClubs } from "./ClubContext";
+import { usePlayerAccounts } from "./PlayerAccountContext";
 
 // ==========================================
 // COMPATIBLE TEAM PLAYER RECORD
@@ -109,6 +110,7 @@ interface PlayerContextType {
   approvePlayerMembership: (membershipId: string) => void;
 
   rejectPlayerMembership: (membershipId: string) => void;
+  withdrawPlayerMembership: (membershipId: string) => void;
 
   // Player management.
 
@@ -159,6 +161,8 @@ function isPendingTeamPlayer(player: TeamPlayer): player is PendingTeamPlayer {
 
 export function PlayerProvider({ children }: PlayerProviderProps) {
   const { teams, activeTeam, getTeamById } = useClubs();
+  const { requireActiveAccountAuthority, activePlayerAccount } =
+    usePlayerAccounts();
 
   // ========================================
   // PERMANENT PLAYER STORAGE
@@ -422,7 +426,8 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
             item.id === membership.id ||
             (item.playerId === membership.playerId &&
               item.teamId === membership.teamId &&
-              item.season === membership.season),
+              item.season === membership.season &&
+              item.status !== "withdrawn"),
         )
       ) {
         return previousMemberships;
@@ -442,28 +447,52 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   // RESOLVE PENDING MEMBERSHIP REQUEST
   // ========================================
 
-  function resolveMembershipRequest(
-    membershipId: string,
-    decision: "active" | "rejected",
-  ): void {
-    // Require a currently selected active team.
+  function withdrawPlayerMembership(membershipId: string): void {
+    if (activePlayerAccount) {
+      throw new Error(
+        "Switch to Club Administration before withdrawing a request.",
+      );
+    }
 
     if (!activeTeam || activeTeam.status !== "active") {
       throw new Error("Select a valid active team.");
     }
 
-    const team = getTeamById(activeTeam.id);
+    const membership = playerMemberships.find(
+      (item) => item.id === membershipId,
+    );
 
-    if (!team || team.status !== "active") {
-      throw new Error("The selected team is unavailable.");
+    if (
+      !membership ||
+      membership.teamId !== activeTeam.id ||
+      membership.season !== activeTeam.season
+    ) {
+      throw new Error(
+        "This request does not belong to the selected team and season.",
+      );
     }
 
-    if (team.season !== activeTeam.season) {
-      throw new Error("The selected season has changed. Please try again.");
+    if (membership.status !== "pending" || membership.origin !== "request") {
+      throw new Error("Only pending membership requests can be withdrawn.");
     }
 
-    // Find the individual membership request.
+    setPlayerMemberships((previousMemberships) =>
+      previousMemberships.map((item) =>
+        item.id === membershipId &&
+        item.teamId === membership.teamId &&
+        item.season === membership.season &&
+        item.status === "pending" &&
+        item.origin === "request"
+          ? { ...item, status: "withdrawn" }
+          : item,
+      ),
+    );
+  }
 
+  function resolveMembershipRequest(
+    membershipId: string,
+    decision: "active" | "rejected",
+  ): void {
     const membership = playerMemberships.find(
       (item) => item.id === membershipId,
     );
@@ -472,40 +501,34 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
       throw new Error("The membership request could not be found.");
     }
 
-    // Prevent changes to another team or season.
+    requireActiveAccountAuthority(membership.playerId, playerIdentities);
 
-    if (membership.teamId !== team.id || membership.season !== team.season) {
-      throw new Error(
-        "This membership does not belong to the selected team and season.",
-      );
+    if (membership.status !== "pending") {
+      throw new Error("Only pending membership requests can be processed.");
     }
 
-    // Confirm that the global player identity exists.
+    const team = getTeamById(membership.teamId);
 
-    const identity = playerIdentities.find(
-      (player) => player.id === membership.playerId,
-    );
-
-    if (!identity) {
-      throw new Error("The associated player identity could not be found.");
+    if (!team || team.status !== "active") {
+      throw new Error("The requesting team is unavailable.");
     }
 
-    // Validate and resolve the pending membership.
+    if (membership.season !== team.season) {
+      throw new Error("The membership request belongs to an outdated season.");
+    }
 
     const resolvedMembership = resolvePendingPlayerMembership(
       membership,
       decision,
     );
 
-    // Update only the selected membership.
-    // Recheck its status to prevent repeated decisions.
-
     setPlayerMemberships((previousMemberships) =>
       previousMemberships.map((item) =>
         item.id === membershipId &&
         item.status === "pending" &&
-        item.teamId === team.id &&
-        item.season === team.season
+        item.playerId === membership.playerId &&
+        item.teamId === membership.teamId &&
+        item.season === membership.season
           ? resolvedMembership
           : item,
       ),
@@ -720,6 +743,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
         registerExistingPlayer,
         approvePlayerMembership,
         rejectPlayerMembership,
+        withdrawPlayerMembership,
         loadDemoPlayers,
         updatePlayer,
         updatePlayerPhoto,

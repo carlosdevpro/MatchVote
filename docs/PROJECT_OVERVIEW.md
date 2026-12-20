@@ -1,6 +1,6 @@
 # MatchVote — Project Overview
 
-Last updated: 13 December 2026
+Last updated: 20 December 2026
 Project owner: Carlos Wood
 
 ## Vision
@@ -96,3 +96,15 @@ Develop and test the web application first.
 Maintain compatibility with native mobile platforms.
 
 Publish to the Apple App Store in a later phase.
+
+## Current prototype — 20 December 2026
+
+Fictional club administration and parent/player account portals support
+existing-player membership requests, authorised account acceptance or
+decline, club withdrawal and historical tracking. Multiple memberships
+remain independent. The application is still in memory, without real
+authentication, verified guardianship or persistent storage.
+
+The owner wants to accelerate towards external testing. A private
+fictional-data web demonstration is the proposed first release milestone;
+real personal data must wait for secure backend and permissions.
