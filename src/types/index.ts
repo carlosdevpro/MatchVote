@@ -379,3 +379,302 @@ export interface UpdatePlayerInput {
   preferredPosition: PlayerPosition | null;
   dateOfBirth: string | null;
 }
+
+// ==========================================
+// TEAM CALENDAR AND FIXTURES
+// ==========================================
+
+export type CalendarEventType =
+  | "fixture"
+  | "training"
+  | "tournament"
+  | "meeting"
+  | "social"
+  | "presentation"
+  | "other";
+
+export type FixtureType =
+  | "league"
+  | "cup"
+  | "friendly"
+  | "tournament"
+  | "other";
+
+export type FixtureLocation = "home" | "away" | "neutral";
+
+export type CalendarEventStatus =
+  | "scheduled"
+  | "postponed"
+  | "cancelled"
+  | "completed"
+  | "removed";
+
+// Shared calendar event information.
+
+export interface CalendarEvent {
+  id: string;
+
+  teamId: string;
+  season: string;
+
+  eventType: CalendarEventType;
+  title: string;
+
+  date: string;
+  startTime: string;
+  arrivalTime: string | null;
+  endTime: string | null;
+  timeZone: string;
+
+  venue: string;
+  address: string;
+  postcode: string;
+
+  notes: string;
+
+  status: CalendarEventStatus;
+
+  // Increment when important scheduling
+  // information changes.
+  scheduleVersion: number;
+
+  createdAt: string;
+  createdBy: string;
+
+  updatedAt: string;
+  updatedBy: string;
+}
+
+// Match-specific calendar information.
+
+export interface Fixture extends CalendarEvent {
+  eventType: "fixture";
+
+  opposition: string;
+  fixtureType: FixtureType;
+  location: FixtureLocation;
+
+  pitchInformation: string;
+  kitRequirements: string;
+}
+
+// Information required to create or edit
+// a fixture.
+
+export interface CreateFixtureInput {
+  teamId: string;
+  season: string;
+
+  opposition: string;
+  fixtureType: FixtureType;
+  location: FixtureLocation;
+
+  date: string;
+  startTime: string;
+  arrivalTime: string | null;
+  endTime: string | null;
+  timeZone: string;
+
+  venue: string;
+  address: string;
+  postcode: string;
+
+  pitchInformation: string;
+  kitRequirements: string;
+  notes: string;
+}
+
+// ==========================================
+// FIXTURE PLAYER AVAILABILITY
+// ==========================================
+
+export type AvailabilityResponse = "available" | "unavailable" | "unsure";
+
+export type AvailabilityStatus = AvailabilityResponse | "awaiting_response";
+
+// A saved response for an individual
+// player's team membership and fixture.
+
+export interface FixtureAvailability {
+  id: string;
+
+  fixtureId: string;
+  playerId: string;
+  membershipId: string;
+
+  response: AvailabilityResponse;
+
+  notes: string;
+
+  // Identifies the fixture schedule
+  // that the player responded to.
+  scheduleVersion: number;
+
+  respondedByAccountId: string;
+  respondedAt: string;
+}
+
+// Information submitted by an authorised
+// parent or player account.
+
+export interface UpdateFixtureAvailabilityInput {
+  fixtureId: string;
+  membershipId: string;
+
+  response: AvailabilityResponse;
+  notes: string;
+  scheduleVersion: number;
+}
+
+// Combined player and availability
+// information for the manager's screen.
+
+export interface FixtureAvailabilityPlayer {
+  player: TeamPlayer;
+
+  status: AvailabilityStatus;
+
+  response: FixtureAvailability | null;
+
+  requiresReconfirmation: boolean;
+}
+
+// Availability totals for fixture cards,
+// calendar events and availability pages.
+
+export interface FixtureAvailabilitySummary {
+  totalPlayers: number;
+
+  available: number;
+  unavailable: number;
+  unsure: number;
+  awaitingResponse: number;
+}
+
+// ==========================================
+// SAVED VENUES
+// ==========================================
+
+export type VenueStatus = "active" | "archived";
+
+export interface CreateVenueInput {
+  name: string;
+  address: string;
+  postcode: string;
+  pitchInformation: string;
+  accessInstructions: string;
+}
+
+export interface Venue extends CreateVenueInput {
+  id: string;
+
+  // Club-owned or independent-team-owned.
+  clubId: string | null;
+  teamId: string | null;
+
+  status: VenueStatus;
+
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string;
+}
+
+export interface TeamVenueSettings {
+  teamId: string;
+  defaultVenueId: string | null;
+  homeVenueIds: string[];
+}
+
+// ==========================================
+// NON-MATCH CALENDAR EVENTS
+// ==========================================
+
+export type TeamEventType = Exclude<CalendarEventType, "fixture">;
+
+export type TeamEventTimeMode = "scheduled" | "all_day" | "to_be_confirmed";
+
+export type TeamEventRepeatFrequency = "none" | "weekly" | "fortnightly";
+
+export interface CreateTeamEventInput {
+  teamId: string;
+  season: string;
+
+  eventType: TeamEventType;
+  title: string;
+
+  date: string;
+  endDate: string;
+
+  timeMode: TeamEventTimeMode;
+
+  startTime: string | null;
+  arrivalTime: string | null;
+  endTime: string | null;
+
+  timeZone: string;
+
+  venueId: string | null;
+  venue: string;
+  address: string;
+  postcode: string;
+
+  pitchInformation: string;
+  accessInstructions: string;
+  kitRequirements: string;
+  notes: string;
+
+  requiresAvailability: boolean;
+}
+
+export interface TeamEvent extends CreateTeamEventInput {
+  id: string;
+
+  status: CalendarEventStatus;
+
+  seriesId: string | null;
+
+  scheduleVersion: number;
+
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface TeamEventRecurrence {
+  frequency: TeamEventRepeatFrequency;
+  repeatUntil: string | null;
+}
+
+export type TeamEventEditScope = "single" | "this_and_future";
+
+export type TeamCalendarEntry = Fixture | TeamEvent;
+
+// ==========================================
+// NON-MATCH EVENT AVAILABILITY
+// ==========================================
+
+export interface TeamEventAvailability {
+  id: string;
+  eventId: string;
+  playerId: string;
+  membershipId: string;
+
+  response: AvailabilityResponse;
+  notes: string;
+
+  scheduleVersion: number;
+
+  respondedByAccountId: string;
+  respondedAt: string;
+}
+
+export interface UpdateTeamEventAvailabilityInput {
+  eventId: string;
+  membershipId: string;
+
+  response: AvailabilityResponse;
+  notes: string;
+
+  scheduleVersion: number;
+}

@@ -6,6 +6,10 @@ import ActionButton from "../components/ActionButton";
 import ClubLogo from "../components/ClubLogo";
 
 import { useClubs } from "../context/ClubContext";
+import { useFixtures } from "../context/FixtureContext";
+import { useTeamEvents } from "../context/TeamEventContext";
+import { usePlayerAccounts } from "../context/PlayerAccountContext";
+import type { FixtureAvailabilitySummary } from "../types";
 import { usePlayers } from "../context/PlayerContext";
 import { useAppTheme } from "../hooks/useAppTheme";
 
@@ -44,8 +48,14 @@ const managementFeatures = [
     description: "Manage parents and requests.",
   },
   {
+    id: "calendar",
+    icon: "🗓️",
+    title: "Team Calendar",
+    description: "View fixtures, training and team events.",
+  },
+  {
     id: "fixtures",
-    icon: "📅",
+    icon: "⚽",
     title: "Fixtures",
     description: "Manage upcoming matches.",
   },
@@ -105,6 +115,9 @@ export default function TeamDashboardScreen() {
 
   // Access the live player count from Player Context.
   const { getTeamPlayerCount } = usePlayers();
+  const { activeTeamFixtures, getFixtureSummary } = useFixtures();
+  const { activeTeamEvents, getEventSummary } = useTeamEvents();
+  const { activePlayerAccount } = usePlayerAccounts();
 
   // Calculate the number of active players in this team.
   const playerCount = activeTeam ? getTeamPlayerCount(activeTeam.id) : 0;
@@ -151,7 +164,7 @@ export default function TeamDashboardScreen() {
   // This can happen after refreshing the browser
   // while we are using temporary Context storage.
 
-  if (!activeTeam) {
+  if (!activeTeam || activePlayerAccount || !__DEV__ || activeTeam.status !== "active") {
     return (
       <ScrollView
         style={styles.screen}
@@ -187,6 +200,42 @@ export default function TeamDashboardScreen() {
   const teamName = `${activeTeam.ageGroup} ${activeTeam.name}`;
 
   const clubName = activeClub?.name ?? "Independent Team";
+
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const nextFixture = activeTeamFixtures
+    .filter((item) => item.status === "scheduled" && item.date >= today)
+    .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))[0];
+  const upcomingEvents = activeTeamEvents
+    .filter((item) => item.status === "scheduled" && item.endDate >= today)
+    .sort((a, b) => `${a.date}T${a.startTime ?? "00:00"}`.localeCompare(`${b.date}T${b.startTime ?? "00:00"}`))
+    .slice(0, 3);
+
+  function formatDate(date: string) {
+    return new Date(`${date}T12:00:00`).toLocaleDateString("en-GB", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric",
+    });
+  }
+
+  function renderAvailability(summary: FixtureAvailabilitySummary) {
+    const items = [
+      { label: "Available", value: summary.available, colour: theme.success },
+      { label: "Unavailable", value: summary.unavailable, colour: "#DC2626" },
+      { label: "Unsure", value: summary.unsure, colour: "#D97706" },
+      { label: "Awaiting", value: summary.awaitingResponse, colour: theme.secondaryText },
+    ];
+    return (
+      <View style={styles.dashboardSummary}>
+        {items.map((item) => (
+          <View key={item.label} style={styles.dashboardSummaryItem}>
+            <Text style={[styles.statNumber, { color: item.colour }]}>{item.value}</Text>
+            <Text style={styles.statLabel}>{item.label}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
 
   // ========================================
   // TEMPORARY TEAM STATISTICS
@@ -263,22 +312,48 @@ export default function TeamDashboardScreen() {
       <Text style={styles.sectionTitle}>Next Fixture</Text>
 
       <View style={styles.fixtureCard}>
-        <Text style={styles.fixtureIcon}>📅</Text>
-
-        <Text style={styles.cardTitle}>No Upcoming Fixtures</Text>
-
-        <Text style={styles.cardDescription}>
-          Your upcoming matches will appear here once fixtures are introduced.
-        </Text>
-
-        <ActionButton
-          label="Add Fixture"
-          onPress={() => {}}
-          variant="primary"
-          clubId={clubId}
-          disabled
-        />
+        {nextFixture ? (
+          <>
+            <Text style={styles.cardTitle}>{activeTeam.name} vs {nextFixture.opposition}</Text>
+            <Text style={styles.cardDescription}>
+              {formatDate(nextFixture.date)} · {nextFixture.location === "home" ? "Home" : nextFixture.location === "away" ? "Away" : "Neutral"}
+            </Text>
+            <Text style={styles.cardDescription}>Kick-off: {nextFixture.startTime}{nextFixture.arrivalTime ? ` · Meet: ${nextFixture.arrivalTime}` : ""}</Text>
+            <Text style={styles.cardDescription}>{nextFixture.venue || "Venue to be confirmed"}</Text>
+            <Text style={styles.cardTitle}>Player Availability</Text>
+            {renderAvailability(getFixtureSummary(nextFixture.id))}
+            <ActionButton label="View Player Availability" onPress={() => router.push({ pathname: "/availability", params: { fixtureId: nextFixture.id } })} variant="primary" clubId={clubId} />
+          </>
+        ) : (
+          <>
+            <Text style={styles.fixtureIcon}>📅</Text>
+            <Text style={styles.cardTitle}>No Upcoming Fixtures</Text>
+            <Text style={styles.cardDescription}>Create and manage your upcoming team fixtures.</Text>
+          </>
+        )}
+        <ActionButton label="Manage Fixtures" onPress={() => router.push("/fixtures")} variant="neutral" clubId={clubId} />
       </View>
+
+      <Text style={styles.sectionTitle}>Upcoming Events</Text>
+      {upcomingEvents.length === 0 ? (
+        <View style={styles.fixtureCard}>
+          <Text style={styles.cardDescription}>No upcoming team events.</Text>
+        </View>
+      ) : upcomingEvents.map((event) => (
+        <View key={event.id} style={styles.fixtureCard}>
+          <Text style={styles.cardTitle}>{event.title}</Text>
+          <Text style={styles.cardDescription}>{formatDate(event.date)}{event.endDate !== event.date ? ` – ${formatDate(event.endDate)}` : ""}</Text>
+          <Text style={styles.cardDescription}>{event.timeMode === "all_day" ? "All day" : event.timeMode === "to_be_confirmed" ? "Time to be confirmed" : event.startTime ?? "Time to be confirmed"}</Text>
+          <Text style={styles.cardDescription}>{event.venue || "Venue to be confirmed"}</Text>
+          {event.requiresAvailability ? (
+            <>
+              {renderAvailability(getEventSummary(event.id))}
+              <ActionButton label="View Player Availability" onPress={() => router.push({ pathname: "/event-availability", params: { eventId: event.id } })} variant="primary" clubId={clubId} />
+            </>
+          ) : <Text style={styles.cardDescription}>Availability not required</Text>}
+        </View>
+      ))}
+      <ActionButton label="View Team Calendar" onPress={() => router.push("/team-calendar")} variant="primary" clubId={clubId} />
 
       {/* ==================================
           TEAM MANAGEMENT FEATURES
@@ -295,7 +370,11 @@ export default function TeamDashboardScreen() {
           // Determine whether this management
           // feature is currently available.
           const isAvailable =
-            feature.id === "settings" || feature.id === "players";
+            feature.id === "settings" ||
+            feature.id === "players" ||
+            feature.id === "calendar" ||
+            feature.id === "fixtures" ||
+            feature.id === "availability";
 
           return (
             <Pressable
@@ -316,6 +395,16 @@ export default function TeamDashboardScreen() {
 
                   case "players":
                     router.push("/manage-players");
+                    break;
+                  case "calendar":
+                    router.push("/team-calendar");
+                    break;
+                  case "fixtures":
+                    router.push("/fixtures");
+                    break;
+
+                  case "availability":
+                    router.push("/availability");
                     break;
                 }
               }}
@@ -649,6 +738,14 @@ function createStyles(theme: ThemeColours) {
     // NEXT FIXTURE CARD
     // ======================================
 
+    dashboardSummary: {
+      flexDirection: "row",
+      marginBottom: spacing.lg,
+    },
+    dashboardSummaryItem: {
+      flex: 1,
+      alignItems: "center",
+    },
     fixtureCard: {
       backgroundColor: theme.surface,
 

@@ -12,6 +12,7 @@ import {
 
 import ActionButton from "../components/ActionButton";
 import ClubLogo from "../components/ClubLogo";
+import ClubVenues from "../components/ClubVenues";
 import { useClubs } from "../context/ClubContext";
 import { useAppTheme } from "../hooks/useAppTheme";
 
@@ -400,8 +401,10 @@ function BrandingForm({
         <Text style={styles.heading}>Club Settings</Text>
 
         <Text style={styles.description}>
-          Manage your club's appearance and branding.
+          Manage your club's venues, appearance and branding.
         </Text>
+
+        <ClubVenues clubId={clubId} />
 
         {/* CLUB LOGO MANAGEMENT */}
 

@@ -430,3 +430,75 @@ export const demoPlayerAccountLinks: PlayerAccountLink[] = [
     createdAt: new Date().toISOString(),
   },
 ];
+
+
+// ==========================================
+// FICTIONAL DEVELOPMENT VENUES
+// ==========================================
+
+// These addresses are intentionally fictional.
+// Never use them for real-world navigation.
+
+export const demoVenues: import("../types").Venue[] = [
+  {
+    id: "MVV-DEMO-001",
+    clubId: DEMO_CLUB_ID,
+    teamId: null,
+    name: "MatchVote Playing Fields",
+    address: "1 Demo Summer Lane, Barnsley",
+    postcode: "DEMO 1AA",
+    pitchInformation: "Grass pitches",
+    accessInstructions: "Use the main entrance and car park.",
+    status: "active",
+    createdAt: new Date().toISOString(),
+    createdBy: "demo-user",
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: "MVV-DEMO-002",
+    clubId: DEMO_CLUB_ID,
+    teamId: null,
+    name: "MatchVote Winter Centre",
+    address: "2 Demo Winter Road, Barnsley",
+    postcode: "DEMO 2AA",
+    pitchInformation: "3G artificial pitch",
+    accessInstructions: "Use the sports centre entrance.",
+    status: "active",
+    createdAt: new Date().toISOString(),
+    createdBy: "demo-user",
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: "MVV-DEMO-003",
+    clubId: DEMO_CLUB_ID,
+    teamId: null,
+    name: "MatchVote Junior Ground",
+    address: "3 Demo Junior Avenue, Barnsley",
+    postcode: "DEMO 3AA",
+    pitchInformation: "Junior grass pitches",
+    accessInstructions: "Use the junior ground car park.",
+    status: "active",
+    createdAt: new Date().toISOString(),
+    createdBy: "demo-user",
+    updatedAt: new Date().toISOString(),
+  },
+];
+
+export const demoTeamVenueSettings:
+  import("../types").TeamVenueSettings[] = [
+    {
+      teamId: "MVT-DEMO-001",
+      defaultVenueId: "MVV-DEMO-001",
+      homeVenueIds: ["MVV-DEMO-001", "MVV-DEMO-002"],
+    },
+    {
+      teamId: "MVT-DEMO-002",
+      defaultVenueId: "MVV-DEMO-003",
+      homeVenueIds: ["MVV-DEMO-003", "MVV-DEMO-002"],
+    },
+    {
+      teamId: "MVT-DEMO-003",
+      defaultVenueId: "MVV-DEMO-001",
+      homeVenueIds: ["MVV-DEMO-001", "MVV-DEMO-002"],
+    },
+  ];

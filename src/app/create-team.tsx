@@ -1,3 +1,4 @@
+import TeamVenuePicker from "../components/TeamVenuePicker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
@@ -62,7 +63,9 @@ export default function CreateTeamScreen() {
 
   // Access the selected club and team storage.
 
-  const { activeClub, addTeam } = useClubs();
+  const { activeClub, addTeam, activeClubVenues } = useClubs();
+  const [homeIds, setHomeIds] = useState<string[]>([]);
+  const [defaultId, setDefaultId] = useState<string | null>(null);
 
   // ========================================
   // INDIVIDUAL CLUB THEME
@@ -151,7 +154,7 @@ export default function CreateTeamScreen() {
 
       // Save the team to our shared Context.
 
-      addTeam(newTeam);
+      addTeam(newTeam, homeIds, defaultId);
 
       // Display the success screen.
 
@@ -178,6 +181,8 @@ export default function CreateTeamScreen() {
   // ========================================
 
   function handleReset() {
+    setHomeIds([]);
+    setDefaultId(null);
     setName("");
 
     setAgeGroup("");
@@ -518,6 +523,8 @@ export default function CreateTeamScreen() {
       {/* ==================================
           REGISTRATION ERROR
           ================================== */}
+
+      <TeamVenuePicker venues={activeClubVenues} homeIds={homeIds} defaultId={defaultId} onChange={(ids, id) => { setHomeIds(ids); setDefaultId(id); }} clubId={activeClub.id} />
 
       {registrationError !== "" && (
         <View style={styles.errorMessage}>

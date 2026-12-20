@@ -1,3 +1,5 @@
+import VenueFields, { emptyVenue } from "../components/VenueFields";
+import TeamVenuePicker from "../components/TeamVenuePicker";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -494,6 +496,8 @@ function TeamSettingsForm({
         )}
       </View>
 
+      <TeamVenueSettings team={team} />
+
       {/* ==================================
           FIXED TEAM JOINING CODE
           ================================== */}
@@ -988,4 +992,34 @@ function createStyles(theme: ThemeColours) {
       marginTop: spacing.xxl,
     },
   });
+}
+
+
+function TeamVenueSettings({team}: {team: Team}) {
+  const {getAvailableTeamVenues, getTeamHomeVenues, getDefaultTeamVenue, updateTeamVenues, addVenue} = useClubs();
+  const clubId = team.clubId ?? undefined;
+  const {theme} = useAppTheme(clubId);
+  const styles = createStyles(theme);
+  const [message, setMessage] = useState("");
+  const [draft, setDraft] = useState(emptyVenue);
+  const [adding, setAdding] = useState(false);
+  const venues = getAvailableTeamVenues(team.id);
+  const homeIds = getTeamHomeVenues(team.id).map(v => v.id);
+  const defaultId = getDefaultTeamVenue(team.id)?.id ?? null;
+  function save(ids: string[], id: string | null) {
+    try { updateTeamVenues(team.id, ids, id); setMessage("Home venues saved."); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Unable to save venues."); }
+  }
+  return <View style={styles.card}>
+    <Text style={styles.description}>Venue selections are saved immediately and apply to new fixtures only.</Text>
+    <TeamVenuePicker venues={venues} homeIds={homeIds} defaultId={defaultId} onChange={save} clubId={clubId} />
+    {team.clubId === null && <>
+      {adding ? <>
+        <VenueFields value={draft} onChange={setDraft} />
+        <ActionButton label="Save New Venue" onPress={() => {try {addVenue(draft); setDraft(emptyVenue()); setAdding(false); setMessage("Venue added. Select it above.");} catch(error) {setMessage(error instanceof Error ? error.message : "Unable to add venue.");}}} />
+        <ActionButton label="Cancel" variant="neutral" onPress={() => {setAdding(false); setDraft(emptyVenue());}} />
+      </> : <ActionButton label="Add Home Venue" onPress={() => setAdding(true)} />}
+    </>}
+    {!!message && <Text style={styles.description}>{message}</Text>}
+  </View>;
 }

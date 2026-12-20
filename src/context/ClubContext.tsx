@@ -1,5 +1,26 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { DEMO_CLUB_ID, demoClub, demoTeams } from "../constants/devDemoData";
+import {
+  DEMO_CLUB_ID,
+  demoClub,
+  demoTeams,
+  demoVenues,
+  demoTeamVenueSettings,
+} from "../constants/devDemoData";
+
+import type {
+  CreateVenueInput,
+  TeamVenueSettings,
+  Venue,
+} from "../types";
+
+import {
+  createVenue as createVenueRecord,
+  getAvailableTeamVenues as getAvailableVenueRecords,
+  getTeamHomeVenues as getHomeVenueRecords,
+  getDefaultTeamVenue as getDefaultVenueRecord,
+  validateTeamVenueSettings,
+  validateVenueInput,
+} from "../lib/venues";
 
 import type { Club, Team, UpdateTeamInput } from "../types";
 
@@ -14,6 +35,22 @@ import {
 // ==========================================
 
 interface ClubContextType {
+  activeClubVenues: Venue[];
+
+  addVenue: (input: CreateVenueInput) => Venue;
+
+  getAvailableTeamVenues: (teamId: string) => Venue[];
+
+  getTeamHomeVenues: (teamId: string) => Venue[];
+
+  getDefaultTeamVenue: (teamId: string) => Venue | null;
+
+  updateTeamVenues: (
+    teamId: string,
+    homeVenueIds: string[],
+    defaultVenueId: string | null,
+  ) => void;
+
   // Development-only demo club loader.
   loadDemoClub: () => void;
   // Club information.
@@ -30,12 +67,14 @@ interface ClubContextType {
   activeTeam: Team | null;
 
   // Club management functions.
-  addClub: (club: Club) => void;
+  addClub: (club: Club, venueInputs?: CreateVenueInput[]) => void;
+  editVenue: (id: string, input: CreateVenueInput) => void;
+  archiveVenue: (id: string) => void;
   selectClub: (clubId: string) => void;
   clearActiveClub: () => void;
 
   // Team management functions.
-  addTeam: (team: Team) => void;
+  addTeam: (team: Team, homeIds?: string[], defaultId?: string | null) => void;
   getClubTeams: (clubId: string) => Team[];
   getTeamById: (teamId: string) => Team | null;
 
@@ -74,6 +113,11 @@ export function ClubProvider({ children }: ClubProviderProps) {
 
   // Store all registered teams.
   const [teams, setTeams] = useState<Team[]>([]);
+
+  const [venues, setVenues] = useState<Venue[]>([]);
+
+  const [teamVenueSettings, setTeamVenueSettings] =
+    useState<TeamVenueSettings[]>([]);
 
   // Store the currently selected club ID.
   const [activeClubId, setActiveClubId] = useState<string | null>(null);
@@ -161,16 +205,45 @@ export function ClubProvider({ children }: ClubProviderProps) {
 
     // Automatically select the demo club.
 
+    setVenues((previous) => [
+      ...previous,
+      ...demoVenues.filter(
+        (venue) => !previous.some(
+          (item) => item.id === venue.id,
+        ),
+      ),
+    ]);
+
+    setTeamVenueSettings((previous) => [
+      ...previous,
+      ...demoTeamVenueSettings
+        .filter(
+          (settings) => !previous.some(
+            (item) => item.teamId === settings.teamId,
+          ),
+        )
+        .map((settings) => ({
+          ...settings,
+          homeVenueIds: [...settings.homeVenueIds],
+        })),
+    ]);
+
     setActiveClubId(DEMO_CLUB_ID);
   }
 
   // Add a club and make it the active club.
-  function addClub(club: Club) {
+  function addClub(club: Club, venueInputs: CreateVenueInput[] = []) {
     // Prevent duplicate club identifiers.
     if (clubs.some((item) => item.id === club.id)) {
       throw new Error("A club with this reference already exists.");
     }
 
+    if (venueInputs.length && !__DEV__) throw new Error("Venue registration is development-only.");
+    const newVenues: Venue[] = [];
+    for (const input of venueInputs) {
+      newVenues.push(createVenueRecord(input, club.id, null, club.createdBy, [...venues, ...newVenues]));
+    }
+    setVenues(previous => [...previous, ...newVenues]);
     setClubs((previousClubs) => [...previousClubs, club]);
 
     // Clear the previous team selection.
@@ -208,7 +281,7 @@ export function ClubProvider({ children }: ClubProviderProps) {
   // ========================================
 
   // Add a new team to our shared state.
-  function addTeam(team: Team) {
+  function addTeam(team: Team, homeIds: string[] = [], defaultId: string | null = null) {
     // Ensure the associated club exists.
     // Independent teams do not require a club.
     if (
@@ -229,6 +302,9 @@ export function ClubProvider({ children }: ClubProviderProps) {
     }
 
     // Add the new team without removing existing teams.
+    if ((homeIds.length || defaultId !== null) && (!__DEV__ || team.clubId !== activeClubId)) throw new Error("Venue assignment unavailable.");
+    const settings = validateTeamVenueSettings(team, venues, homeIds, defaultId);
+    setTeamVenueSettings(previous => [...previous, settings]);
     setTeams((previousTeams) => [...previousTeams, team]);
   }
 
@@ -254,6 +330,120 @@ export function ClubProvider({ children }: ClubProviderProps) {
   //
   // Real account permissions will be introduced
   // when authentication and Supabase are connected.
+
+  // ========================================
+  // VENUE MANAGEMENT
+  // ========================================
+
+  const activeClubVenues = activeClub
+    ? venues.filter(
+        (venue) =>
+          venue.clubId === activeClub.id &&
+          venue.status === "active",
+      )
+    : [];
+
+  function addVenue(input: CreateVenueInput): Venue {
+    if (!__DEV__) {
+      throw new Error("Venue management is currently development-only.");
+    }
+
+    const clubId = activeClub?.id ?? null;
+
+    const teamId =
+      !clubId && activeTeam?.clubId === null
+        ? activeTeam.id
+        : null;
+
+    if (!clubId && !teamId) {
+      throw new Error("Select a club or independent team first.");
+    }
+
+    const venue = createVenueRecord(
+      input,
+      clubId,
+      teamId,
+      "demo-user",
+      venues,
+    );
+
+    setVenues((previous) => [...previous, venue]);
+
+    return venue;
+  }
+
+  function requireClubVenue(id: string): Venue {
+    if (!__DEV__ || !activeClub) throw new Error("Select a club first.");
+    const venue = venues.find(v => v.id === id && v.clubId === activeClub.id && v.status === "active");
+    if (!venue) throw new Error("Venue not available to this club.");
+    return venue;
+  }
+  function editVenue(id: string, input: CreateVenueInput): void {
+    const venue = requireClubVenue(id);
+    const details = validateVenueInput(input);
+    if (venues.some(v => v.id !== id && v.clubId === venue.clubId && v.status === "active" && v.name.toLowerCase() === details.name.toLowerCase() && v.address.toLowerCase() === details.address.toLowerCase() && v.postcode === details.postcode)) throw new Error("This venue already exists.");
+    setVenues(previous => previous.map(v => v.id === id ? {...v, ...details, updatedAt: new Date().toISOString()} : v));
+  }
+  function archiveVenue(id: string): void {
+    requireClubVenue(id);
+    setVenues(previous => previous.map(v => v.id === id ? {...v, status: "archived", updatedAt: new Date().toISOString()} : v));
+    setTeamVenueSettings(previous => previous.map(item => ({...item, homeVenueIds: item.homeVenueIds.filter(v => v !== id), defaultVenueId: item.defaultVenueId === id ? null : item.defaultVenueId})));
+  }
+  function getAvailableTeamVenues(teamId: string): Venue[] {
+    const team = requireCurrentClubTeam(teamId);
+
+    return getAvailableVenueRecords(team, venues);
+  }
+
+  function getTeamHomeVenues(teamId: string): Venue[] {
+    const team = requireCurrentClubTeam(teamId);
+
+    return getHomeVenueRecords(
+      team,
+      venues,
+      teamVenueSettings.find(
+        (item) => item.teamId === teamId,
+      ),
+    );
+  }
+
+  function getDefaultTeamVenue(teamId: string): Venue | null {
+    const team = requireCurrentClubTeam(teamId);
+
+    return getDefaultVenueRecord(
+      team,
+      venues,
+      teamVenueSettings.find(
+        (item) => item.teamId === teamId,
+      ),
+    );
+  }
+
+  function updateTeamVenues(
+    teamId: string,
+    homeVenueIds: string[],
+    defaultVenueId: string | null,
+  ): void {
+    if (!__DEV__) {
+      throw new Error("Venue management is currently development-only.");
+    }
+
+    const team = requireCurrentClubTeam(teamId);
+
+    const settings = validateTeamVenueSettings(
+      team,
+      venues,
+      homeVenueIds,
+      defaultVenueId,
+    );
+
+    setTeamVenueSettings((previous) => [
+      ...previous.filter(
+        (item) => item.teamId !== teamId,
+      ),
+      settings,
+    ]);
+  }
 
   function requireCurrentClubTeam(teamId: string): Team {
     const team = getTeamById(teamId);
@@ -410,6 +600,16 @@ export function ClubProvider({ children }: ClubProviderProps) {
   return (
     <ClubContext.Provider
       value={{
+        // Venue information and management.
+        activeClubVenues,
+        addVenue,
+        editVenue,
+        archiveVenue,
+        getAvailableTeamVenues,
+        getTeamHomeVenues,
+        getDefaultTeamVenue,
+        updateTeamVenues,
+
         // Club information.
         clubs,
         activeClub,

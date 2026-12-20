@@ -5,6 +5,8 @@ import { useLocale } from "../hooks/useLocale";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import ActionButton from "../components/ActionButton";
+import VenueFields, { emptyVenue } from "../components/VenueFields";
+import type { CreateVenueInput } from "../types";
 
 // Import our shared club state.
 import { useClubs } from "../context/ClubContext";
@@ -30,6 +32,7 @@ export default function CreateClubScreen() {
   const { t } = useLocale();
 
   // Registration form state.
+  const [venueDrafts, setVenueDrafts] = useState<CreateVenueInput[]>([]);
   const [name, setName] = useState("");
   const [town, setTown] = useState("");
   const [country, setCountry] = useState("United Kingdom");
@@ -72,7 +75,7 @@ export default function CreateClubScreen() {
 
       // Save the club to our shared Context.
       // This also makes it the active club.
-      addClub(newClub);
+      addClub(newClub, venueDrafts);
 
       // Display the registration success screen.
       setCreatedClub(newClub);
@@ -81,7 +84,7 @@ export default function CreateClubScreen() {
     } catch (error) {
       console.error("Club registration failed:", error);
 
-      setRegistrationError("Unable to create your club. Please try again.");
+      setRegistrationError(error instanceof Error ? error.message : "Unable to create your club. Please try again.");
     }
   }
 
@@ -93,6 +96,7 @@ export default function CreateClubScreen() {
   // Reset the registration form.
   // Previously registered clubs remain in Context.
   function handleReset() {
+    setVenueDrafts([]);
     setName("");
     setTown("");
     setCountry("United Kingdom");
@@ -249,6 +253,18 @@ export default function CreateClubScreen() {
         <Text style={styles.requiredText}>* Required fields</Text>
       </View>
 
+      <View style={styles.card}>
+        <Text style={styles.label}>Club Venues (optional)</Text>
+        <Text style={styles.noticeText}>Add shared home grounds for your teams.</Text>
+        {venueDrafts.map((draft, index) => (
+          <View key={index}>
+            <Text style={styles.label}>Venue {index + 1}</Text>
+            <VenueFields value={draft} onChange={(value) => setVenueDrafts(old => old.map((item, i) => i === index ? value : item))} />
+            <ActionButton label="Remove Venue" variant="neutral" onPress={() => setVenueDrafts(old => old.filter((_, i) => i !== index))} />
+          </View>
+        ))}
+        <ActionButton label="+ Add Home Venue" onPress={() => setVenueDrafts(old => [...old, emptyVenue()])} />
+      </View>
       {/* Display unexpected registration errors. */}
       {registrationError !== "" && (
         <Text style={styles.errorText}>{registrationError}</Text>

@@ -257,6 +257,14 @@ export default function PlayerAccountScreen() {
             />
           </View>
         )}
+      {activePlayerAccount && (
+        <View style={styles.card}>
+          <Text style={styles.accountName}>My Calendar & Availability</Text>
+          <ActionButton label="View Calendar & Availability" variant="primary"
+            onPress={() => router.push("/player-calendar")} />
+        </View>
+      )}
+
       {/* INCOMING MEMBERSHIP REQUESTS */}
 
       {activePlayerAccount && (
