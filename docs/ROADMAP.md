@@ -174,3 +174,25 @@ R11 withdrawal and R12 interface tests passed. Before real-data testing:
 
 Suggested near-term priority: private fictional-data web demo, subject to
 MVP scope review. Existing numbered roadmap remains in place.
+
+## Stage 6A.4 — Team-first registration
+
+Agreed 21 December 2026.
+
+- Public welcome screen offers Register and Sign In.
+- Club creation is hidden, not deleted.
+- Independent teams are the initial release priority.
+- Team creation and joining follow account registration.
+- Managers/coaches can create or join teams.
+- Players/parents/guardians can join teams.
+- Multiple authorised roles under one account are recommended.
+- Development access remains available for fictional testing.
+- Revised welcome screen approved by project owner.
+- MatchVote successfully opened on a physical phone using Expo Go.
+- Registration and Sign In remain placeholders.
+- Presentation Mode and certificates are deferred.
+
+Next session: Stage 6B — Supabase backend, secure authentication,
+persistent storage and database-level permissions.
+
+No real personal data until production security is implemented.

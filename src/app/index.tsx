@@ -85,16 +85,12 @@ export default function WelcomeScreen() {
   // NAVIGATION FUNCTIONS
   // ========================================
 
-  function handleCreateClub() {
-    router.push("/create-club");
-  }
-
-  function handleJoinTeam() {
-    Alert.alert("Join a Team", "Team registration is coming soon.");
+  function handleRegister() {
+    Alert.alert("Register", "Account registration will be available when the secure backend is connected.");
   }
 
   function handleSignIn() {
-    Alert.alert("Sign In", "Account registration is coming soon.");
+    Alert.alert("Sign In", "Secure sign-in will be available when the backend is connected.");
   }
 
   function handleOpenVoting() {
@@ -198,28 +194,14 @@ export default function WelcomeScreen() {
 
       <Text style={styles.title}>Welcome to MatchVote</Text>
 
-      <Text style={styles.subtitle}>{t.welcomeSubtitle}</Text>
+      <Text style={styles.subtitle}>Manage your football team, follow matches and take part in voting.</Text>
 
-      {/* CREATE A CLUB */}
+      {/* REGISTER */}
 
-      <ActionButton
-        label="Create a Club"
-        onPress={handleCreateClub}
-        variant="primary"
-      />
-
-      <Text style={styles.description}>{t.createClubDescription}</Text>
-
-      {/* JOIN A TEAM */}
-
-      <ActionButton
-        label="Join a Team"
-        onPress={handleJoinTeam}
-        variant="neutral"
-      />
+      <ActionButton label="Register" onPress={handleRegister} variant="primary" />
 
       <Text style={styles.description}>
-        Join an existing team using your unique joining code.
+        Create an account as a manager, coach, player, parent or guardian.
       </Text>
 
       {/* SIGN IN */}
@@ -285,10 +267,7 @@ export default function WelcomeScreen() {
 
       {/* APPLICATION FOOTER */}
 
-      <Text style={styles.footer}>MatchVote Development Version</Text>
-      {/* TEMPORARY REGIONAL DETECTION TEST */}
-
-      <Text style={styles.footer}>Detected locale: {locale}</Text>
+      <Text style={styles.footer}>{__DEV__ ? "MatchVote Development Version" : "MatchVote"}</Text>
     </ScrollView>
   );
 }

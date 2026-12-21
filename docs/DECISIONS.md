@@ -224,3 +224,25 @@ script is an alternative when large file copying fails.
 
 Prioritise a private fictional-data web demonstration, followed by secure
 persistent storage, real authentication and permissions before real-data beta.
+
+## Stage 6A.4 — Team-first registration
+
+Agreed 21 December 2026.
+
+- Public welcome screen offers Register and Sign In.
+- Club creation is hidden, not deleted.
+- Independent teams are the initial release priority.
+- Team creation and joining follow account registration.
+- Managers/coaches can create or join teams.
+- Players/parents/guardians can join teams.
+- Multiple authorised roles under one account are recommended.
+- Development access remains available for fictional testing.
+- Revised welcome screen approved by project owner.
+- MatchVote successfully opened on a physical phone using Expo Go.
+- Registration and Sign In remain placeholders.
+- Presentation Mode and certificates are deferred.
+
+Next session: Stage 6B — Supabase backend, secure authentication,
+persistent storage and database-level permissions.
+
+No real personal data until production security is implemented.
