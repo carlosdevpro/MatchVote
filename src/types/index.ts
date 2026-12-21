@@ -678,3 +678,249 @@ export interface UpdateTeamEventAvailabilityInput {
 
   scheduleVersion: number;
 }
+
+// ==========================================
+// LIVE MATCH MANAGEMENT
+// ==========================================
+
+export type LiveMatchStatus =
+  | "preparing"
+  | "in_progress"
+  | "interval"
+  | "completed"
+  | "abandoned";
+
+export type MatchClockStatus =
+  | "not_started"
+  | "running"
+  | "paused"
+  | "finished";
+
+// Configurable match duration for different
+// age groups and competition formats.
+
+export interface MatchFormat {
+  numberOfPeriods: number;
+  minutesPerPeriod: number;
+  rollingSubstitutions: boolean;
+}
+
+// ==========================================
+// MATCHDAY SQUAD
+// ==========================================
+
+// Historical snapshot of a selected player.
+// Availability does not restrict selection.
+
+export interface MatchSquadPlayer {
+  playerId: string;
+  membershipId: string;
+
+  firstName: string;
+  lastName: string;
+
+  shirtNumber: number | null;
+  preferredPosition: PlayerPosition | null;
+
+  availabilityAtSelection: AvailabilityStatus;
+
+  isStartingPlayer: boolean;
+
+  selectedAt: string;
+  selectedBy: string;
+}
+
+// ==========================================
+// LIVE MATCH CLOCK
+// ==========================================
+
+export interface MatchClock {
+  status: MatchClockStatus;
+
+  currentPeriod: number;
+
+  // Accumulated playing time in this period.
+  elapsedSeconds: number;
+
+  // Timestamp when the clock last started
+  // or resumed. Null when not running.
+  runningSince: string | null;
+}
+
+// ==========================================
+// LIVE MATCH EVENTS
+// ==========================================
+
+export type MatchEventType =
+  | "goal"
+  | "opposition_goal"
+  | "penalty_scored"
+  | "penalty_missed"
+  | "opposition_penalty_scored"
+  | "opposition_penalty_missed"
+  | "own_goal"
+  | "opposition_own_goal"
+  | "yellow_card"
+  | "second_yellow_card"
+  | "red_card"
+  | "substitution"
+  | "injury"
+  | "note"
+  | "opposition_yellow_card"
+  | "opposition_second_yellow_card"
+  | "opposition_red_card";
+
+export type MatchEventStatus = "active" | "voided";
+
+export interface CreateMatchEventInput {
+  eventType: MatchEventType;
+
+  period: number;
+  elapsedSeconds: number;
+
+  // Selected matchday squad membership.
+  playerMembershipId: string | null;
+
+  // Optional assist for a goal.
+  assistMembershipId: string | null;
+
+  // Player entering the pitch during
+  // a substitution.
+  replacementMembershipId: string | null;
+
+  notes: string;
+}
+
+export interface MatchEvent extends CreateMatchEventInput {
+  id: string;
+  matchId: string;
+
+  status: MatchEventStatus;
+
+  createdAt: string;
+  createdBy: string;
+
+  updatedAt: string;
+  updatedBy: string;
+
+  voidedAt: string | null;
+  voidedBy: string | null;
+}
+
+// ==========================================
+// MATCH VOTING
+// ==========================================
+
+export interface MatchVote {
+  id: string;
+  sessionId: string;
+
+  voterAccountId: string;
+  playerMembershipId: string;
+
+  submittedAt: string;
+}
+
+export interface MatchVotingSession {
+  id: string;
+  matchId: string;
+
+  status: VotingStatus;
+
+  eligibleMembershipIds: string[];
+
+  votes: MatchVote[];
+
+  openedAt: string | null;
+  openedBy: string | null;
+
+  closedAt: string | null;
+  closedBy: string | null;
+
+  publishedAt: string | null;
+  publishedBy: string | null;
+}
+
+// ==========================================
+// LIVE MATCH RECORD
+// ==========================================
+
+export interface LiveMatch {
+  managerAwardMembershipId?: string;
+  id: string;
+
+  // Links reporting to the original fixture.
+  fixtureId: string;
+
+  teamId: string;
+  season: string;
+
+  // Historical fixture information.
+  teamName: string;
+  opposition: string;
+  fixtureDate: string;
+  fixtureType: FixtureType;
+  location: FixtureLocation;
+
+  fixtureScheduleVersion: number;
+
+  status: LiveMatchStatus;
+
+  format: MatchFormat;
+  clock: MatchClock;
+
+  squad: MatchSquadPlayer[];
+  events: MatchEvent[];
+
+  votingSession: MatchVotingSession | null;
+
+  startedAt: string | null;
+  completedAt: string | null;
+
+  createdAt: string;
+  createdBy: string;
+
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface CreateLiveMatchInput {
+  fixtureId: string;
+  format: MatchFormat;
+}
+
+export interface MatchScore {
+  teamGoals: number;
+  oppositionGoals: number;
+}
+
+// ==========================================
+// PLAYER MATCH STATISTICS
+// ==========================================
+
+export interface PlayerMatchStatistics {
+  managerPlayerOfTheMatchAwards: number;
+  matchId: string;
+  fixtureId: string;
+
+  playerId: string;
+  membershipId: string;
+
+  teamId: string;
+  season: string;
+
+  appearances: number;
+  starts: number;
+
+  goals: number;
+  assists: number;
+  ownGoals: number;
+
+  yellowCards: number;
+  redCards: number;
+
+  penaltiesScored: number;
+  penaltiesMissed: number;
+
+  playerOfTheMatchAwards: number;
+}

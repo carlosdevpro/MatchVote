@@ -1,7 +1,16 @@
 # MatchVote — Project Overview
 
-Last updated: 20 December 2026
+Last updated: 21 December 2026
 Project owner: Carlos Wood
+
+<!-- matchvote-checkpoint-2026-12-21 -->
+## Current product scope — 21 December 2026
+The prototype now includes club/team/player management, fixtures, calendar, availability, matchday squad, live match reporting, dual match awards, voting leaderboard, statistics and season awards. Matchday selection does not distinguish starters or substitutes. Season awards include automatic statistical awards, Players' Player live voting, Manager's Player, Most Improved and custom manager-selected awards. Presentation and certificates remain planned. Expo Go mobile launch confirmed by owner. Immediate goal is a secure private beta with shared persistent data, not additional features. Supabase is planned; hosting and release arrangements remain to be decided. Fictional data only until real authentication, verified guardian authority, server permissions and privacy safeguards are in place.
+
+---
+
+Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+
 
 ## Vision
 

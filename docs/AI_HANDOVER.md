@@ -1,7 +1,16 @@
 # MatchVote — AI Development Handover
 
-Last updated: 20 December 2026
+Last updated: 21 December 2026
 Project owner: Carlos Wood
+
+<!-- matchvote-checkpoint-2026-12-21 -->
+## Active handover — 21 December 2026
+Supersedes earlier next-action instructions. Owner confirmed simplified season awards working, TypeScript clean and Expo Go running on phone. Last verified remote checkpoint: 9aef81c, feature/global-player-identity. Current Stage 4/5 changes await commit. After installing these docs, stage intended source and docs, commit, push and verify clean tree; then Stage 6B Supabase setup. Work one step at a time; prefer complete replacement files for substantial changes and consolidated tests. Do not request already supplied source unnecessarily. No real personal data until secure backend, verified authority and privacy safeguards are tested.
+
+---
+
+Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+
 
 Read all six project documents. Source is definitive for implementation;
 docs record agreed requirements. Identify discrepancies, do not silently

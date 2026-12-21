@@ -1,6 +1,15 @@
 # MatchVote — Technical Architecture
 
-Last updated: 20 December 2026
+Last updated: 21 December 2026
+
+<!-- matchvote-checkpoint-2026-12-21 -->
+## Current architecture — 21 December 2026
+Provider hierarchy now includes FixtureProvider, TeamEventProvider and LiveMatchProvider between PlayerProvider and AppThemeProvider. Fixture and calendar contexts maintain team/season-scoped records and availability. LiveMatchContext and lib/liveMatches.ts, matchEvents.ts, matchVoting.ts and matchStatistics.ts implement match lifecycle, events, awards and derived statistics. Matchday squad snapshots preserve membership identity; TeamPlayer is flat (id is permanent identity, membershipId is membership). Screens include fixtures, player-fixtures, matchday-squad, live-match, voting-leaderboard, team-statistics, season-awards and season-award-voting. Season award voting is currently in memory. All client checks are prototype checks only. Planned Supabase design must enforce server-side role and ownership checks, unique vote constraints, transactional match/award updates, private storage, audit history, server-authoritative deadlines where applicable, and realtime authorised subscriptions. Design reconnect and offline event handling before pitch-side beta. No schema or hosting has yet been deployed.
+
+---
+
+Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+
 
 ## Development environment
 

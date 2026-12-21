@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import type {
   CalendarEventStatus,
@@ -24,6 +24,8 @@ import {
   saveFixtureAvailability,
 } from "../lib/availability";
 
+import { demoPlayerMemberships } from "../constants/devDemoData";
+
 import { useClubs } from "./ClubContext";
 import { usePlayerAccounts } from "./PlayerAccountContext";
 import { usePlayers } from "./PlayerContext";
@@ -34,6 +36,9 @@ import { usePlayers } from "./PlayerContext";
 
 interface FixtureContextValue {
   activeTeamFixtures: Fixture[];
+  remindAvailability: (fixtureIds: string[]) => number;
+  lastAvailabilityReminder: (fixtureId: string) => string | undefined;
+  getAvailabilityReminders: () => { fixtureId: string; title: string; players: string[]; sentAt: string }[];
 
   createFixture: (input: CreateFixtureInput) => Fixture;
 
@@ -72,7 +77,7 @@ const FixtureContext = createContext<FixtureContextValue | null>(null);
 // ==========================================
 
 export function FixtureProvider({ children }: { children: ReactNode }) {
-  const { activeTeam, getTeamById } = useClubs();
+  const { activeTeam, getTeamById, teams } = useClubs();
 
   const { playerIdentities, getActiveTeamPlayers } = usePlayers();
 
@@ -83,6 +88,57 @@ export function FixtureProvider({ children }: { children: ReactNode }) {
   } = usePlayerAccounts();
 
   const [fixtures, setFixtures] = useState<Fixture[]>([]);
+  const [reminders, setReminders] = useState<{fixtureId: string; membershipId: string; version: number; sentAt: string}[]>([]);
+
+  // Seed fictional fixtures only for the existing development demo teams.
+  // Stable IDs prevent duplication, including after a fixture is removed.
+  useEffect(() => {
+    if (!__DEV__) return;
+
+    const demoTeamIds = new Set(demoPlayerMemberships.map((item) => item.teamId));
+    const opponents: Record<string, string[]> = {
+      rockets: ["Greggs FC", "Barnsley Juniors", "Wombwell Town"],
+      titans: ["Sheffield Juniors", "Dearne Valley FC", "Hoyland FC"],
+      eagles: ["Wath Juniors", "Elsecar FC", "Millmoor Juniors"],
+    };
+    const today = new Date();
+    setFixtures((previous) => {
+      const next = [...previous];
+      for (const team of teams) {
+        if (team.status !== "active" || !demoTeamIds.has(team.id)) continue;
+        const names = opponents[team.name.trim().toLowerCase()];
+        if (!names) continue;
+        names.forEach((opposition, index) => {
+          const id = `MVF-DEMO-${team.id}-${team.season}-${index + 1}`;
+          if (next.some((fixture) => fixture.id === id)) return;
+          const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + index * 7, 12);
+          const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+          const input: CreateFixtureInput = {
+            teamId: team.id,
+            season: team.season,
+            opposition,
+            fixtureType: team.name.toLowerCase() === "titans" && index === 1 || team.name.toLowerCase() === "eagles" && index === 2 ? "friendly" : team.name.toLowerCase() === "rockets" && index === 2 || team.name.toLowerCase() === "eagles" && index === 1 ? "cup" : "league",
+            location: index === 1 ? "away" : "home",
+            date,
+            startTime: "10:30",
+            arrivalTime: "10:00",
+            endTime: "11:45",
+            timeZone: "Europe/London",
+            venue: index === 1 ? "Demo Away Ground" : "Demo Home Ground",
+            address: "",
+            postcode: "",
+            pitchInformation: "Demo pitch 1",
+            kitRequirements: "",
+            notes: "Fictional development test fixture.",
+          };
+          if (next.some((fixture) => fixture.teamId === team.id && fixture.season === team.season && fixture.date === date && fixture.startTime === input.startTime && fixture.opposition.toLowerCase() === opposition.toLowerCase())) return;
+          next.push({ ...createFixtureRecord(input, "demo-user", next), id });
+        });
+      }
+      return next.length === previous.length ? previous : next;
+    });
+  }, [teams]);
+
 
   const [availabilityResponses, setAvailabilityResponses] = useState<
     FixtureAvailability[]
@@ -302,6 +358,30 @@ export function FixtureProvider({ children }: { children: ReactNode }) {
   // GET PARENT / PLAYER FIXTURES
   // ========================================
 
+  function remindAvailability(fixtureIds: string[]): number {
+    const sentAt = new Date().toISOString();
+    const next = [...new Set(fixtureIds)].flatMap(id => {
+      const fixture = requireFixture(id);
+      requireFixtureManagement(fixture.teamId, fixture.season);
+      if (fixture.status !== "scheduled") return [];
+      return getFixturePlayers(id).filter(p => p.status === "awaiting_response").map(p => ({fixtureId: id, membershipId: p.player.membershipId, version: fixture.scheduleVersion, sentAt}));
+    });
+    setReminders(previous => [...previous.filter(r => !next.some(n => n.fixtureId === r.fixtureId && n.membershipId === r.membershipId)), ...next]);
+    return next.length;
+  }
+  function lastAvailabilityReminder(fixtureId: string) {
+    const fixture = getFixtureById(fixtureId);
+    if (!fixture || activePlayerAccount) return undefined;
+    return reminders.filter(r => r.fixtureId === fixtureId && r.version === fixture.scheduleVersion).map(r => r.sentAt).sort().pop();
+  }
+  function getAvailabilityReminders() {
+    return getAccountFixtures().filter(f => f.status === "scheduled").flatMap(f => {
+      const pending = getAccountFixturePlayers(f.id).filter(p => p.status === "awaiting_response");
+      const matching = reminders.filter(r => r.fixtureId === f.id && r.version === f.scheduleVersion && pending.some(p => p.player.membershipId === r.membershipId));
+      if (!matching.length) return [];
+      return [{fixtureId: f.id, title: f.title, players: pending.filter(p => matching.some(r => r.membershipId === p.player.membershipId)).map(p => `${p.player.firstName} ${p.player.lastName}`), sentAt: matching.map(r => r.sentAt).sort().pop()!}];
+    });
+  }
   function getAccountFixtures(): Fixture[] {
     if (!activePlayerAccount) {
       return [];
@@ -401,6 +481,7 @@ export function FixtureProvider({ children }: { children: ReactNode }) {
     <FixtureContext.Provider
       value={{
         activeTeamFixtures,
+        remindAvailability, lastAvailabilityReminder, getAvailabilityReminders,
 
         createFixture,
         updateFixture,

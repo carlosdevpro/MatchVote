@@ -36,18 +36,6 @@ const managementFeatures = [
     description: "Register and manage your squad.",
   },
   {
-    id: "coaches",
-    icon: "📋",
-    title: "Coaching Staff",
-    description: "Manage coaches and assistants.",
-  },
-  {
-    id: "parents",
-    icon: "👨‍👩‍👧",
-    title: "Parent Membership",
-    description: "Manage parents and requests.",
-  },
-  {
     id: "calendar",
     icon: "🗓️",
     title: "Team Calendar",
@@ -57,30 +45,24 @@ const managementFeatures = [
     id: "fixtures",
     icon: "⚽",
     title: "Fixtures",
-    description: "Manage upcoming matches.",
+    description: "Manage matches, squads and live reporting.",
   },
   {
     id: "availability",
     icon: "✅",
     title: "Availability",
-    description: "Track player availability.",
-  },
-  {
-    id: "selection",
-    icon: "📝",
-    title: "Team Selection",
-    description: "Select your matchday squad.",
+    description: "Track responses and send reminders.",
   },
   {
     id: "voting",
     icon: "🗳️",
-    title: "Match Voting",
-    description: "Manage player of the match voting.",
+    title: "Voting Leaderboard",
+    description: "Track every published season vote.",
   },
   {
     id: "statistics",
     icon: "📊",
-    title: "Statistics",
+    title: "Season Statistics",
     description: "View player and team performance.",
   },
   {
@@ -362,11 +344,14 @@ export default function TeamDashboardScreen() {
       <Text style={styles.sectionTitle}>Team Management</Text>
 
       <Text style={styles.sectionDescription}>
-        Manage your squad, fixtures, memberships and matchday activities.
+        Manage your squad, fixtures and matchday activities.
       </Text>
 
+      {[{ title: null, ids: ["players", "calendar", "fixtures", "availability"] }, { title: "Season Performance", ids: ["voting", "statistics", "awards"] }, { title: "Settings", ids: ["settings"] }].map(group => (
+        <View key={group.title ?? "management"}>
+          {group.title && <Text style={styles.sectionTitle}>{group.title}</Text>}
       <View style={styles.managementGrid}>
-        {managementFeatures.map((feature) => {
+        {managementFeatures.filter(feature => group.ids.includes(feature.id)).map((feature) => {
           // Determine whether this management
           // feature is currently available.
           const isAvailable =
@@ -374,7 +359,8 @@ export default function TeamDashboardScreen() {
             feature.id === "players" ||
             feature.id === "calendar" ||
             feature.id === "fixtures" ||
-            feature.id === "availability";
+            feature.id === "availability" ||
+            feature.id === "statistics" || feature.id === "voting" || feature.id === "awards";
 
           return (
             <Pressable
@@ -401,6 +387,16 @@ export default function TeamDashboardScreen() {
                     break;
                   case "fixtures":
                     router.push("/fixtures");
+                    break;
+
+                  case "voting":
+                    router.push("/voting-leaderboard");
+                    break;
+                  case "awards":
+                    router.push("/season-awards");
+                    break;
+                  case "statistics":
+                    router.push("/team-statistics");
                     break;
 
                   case "availability":
@@ -439,6 +435,8 @@ export default function TeamDashboardScreen() {
           );
         })}
       </View>
+        </View>
+      ))}
 
       {/* ==================================
           TEAM INFORMATION

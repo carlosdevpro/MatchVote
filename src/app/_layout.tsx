@@ -7,6 +7,7 @@ import { AnimatedSplashOverlay } from "@/components/animated-icon";
 
 import { ClubProvider, useClubs } from "../context/ClubContext";
 import { FixtureProvider } from "../context/FixtureContext";
+import { LiveMatchProvider } from "../context/LiveMatchContext";
 import { PlayerAccountProvider } from "../context/PlayerAccountContext";
 import { PlayerProvider } from "../context/PlayerContext";
 import { TeamEventProvider } from "../context/TeamEventContext";
@@ -37,9 +38,11 @@ export default function RootLayout() {
           <PlayerProvider>
             <FixtureProvider>
               <TeamEventProvider>
-                <AppThemeProvider>
-                  <AppNavigation />
-                </AppThemeProvider>
+                <LiveMatchProvider>
+                  <AppThemeProvider>
+                    <AppNavigation />
+                  </AppThemeProvider>
+                </LiveMatchProvider>
               </TeamEventProvider>
             </FixtureProvider>
           </PlayerProvider>

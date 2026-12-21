@@ -1,3 +1,5 @@
+import { useLiveMatches } from "../context/LiveMatchContext";
+import { useFixtures } from "../context/FixtureContext";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -18,6 +20,8 @@ import {
 
 export default function PlayerAccountScreen() {
   const router = useRouter();
+  const live = useLiveMatches();
+  const fixtures = useFixtures();
   const { theme } = useAppTheme();
   const styles = createStyles(theme);
 
@@ -259,6 +263,18 @@ export default function PlayerAccountScreen() {
         )}
       {activePlayerAccount && (
         <View style={styles.card}>
+          <ActionButton label="Season Voting Leaderboard" variant="neutral" onPress={() => router.push("/voting-leaderboard")} />
+          <ActionButton label="End-of-Season Voting" variant="neutral" onPress={() => router.push("/season-award-voting")} />
+          <Text style={styles.accountName}>My Fixtures</Text>
+          {fixtures.getAvailabilityReminders().filter(r => !live.getAccountMatch(r.fixtureId)).map(r => <View key={r.fixtureId}><Text>Availability reminder: {r.title} — {r.players.join(", ")}</Text><ActionButton label="Respond to Availability" variant="primary" onPress={() => router.push({pathname: "/player-fixtures", params: {fixtureId: r.fixtureId}})} /></View>)}
+          {fixtures.getAccountFixtures().filter(fixture => {
+            const view = live.getAccountMatch(fixture.id);
+            return view?.votingStatus === "open" && !view.hasVoted;
+          }).map(fixture => <View key={fixture.id}>
+            <Text>Voting open: {fixture.title}</Text>
+            <ActionButton label="Vote Now" variant="primary" onPress={() => router.push({ pathname: "/player-fixtures", params: { fixtureId: fixture.id } })} />
+          </View>)}
+          <ActionButton label="My Fixtures" variant="primary" onPress={() => router.push("/player-fixtures")} />
           <Text style={styles.accountName}>My Calendar & Availability</Text>
           <ActionButton label="View Calendar & Availability" variant="primary"
             onPress={() => router.push("/player-calendar")} />

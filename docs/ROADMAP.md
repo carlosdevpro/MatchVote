@@ -1,6 +1,34 @@
 # MatchVote — Development Roadmap
 
-Last updated: 20 December 2026
+Last updated: 21 December 2026
+
+<!-- matchvote-checkpoint-2026-12-21 -->
+## Active roadmap — Stage 6 production readiness (21 December 2026)
+This section supersedes older next-step priorities; historical numbered work remains for reference.
+- [x] Stage 3 fixtures, calendar and availability prototype; pushed checkpoint 9aef81c.
+- [x] Stage 4 live match, reporting and match voting prototype.
+- [x] Stage 5 dashboard, leaderboard, statistics and simplified season awards prototype.
+- [x] Expo Go mobile launch and latest TypeScript check (owner confirmed).
+- [ ] 6A Documentation, commit, push and verify checkpoint.
+- [ ] 6B Supabase project and development connection.
+- [ ] 6C Database schema, migrations, constraints and access policy design.
+- [ ] 6D Authentication, registration and recovery.
+- [ ] 6E Server-enforced roles, ownership, guardian verification and isolation tests.
+- [ ] 6F Persistent clubs, teams, identities and memberships.
+- [ ] 6G Persistent fixtures, calendar and availability.
+- [ ] 6H Persistent matches, voting, statistics and awards.
+- [ ] 6I Realtime sync, concurrency and reconnect/offline reliability.
+- [ ] 6J Notifications.
+- [ ] 6K Production demo exclusion, error handling, regression and security testing.
+- [ ] 6L Privacy, safeguarding, retention/deletion, backups and recovery.
+- [ ] 6M Secure private beta deployment after readiness review.
+- [ ] 6N Native distribution testing (TestFlight/Android as appropriate).
+Deferred: award publication/history, presentation, certificates, premium features. Existing ownership, duplicate detection, archiving, localisation and security gaps remain tracked; resolve release-critical gaps before real data. No production deployment yet.
+
+---
+
+Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+
 
 ## Current development phase
 

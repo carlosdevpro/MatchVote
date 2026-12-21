@@ -1,13 +1,15 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import ActionButton from "../components/ActionButton";
 import { useClubs } from "../context/ClubContext";
 import { useFixtures } from "../context/FixtureContext";
+import { useLiveMatches } from "../context/LiveMatchContext";
 import { useAppTheme } from "../hooks/useAppTheme";
 
+import { getMatchScore } from "../lib/liveMatches";
 import type { CalendarEventStatus, Fixture } from "../types";
 
 // ==========================================
@@ -55,14 +57,28 @@ export default function FixturesScreen() {
   const { activeTeam } = useClubs();
   const { theme } = useAppTheme(activeTeam?.clubId ?? undefined);
 
-  const { activeTeamFixtures, getFixtureSummary, updateFixtureStatus } =
+  const { activeTeamFixtures, getFixtureSummary, updateFixtureStatus, remindAvailability, lastAvailabilityReminder } =
     useFixtures();
+  const { activeTeamMatches } = useLiveMatches();
+  const [, refreshOnFocus] = useState(0);
+  useFocusEffect(useCallback(() => {
+    refreshOnFocus((value) => value + 1);
+  }, []));
+  const getMatchByFixture = (fixtureId: string) =>
+    activeTeamMatches.find((match) => match.fixtureId === fixtureId) ?? null;
   const [pending, setPending] = useState<{
     fixtureId: string;
     status: CalendarEventStatus;
     label: string;
   } | null>(null);
   const [error, setError] = useState("");
+  const [reminderMessage, setReminderMessage] = useState("");
+  const [reminderIds, setReminderIds] = useState<string[] | null>(null);
+  const canRemind = (fixture: Fixture) => fixture.status === "scheduled" && (!getMatchByFixture(fixture.id) || getMatchByFixture(fixture.id)?.status === "preparing");
+  function sendReminders(ids: string[]) {
+    try { const count = remindAvailability(ids.filter(id => activeTeamFixtures.some(f => f.id === id && canRemind(f)))); setReminderMessage(`${count} outstanding player responses flagged for in-app reminders.`); } catch(e) { setReminderMessage(e instanceof Error ? e.message : "Unable to send reminders."); }
+    setReminderIds(null);
+  }
 
   // ========================================
   // ACTIVE TEAM VALIDATION
@@ -111,6 +127,8 @@ export default function FixturesScreen() {
   // ========================================
 
   function renderStatusActions(fixture: Fixture) {
+    const liveMatch = getMatchByFixture(fixture.id);
+    if (liveMatch && liveMatch.status !== "preparing") return null;
     const actions: { status: CalendarEventStatus; label: string }[] = [];
     if (fixture.status === "scheduled")
       actions.push(
@@ -193,6 +211,8 @@ export default function FixturesScreen() {
 
   function renderFixture(fixture: Fixture) {
     const summary = getFixtureSummary(fixture.id);
+    const liveMatch = getMatchByFixture(fixture.id);
+    const score = liveMatch ? getMatchScore(liveMatch) : null;
 
     return (
       <View
@@ -205,8 +225,14 @@ export default function FixturesScreen() {
 
         <Text style={[styles.status, { color: theme.text }]}>
           {getStatusLabel(fixture.status)}
+          {liveMatch ? ` · ${liveMatch.status.replace(/_/g, " ")}` : ""}
         </Text>
 
+        {score && liveMatch?.status !== "preparing" && (
+          <Text style={[styles.cardTitle, { color: theme.text }]}>
+            {score.teamGoals} – {score.oppositionGoals}
+          </Text>
+        )}
         <Text style={{ color: theme.text }}>
           {formatFixtureDate(fixture.date)}
         </Text>
@@ -290,6 +316,8 @@ export default function FixturesScreen() {
               </View>
             </View>
 
+            {canRemind(fixture) && summary.awaitingResponse > 0 && <ActionButton label={`Remind Awaiting Responses (${summary.awaitingResponse})`} onPress={() => setReminderIds([fixture.id])} variant="neutral" />}
+            {lastAvailabilityReminder(fixture.id) && <Text style={{color: theme.text}}>Last reminder: {new Date(lastAvailabilityReminder(fixture.id)!).toLocaleString("en-GB")}</Text>}
             <ActionButton
               label="View Player Availability"
               onPress={() =>
@@ -303,7 +331,32 @@ export default function FixturesScreen() {
           </>
         )}
 
-        {(fixture.status === "scheduled" || fixture.status === "postponed") && (
+        {fixture.status === "scheduled" && (
+          <ActionButton
+            label={getMatchByFixture(fixture.id)
+              ? "View Matchday Squad"
+              : "Select Matchday Squad"}
+            onPress={() =>
+              router.push({
+                pathname: "/matchday-squad",
+                params: { fixtureId: fixture.id },
+              })
+            }
+            variant="primary"
+            clubId={team.clubId ?? undefined}
+          />
+        )}
+
+        {liveMatch && liveMatch.squad.length > 0 && (
+          <ActionButton
+            label="Live Match Reporting"
+            onPress={() => router.push({ pathname: "/live-match", params: { fixtureId: fixture.id } })}
+            variant="primary"
+            clubId={team.clubId ?? undefined}
+          />
+        )}
+
+        {(!liveMatch || liveMatch.status === "preparing") && (fixture.status === "scheduled" || fixture.status === "postponed") && (
           <ActionButton
             label="Edit Fixture"
             onPress={() =>
@@ -341,6 +394,9 @@ export default function FixturesScreen() {
         Manage team fixtures and monitor player availability.
       </Text>
 
+      <ActionButton label="Remind All Outstanding Availability" variant="neutral" onPress={() => setReminderIds(activeTeamFixtures.filter(canRemind).map(f => f.id))} />
+      {!!reminderMessage && <Text style={{color: theme.text}}>{reminderMessage}</Text>}
+      <Modal visible={reminderIds !== null} transparent animationType="fade" onRequestClose={() => setReminderIds(null)}><View style={{flex:1,justifyContent:"center",padding:24,backgroundColor:"#0008"}}><View style={{backgroundColor:theme.background,padding:20,borderRadius:12,gap:12}}><Text style={{color:theme.text,fontWeight:"bold"}}>Send availability reminders?</Text><Text style={{color:theme.text}}>Only outstanding responses will be included.</Text><ActionButton label="Confirm Send" variant="primary" onPress={() => sendReminders(reminderIds ?? [])}/><ActionButton label="Cancel" variant="neutral" onPress={() => setReminderIds(null)}/></View></View></Modal>
       <ActionButton
         label="+ Create Fixture"
         onPress={() => router.push("/edit-fixture")}
@@ -359,6 +415,8 @@ export default function FixturesScreen() {
         onPress={() => router.push("/availability")}
         variant="neutral"
       />
+
+      <ActionButton label="Team Season Statistics" onPress={() => router.push("/team-statistics")} variant="neutral" />
 
       <Text style={[styles.sectionTitle, { color: theme.text }]}>
         Scheduled Fixtures ({scheduledFixtures.length})

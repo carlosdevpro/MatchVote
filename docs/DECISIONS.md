@@ -1,6 +1,20 @@
 # MatchVote — Project Decisions
 
-Last updated: 20 December 2026
+Last updated: 21 December 2026
+
+<!-- matchvote-checkpoint-2026-12-21 -->
+## Decisions agreed 21 December 2026 (supersede conflicting earlier plans)
+- Matchday squad: all selected players receive an appearance on completed matches, including unused substitutes. No starting lineup, substitution tracking or minutes played in current scope.
+- Two halves; configurable duration, paused clock, additional time, event corrections, goals, assists, penalties, own goals and cards.
+- Match voting opens manually in second half or automatically with ten minutes of normal time remaining; early full time opens voting if needed. Manager selects own award before seeing public results; close only at full time and publish both awards together. Joint public winners supported; zero public votes does not prevent manager award. Match voting currently one vote per eligible account.
+- Season statistical awards: Golden Boot, Playmaker, Most Season Votes, Most Voted Player of the Match Awards and Most Manager's Player of the Match Awards. Appearances remain a statistic, not an award.
+- Only Players' Player of the Season uses live voting: one vote per registered player, no self-voting by default, no duration or automatic deadline, manager manually closes, live participation and private individual results, reminders for nonvoters. Manager's Player, Most Improved and custom awards use manager selection. Winners private until publication. Presentation and certificates deferred.
+- Prioritise production infrastructure over new features. Expo Go for fictional-data mobile testing; Supabase planned backend. Private beta only after security and privacy gates. Hosting provider and commercial plans not finalised.
+
+---
+
+Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+
 
 This document records agreed product and technical decisions.
 

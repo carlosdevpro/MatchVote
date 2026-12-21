@@ -1,6 +1,17 @@
 # MatchVote — Development Progress
 
-Last updated: 20 December 2026
+Last updated: 21 December 2026
+
+<!-- matchvote-checkpoint-2026-12-21 -->
+## Latest checkpoint — 21 December 2026
+Last verified pushed commit: 9aef81c (Stage 3 fixtures, calendar and availability), branch feature/global-player-identity. Stage 4 and 5 changes local, awaiting commit. Owner terminal confirmed npx tsc --noEmit passed after simplified season awards; owner confirmed app opens on phone via Expo Go. Installer backups excluded via .gitignore.
+Stage 3: fixtures, calendar, per-player availability, parent access and event availability. Stage 4: matchday squads, two-half clock, additional time, event reporting/corrections, penalties, own goals, cards, parent live view, availability reminders, match voting and dual awards. Stage 5: dashboard, voting leaderboard, season statistics, automatic awards, simplified Players' Player voting and manager-selected awards. Owner confirmed simplified awards working; this is not exhaustive regression or security testing.
+Outstanding: award publication/history, presentation and certificates; persistence, authentication, authorisation, real-time sync, push notifications, offline reliability, privacy and safeguarding. Recheck fixture rescheduling/reconfirmation, completed-match statistics, multi-account/team isolation and voting concurrency. Next: commit/push and verify, then Supabase setup. No real data or production deployment yet.
+
+---
+
+Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+
 
 ## Latest verified source-code checkpoint
 
