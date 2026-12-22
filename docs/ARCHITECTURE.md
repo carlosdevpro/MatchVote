@@ -358,3 +358,38 @@ No real personal data until production security is implemented.
 ## PBA rebranding — 22 December 2026
 
 Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
+
+---
+
+## Supabase database foundation — 22 December 2026
+
+The backend foundation consists of 27 public tables:
+
+- profiles
+- clubs, teams, club_staff, team_staff
+- player_identities
+- player_memberships, player_account_links
+- team_staff_requests, player_membership_requests,
+  player_link_requests
+- fixtures, team_events, fixture_availability,
+  event_availability
+- live_matches, match_squad_players, match_periods,
+  match_events
+- match_voting_sessions, match_voting_candidates,
+  match_votes
+- season_voting_sessions, season_voting_candidates,
+  season_votes
+- season_awards, season_award_winners
+
+All 27 tables have Row Level Security enabled.
+Application access is restricted by default.
+Profile policies permit users to read and update
+their own permitted profile fields.
+
+The eight migrations were applied manually through
+the Supabase SQL Editor and saved locally.
+Automated migration deployment is not yet configured.
+
+The existing prototype remains in-memory.
+Backend integration will proceed incrementally.
+

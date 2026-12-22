@@ -144,3 +144,26 @@ No real personal data until production security is implemented.
 ## PBA rebranding — 22 December 2026
 
 Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
+
+---
+
+## Current project position — 22 December 2026
+
+PBA — Play. Believe. Achieve.
+Every performance counts.
+
+PBA is transitioning from a functional sports management
+prototype into a persistent cloud-backed application.
+
+The initial Supabase database foundation is established,
+with 27 tables and RLS enabled throughout.
+
+The public experience remains team-first.
+Football is the initial sport, with future multi-sport support.
+
+The next milestone is genuine account registration,
+followed by secure permanent team and player management.
+
+The application is not yet ready for real youth player data
+or public production use.
+

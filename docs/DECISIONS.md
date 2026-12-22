@@ -251,3 +251,24 @@ No real personal data until production security is implemented.
 ## PBA rebranding — 22 December 2026
 
 Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
+
+---
+
+## Backend decisions — 22 December 2026
+
+- Supabase selected for authentication and persistence.
+- PBA supports independent and club-affiliated teams.
+- One account can hold multiple team-specific roles.
+- Permanent player identities remain separate from memberships.
+- Guardian relationships require verified approval.
+- Joining codes and registration numbers are not credentials.
+- Database access is denied by default.
+- Match voting remains one vote per authorised account.
+- Season voting remains one vote per registered player.
+- Statistics will be derived from match records.
+- Historical matchday squad snapshots will be retained.
+- Database timestamps are timezone-aware.
+- Public branding is PBA; legacy repository and folder
+  names remain unchanged for compatibility.
+- No real youth player data before security testing.
+

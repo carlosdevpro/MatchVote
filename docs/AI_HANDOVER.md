@@ -105,3 +105,29 @@ No real personal data until production security is implemented.
 ## PBA rebranding — 22 December 2026
 
 Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
+
+---
+
+## Handover checkpoint — 22 December 2026
+
+PBA (Play. Believe. Achieve.) is the official app branding.
+Tagline: Every performance counts.
+
+Stage 6B and the initial Stage 6C database foundation are complete.
+Supabase development project: sports-platform-dev.
+Region: West EU (Ireland).
+
+Supabase client: src/lib/supabase.ts.
+Environment configuration is stored in the ignored .env file.
+Eight SQL migrations are saved in supabase/migrations.
+
+Verified: 27 public tables, all with RLS enabled.
+TypeScript passes without errors.
+Supabase Auth endpoint responds to requests.
+
+Next: Stage 6D — real registration, sign-in,
+session management and controlled profile creation.
+
+Do not enter real children's data until authorisation,
+guardian verification and safeguarding tests pass.
+

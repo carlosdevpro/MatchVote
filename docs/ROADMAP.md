@@ -201,3 +201,26 @@ No real personal data until production security is implemented.
 ## PBA rebranding — 22 December 2026
 
 Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
+
+---
+
+## Roadmap checkpoint — 22 December 2026
+
+- [x] 6A — Prototype checkpoint
+- [x] 6B — Supabase foundation and Auth connectivity
+- [x] 6C — Initial database schema and RLS coverage
+- [ ] 6D — Registration, sign-in and session management
+- [ ] 6E — Secure roles, permissions and access testing
+- [ ] 6F — Permanent club, team and player management
+- [ ] 6G — Fixtures, calendar and availability persistence
+- [ ] 6H — Live matches, voting, statistics and awards
+- [ ] 6I — Realtime and offline synchronisation
+- [ ] 6J — Notifications
+- [ ] 6K — Production readiness and error handling
+- [ ] 6L — Privacy, safeguarding and security verification
+- [ ] 6M — Private beta
+- [ ] 6N — TestFlight and Android distribution
+
+Stage 6C completion refers to the initial schema foundation,
+not full database security certification.
+

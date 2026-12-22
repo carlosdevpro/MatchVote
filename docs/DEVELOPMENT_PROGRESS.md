@@ -223,3 +223,38 @@ No real personal data until production security is implemented.
 ## PBA rebranding — 22 December 2026
 
 Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
+
+---
+
+## Development checkpoint — 22 December 2026
+
+Stage 6B: Supabase foundation established.
+
+- Development project created.
+- Supabase dependencies installed.
+- Internal npm package renamed to pba.
+- Environment variables configured and ignored by Git.
+- Reusable Supabase client created.
+- Auth endpoint connectivity confirmed.
+
+Stage 6C: Initial database foundation established.
+
+- Eight SQL migrations created and applied.
+- 27 public database tables verified.
+- RLS enabled on all 27 tables.
+- All eight local migration files present and non-empty.
+- TypeScript verification passed.
+
+Outstanding:
+- Full migration replay and schema comparison.
+- Authenticated security and isolation tests.
+- Secure database operations and approval workflows.
+- Mobile connectivity and session lifecycle testing.
+- Database audit and deletion procedures.
+- npm audit reported 14 vulnerabilities:
+  2 moderate and 12 high.
+- Dependency vulnerabilities require investigation.
+  Do not apply forced upgrades without compatibility review.
+
+Next stage: 6D — registration and sign-in.
+
