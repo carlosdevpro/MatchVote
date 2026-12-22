@@ -224,3 +224,23 @@ Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every perf
 Stage 6C completion refers to the initial schema foundation,
 not full database security certification.
 
+---
+## 22 December 2026 - Roadmap checkpoint
+
+Stage 6D - Authentication:
+- Registration and email verification: complete.
+- Sign-in and sign-out: complete.
+- Automatic profile creation: complete.
+- Returning-user navigation: complete.
+- Password recovery: installed, testing outstanding.
+
+Next:
+1. Complete password recovery.
+2. Finish authentication session testing.
+3. Stage 6E - Secure roles and account onboarding.
+4. Stage 6F - Permanent teams and player identities.
+5. Connect existing football management functionality
+   to the permanent backend.
+
+Production email configuration, mobile redirects, security
+testing and safeguarding remain required before external beta.

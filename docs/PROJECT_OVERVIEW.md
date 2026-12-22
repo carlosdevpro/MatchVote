@@ -167,3 +167,17 @@ followed by secure permanent team and player management.
 The application is not yet ready for real youth player data
 or public production use.
 
+---
+## 22 December 2026 - Project milestone
+
+PBA has successfully created its first genuine authenticated
+user account backed by Supabase.
+
+Registration, email confirmation, sign-in, sign-out and
+database profile retrieval are operational.
+
+The existing football management prototype remains separate
+from permanent authenticated accounts.
+
+The next major milestone is secure permanent team creation
+and authorised team membership.

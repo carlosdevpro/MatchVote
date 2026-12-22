@@ -1,3 +1,4 @@
+import { AuthProvider } from "../context/AuthContext";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 
 import * as SplashScreen from "expo-splash-screen";
@@ -32,23 +33,25 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <LocaleProvider>
-      <ClubProvider>
-        <PlayerAccountProvider>
-          <PlayerProvider>
-            <FixtureProvider>
-              <TeamEventProvider>
-                <LiveMatchProvider>
-                  <AppThemeProvider>
-                    <AppNavigation />
-                  </AppThemeProvider>
-                </LiveMatchProvider>
-              </TeamEventProvider>
-            </FixtureProvider>
-          </PlayerProvider>
-        </PlayerAccountProvider>
-      </ClubProvider>
-    </LocaleProvider>
+    <AuthProvider>
+      <LocaleProvider>
+        <ClubProvider>
+          <PlayerAccountProvider>
+            <PlayerProvider>
+              <FixtureProvider>
+                <TeamEventProvider>
+                  <LiveMatchProvider>
+                    <AppThemeProvider>
+                      <AppNavigation />
+                    </AppThemeProvider>
+                  </LiveMatchProvider>
+                </TeamEventProvider>
+              </FixtureProvider>
+            </PlayerProvider>
+          </PlayerAccountProvider>
+        </ClubProvider>
+      </LocaleProvider>
+    </AuthProvider>
   );
 }
 
@@ -144,6 +147,27 @@ function AppNavigation() {
           options={{
             title: t.matchVoting,
             headerShown: false,
+          }}
+        />
+
+        {/* PBA AUTHENTICATION */}
+
+        <Stack.Screen
+          name="register"
+          options={{ title: "Create Account" }}
+        />
+
+        <Stack.Screen
+          name="sign-in"
+          options={{ title: "Sign In" }}
+        />
+
+        <Stack.Screen
+          name="my-account"
+          options={{
+            title: "My Account",
+            headerBackVisible: false,
+            gestureEnabled: false,
           }}
         />
 

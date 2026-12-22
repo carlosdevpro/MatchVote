@@ -393,3 +393,29 @@ Automated migration deployment is not yet configured.
 The existing prototype remains in-memory.
 Backend integration will proceed incrementally.
 
+---
+## 22 December 2026 - Authentication architecture
+
+Supabase Authentication is integrated through AuthContext.
+
+New files:
+- src/context/AuthContext.tsx
+- src/components/AuthScreen.tsx
+- src/app/register.tsx
+- src/app/sign-in.tsx
+- src/app/my-account.tsx
+- src/app/forgot-password.tsx
+- src/app/reset-password.tsx
+
+Root layout includes AuthProvider.
+
+The welcome screen redirects authenticated users to My Account.
+
+Automatic database profile creation is implemented through:
+supabase/migrations/20261222000900_create_auth_profiles.sql
+
+Real authenticated accounts remain separate from demonstration
+accounts and existing prototype team management contexts.
+
+Password recovery currently uses a localhost redirect and
+requires further runtime testing.

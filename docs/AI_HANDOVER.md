@@ -131,3 +131,24 @@ session management and controlled profile creation.
 Do not enter real children's data until authorisation,
 guardian verification and safeguarding tests pass.
 
+---
+## 22 December 2026 - End of session handover
+
+Resume at Stage 6D.10 - Password recovery.
+
+Real PBA registration, email verification, profile creation,
+sign-in, sign-out and automatic account navigation are working.
+
+Password recovery screens have been installed and reset emails
+are being delivered.
+
+Outstanding issue:
+- Expo was running on localhost:8084.
+- Password recovery redirects were configured for localhost:8083.
+- The browser returned ERR_CONNECTION_REFUSED.
+- Resolve the port mismatch before further testing.
+- Verify PASSWORD_RECOVERY event handling during app startup.
+- Complete password reset and test signing in with the new password.
+
+Do not request previously supplied source files unnecessarily.
+Continue with focused changes and minimal testing instructions.

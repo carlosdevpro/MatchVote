@@ -1,12 +1,12 @@
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import { useClubs } from "../context/ClubContext";
 import { usePlayerAccounts } from "../context/PlayerAccountContext";
 import { usePlayers } from "../context/PlayerContext";
 import { useLocale } from "../hooks/useLocale";
 
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -33,6 +33,7 @@ import {
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { session, isLoading } = useAuth();
 
   // ========================================
   // GLOBAL APPLICATION THEME
@@ -87,17 +88,11 @@ export default function WelcomeScreen() {
   // ========================================
 
   function handleRegister() {
-    Alert.alert(
-      "Register",
-      "Account registration will be available when the secure backend is connected.",
-    );
+    router.push("/register");
   }
 
   function handleSignIn() {
-    Alert.alert(
-      "Sign In",
-      "Secure sign-in will be available when the backend is connected.",
-    );
+    router.push("/sign-in");
   }
 
   function handleOpenVoting() {
@@ -107,7 +102,13 @@ export default function WelcomeScreen() {
   // ========================================
   // RENDER WELCOME SCREEN
   // ========================================
+  if (isLoading) {
+    return null;
+  }
 
+  if (session) {
+    return <Redirect href="/my-account" />;
+  }
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       {/* LIGHT AND DARK MODE SWITCH */}

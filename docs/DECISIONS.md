@@ -272,3 +272,16 @@ Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every perf
   names remain unchanged for compatibility.
 - No real youth player data before security testing.
 
+---
+## 22 December 2026 - Authentication decisions
+
+- Minimum password length remains 10 characters.
+- Email confirmation remains mandatory.
+- Use default Supabase confirmation links during development.
+- Defer custom SMTP and branded verification emails.
+- No domain name or website purchase required at this stage.
+- Capitalise the first character of names when leaving fields.
+- Returning authenticated users enter My Account automatically.
+- Account role preferences must not grant database permissions.
+- Retain fictional demonstration access during development.
+- Do not introduce real children's data before security testing.

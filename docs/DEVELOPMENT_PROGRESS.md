@@ -258,3 +258,31 @@ Outstanding:
 
 Next stage: 6D — registration and sign-in.
 
+---
+## 22 December 2026 - Authentication checkpoint
+
+Completed and verified:
+- Real account registration.
+- Email validation.
+- Confirmation email delivery.
+- Email verification across devices.
+- Automatic database profile creation and retrieval.
+- Password sign-in.
+- Sign-out and subsequent sign-in.
+- Automatic authenticated account navigation.
+
+Implemented:
+- Name capitalisation.
+- Forgot password screen.
+- Reset password screen.
+- Password reset email request.
+
+Pending:
+- Resolve localhost port mismatch.
+- Complete password recovery runtime test.
+- Verify recovery event handling.
+- Verify session persistence across browser restarts.
+- Production email delivery and redirects.
+- Secure account roles and team permissions.
+
+Current stage: 6D.10.
