@@ -266,7 +266,7 @@ export default function RegisterPlayerScreen() {
     );
 
     if (!isValidRegistrationNumber(normalisedNumber)) {
-      setLookupError("Enter a valid MatchVote registration number.");
+      setLookupError("Enter a valid PBA registration number.");
       return;
     }
 
@@ -487,7 +487,7 @@ export default function RegisterPlayerScreen() {
           <View style={styles.separator} />
 
           <Text style={styles.label}>
-            Permanent MatchVote Registration Number
+            Permanent PBA Registration Number
           </Text>
 
           <Text style={styles.playerReference} selectable>
@@ -507,7 +507,7 @@ export default function RegisterPlayerScreen() {
 
           <Text style={styles.helpText}>
             This registration number belongs to the player throughout their
-            MatchVote history, regardless of which team or club they represent.
+            PBA history, regardless of which team or club they represent.
           </Text>
 
           <Text style={styles.helpText}>
@@ -557,7 +557,7 @@ export default function RegisterPlayerScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Registration Method</Text>
           <Text style={styles.description}>
-            Choose whether the player is new to MatchVote or already has a
+            Choose whether the player is new to PBA or already has a
             permanent registration number.
           </Text>
           <View style={styles.buttonContainer}>
@@ -568,7 +568,7 @@ export default function RegisterPlayerScreen() {
               clubId={clubId}
             />
             <Text style={styles.helpText}>
-              For players who do not already have a MatchVote registration
+              For players who do not already have a PBA registration
               number.
             </Text>
             <ActionButton
@@ -578,7 +578,7 @@ export default function RegisterPlayerScreen() {
               clubId={clubId}
             />
             <Text style={styles.helpText}>
-              For players who already have a permanent MatchVote registration
+              For players who already have a permanent PBA registration
               number.
             </Text>
           </View>
@@ -587,7 +587,7 @@ export default function RegisterPlayerScreen() {
         <View style={styles.noticeCard}>
           <Text style={styles.noticeTitle}>Permanent Player Identity</Text>
           <Text style={styles.helpText}>
-            Each player should only have one permanent MatchVote registration
+            Each player should only have one permanent PBA registration
             number, regardless of how many teams or clubs they represent.
           </Text>
         </View>
@@ -940,13 +940,13 @@ export default function RegisterPlayerScreen() {
           <Text style={styles.sectionTitle}>Find Existing Player</Text>
 
           <Text style={styles.description}>
-            Enter the player's permanent MatchVote registration number.
+            Enter the player's permanent PBA registration number.
           </Text>
 
-          <Text style={styles.label}>MatchVote registration number *</Text>
+          <Text style={styles.label}>PBA registration number *</Text>
 
           <TextInput
-            accessibilityLabel="MatchVote registration number"
+            accessibilityLabel="PBA registration number"
             style={[styles.input, lookupError !== "" && styles.inputError]}
             value={registrationNumberInput}
             onChangeText={(value) => {
@@ -1014,7 +1014,7 @@ export default function RegisterPlayerScreen() {
             </Text>
 
             <Text style={styles.description}>
-              An existing MatchVote player identity has been found.
+              An existing PBA player identity has been found.
             </Text>
 
             <View style={styles.separator} />
@@ -1051,7 +1051,7 @@ export default function RegisterPlayerScreen() {
           <Text style={styles.noticeTitle}>Permanent Player Identity</Text>
 
           <Text style={styles.helpText}>
-            Existing players retain their original MatchVote registration number
+            Existing players retain their original PBA registration number
             when joining another team or club. Additional memberships require
             appropriate approval.
           </Text>

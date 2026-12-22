@@ -640,7 +640,7 @@ function BrandingForm({
         />
 
         <ActionButton
-          label="Reset Colours to MatchVote Defaults"
+          label="Reset Colours to PBA Defaults"
           onPress={handleReset}
           variant="neutral"
           clubId={clubId}

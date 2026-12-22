@@ -24,7 +24,7 @@ export const enGB = {
   colour: "Colour",
 
   // Welcome screen
-  welcomeTitle: "Welcome to MatchVote",
+  welcomeTitle: "Welcome to PBA",
 
   welcomeSubtitle:
     "Bring your football community together one match at a time.",

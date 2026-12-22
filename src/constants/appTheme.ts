@@ -55,8 +55,8 @@ export interface ClubBranding {
 
 // Default MatchVote branding.
 export const defaultBranding: ClubBranding = {
-  primaryColour: "#2563EB",
-  secondaryColour: "#0F172A",
+  primaryColour: "#0065C8",
+  secondaryColour: "#202124",
   logoUri: null,
 };
 
@@ -65,21 +65,21 @@ export const defaultBranding: ClubBranding = {
 // ==========================================
 
 export const lightTheme: ThemeColours = {
-  background: "#F8FAFC",
+  background: "#FAFAFA",
   surface: "#FFFFFF",
-  surfaceSecondary: "#E2E8F0",
+  surfaceSecondary: "#E5E7EB",
 
-  primary: "#2563EB",
-  secondary: "#0F172A",
+  primary: "#0065C8",
+  secondary: "#202124",
 
   onPrimary: "#FFFFFF",
   onSecondary: "#FFFFFF",
 
-  text: "#0F172A",
-  secondaryText: "#475569",
-  placeholder: "#64748B",
+  text: "#202124",
+  secondaryText: "#50545A",
+  placeholder: "#666B73",
 
-  border: "#CBD5E1",
+  border: "#D1D5DB",
 
   success: "#15803D",
   warning: "#B45309",
@@ -89,8 +89,8 @@ export const lightTheme: ThemeColours = {
   warningBackground: "#FEF3C7",
   dangerBackground: "#FEE2E2",
 
-  disabled: "#E2E8F0",
-  disabledText: "#64748B",
+  disabled: "#E5E7EB",
+  disabledText: "#666B73",
 };
 
 // ==========================================
@@ -98,21 +98,21 @@ export const lightTheme: ThemeColours = {
 // ==========================================
 
 export const darkTheme: ThemeColours = {
-  background: "#0F172A",
-  surface: "#1E293B",
-  surfaceSecondary: "#334155",
+  background: "#202124",
+  surface: "#2B2D30",
+  surfaceSecondary: "#3B3E42",
 
-  primary: "#2563EB",
-  secondary: "#0F172A",
+  primary: "#0065C8",
+  secondary: "#202124",
 
   onPrimary: "#FFFFFF",
   onSecondary: "#FFFFFF",
 
-  text: "#F8FAFC",
-  secondaryText: "#CBD5E1",
-  placeholder: "#94A3B8",
+  text: "#FAFAFA",
+  secondaryText: "#D1D5DB",
+  placeholder: "#A5AAB2",
 
-  border: "#475569",
+  border: "#50545A",
 
   success: "#4ADE80",
   warning: "#FBBF24",
@@ -122,8 +122,8 @@ export const darkTheme: ThemeColours = {
   warningBackground: "#78350F",
   dangerBackground: "#7F1D1D",
 
-  disabled: "#334155",
-  disabledText: "#94A3B8",
+  disabled: "#3B3E42",
+  disabledText: "#A5AAB2",
 };
 
 // ==========================================

@@ -379,7 +379,7 @@ export default function ManagePlayersScreen() {
           clubId={clubId}
         />
 
-        <Text style={styles.footer}>MatchVote Development Version</Text>
+        <Text style={styles.footer}>PBA Development Version</Text>
       </View>
     </ScrollView>
   );

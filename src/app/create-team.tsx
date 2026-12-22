@@ -73,7 +73,7 @@ export default function CreateTeamScreen() {
 
   // Retrieve the selected club's branding.
   // If no club is selected, use the default
-  // MatchVote platform theme.
+  // PBA platform theme.
 
   const { theme } = useAppTheme(activeClub?.id);
 
@@ -338,7 +338,7 @@ export default function CreateTeamScreen() {
           variant="neutral"
         />
 
-        <Text style={styles.footer}>MatchVote Development Version</Text>
+        <Text style={styles.footer}>PBA Development Version</Text>
       </ScrollView>
     );
   }
@@ -549,7 +549,7 @@ export default function CreateTeamScreen() {
         variant="neutral"
       />
 
-      <Text style={styles.footer}>MatchVote Development Version</Text>
+      <Text style={styles.footer}>PBA Development Version</Text>
     </ScrollView>
   );
 }

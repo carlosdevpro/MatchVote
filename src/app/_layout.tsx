@@ -28,7 +28,7 @@ SplashScreen.preventAutoHideAsync();
 // ==========================================
 
 // Provide access to club information and
-// application branding throughout MatchVote.
+// application branding throughout PBA.
 
 export default function RootLayout() {
   return (
@@ -64,7 +64,7 @@ function AppNavigation() {
 
   const { activeClub } = useClubs();
 
-  // Retrieve the default MatchVote theme.
+  // Retrieve the default PBA theme.
 
   const { theme: platformTheme, isDark } = useAppTheme();
 

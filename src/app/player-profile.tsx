@@ -272,7 +272,7 @@ export default function PlayerProfileScreen() {
         <Text style={styles.cardTitle}>Player Information</Text>
 
         <Text style={styles.infoLabel}>
-          Permanent MatchVote Registration Number
+          Permanent PBA Registration Number
         </Text>
 
         <Text style={styles.infoValue} selectable>
@@ -343,7 +343,7 @@ export default function PlayerProfileScreen() {
         </Text>
       </View>
 
-      <Text style={styles.footer}>MatchVote Development Version</Text>
+      <Text style={styles.footer}>PBA Development Version</Text>
     </ScrollView>
   );
 }

@@ -7,6 +7,7 @@ import { useLocale } from "../hooks/useLocale";
 
 import {
   Alert,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -38,7 +39,7 @@ export default function WelcomeScreen() {
   // ========================================
 
   // No club ID is supplied because the
-  // welcome screen uses MatchVote branding.
+  // welcome screen uses PBA branding.
 
   const { theme, isDark, toggleMode } = useAppTheme();
   // Access regional preferences and translations.
@@ -86,11 +87,17 @@ export default function WelcomeScreen() {
   // ========================================
 
   function handleRegister() {
-    Alert.alert("Register", "Account registration will be available when the secure backend is connected.");
+    Alert.alert(
+      "Register",
+      "Account registration will be available when the secure backend is connected.",
+    );
   }
 
   function handleSignIn() {
-    Alert.alert("Sign In", "Secure sign-in will be available when the backend is connected.");
+    Alert.alert(
+      "Sign In",
+      "Secure sign-in will be available when the backend is connected.",
+    );
   }
 
   function handleOpenVoting() {
@@ -180,25 +187,64 @@ export default function WelcomeScreen() {
         </View>
       )}
 
-      {/* MATCHVOTE BRANDING */}
+      {/* PBA BRANDING */}
 
       <View style={styles.branding}>
-        <Text style={styles.logo}>⚽</Text>
-
-        <Text style={styles.appName}>MatchVote</Text>
-
-        <Text style={styles.tagline}>Every performance counts.</Text>
+        <Image
+          source={require("../../assets/images/pba-logo.png")}
+          style={styles.brandLogo}
+          resizeMode="contain"
+          accessibilityLabel="PBA — Play. Believe. Achieve. Every performance counts."
+        />
       </View>
 
       {/* WELCOME MESSAGE */}
 
-      <Text style={styles.title}>Welcome to MatchVote</Text>
+      <Text style={styles.title}>Welcome to PBA</Text>
 
-      <Text style={styles.subtitle}>Manage your football team, follow matches and take part in voting.</Text>
+      <View
+        style={{
+          alignSelf: "center",
+          marginBottom: spacing.xl,
+          gap: spacing.sm,
+        }}
+      >
+        {[
+          "Manage your football team",
+          "Follow live matches",
+          "Take part in player voting",
+        ].map((item) => (
+          <View
+            key={item}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing.md,
+            }}
+          >
+            <Text style={{ fontSize: 18 }}>⚽</Text>
+
+            <Text
+              style={{
+                fontSize: fontSize.md,
+                color: theme.secondaryText,
+                lineHeight: 24,
+                flexShrink: 1,
+              }}
+            >
+              {item}
+            </Text>
+          </View>
+        ))}
+      </View>
 
       {/* REGISTER */}
 
-      <ActionButton label="Register" onPress={handleRegister} variant="primary" />
+      <ActionButton
+        label="Register"
+        onPress={handleRegister}
+        variant="primary"
+      />
 
       <Text style={styles.description}>
         Create an account as a manager, coach, player, parent or guardian.
@@ -214,19 +260,12 @@ export default function WelcomeScreen() {
 
       {/* FUTURE SPORTS */}
 
+      {/* FUTURE SPORTS */}
+
       <View style={styles.futureSportsSection}>
         <Text style={styles.futureSportsTitle}>More Sports Coming Soon</Text>
 
         <Text style={styles.futureSportsIcons}>🏉 🏀 🏑 🏒 🏏 🏐</Text>
-
-        <Text style={styles.futureSportsDescription}>
-          {t.futureSportsMessage}
-        </Text>
-
-        <Text style={styles.futureSportsDescription}>
-          Support for rugby, basketball, hockey, ice hockey, cricket and more is
-          planned for future releases.
-        </Text>
       </View>
 
       {/* DEVELOPMENT ACCESS - DEVELOPMENT BUILDS ONLY */}
@@ -267,7 +306,9 @@ export default function WelcomeScreen() {
 
       {/* APPLICATION FOOTER */}
 
-      <Text style={styles.footer}>{__DEV__ ? "MatchVote Development Version" : "MatchVote"}</Text>
+      <Text style={styles.footer}>
+        {__DEV__ ? "PBA Development Version" : "PBA"}
+      </Text>
     </ScrollView>
   );
 }
@@ -397,6 +438,15 @@ function createStyles(theme: ThemeColours) {
       fontSize: fontSize.md,
       color: theme.primary,
       fontWeight: "bold",
+    },
+
+    brandLogo: {
+      width: "100%",
+      maxWidth: 450,
+      height: 130,
+      backgroundColor: "#FFFFFF",
+      borderRadius: radius.md,
+      alignSelf: "center",
     },
 
     logo: {

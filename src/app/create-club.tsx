@@ -116,7 +116,7 @@ export default function CreateClubScreen() {
 
         <Text style={styles.title}>Club Created!</Text>
 
-        <Text style={styles.subtitle}>Welcome to MatchVote.</Text>
+        <Text style={styles.subtitle}>Welcome to PBA.</Text>
 
         {/* Display the registered club details. */}
         <View style={styles.card}>
@@ -272,7 +272,7 @@ export default function CreateClubScreen() {
 
       <ActionButton label="Create Club" onPress={handleCreateClub} />
 
-      <Text style={styles.footer}>MatchVote Development Version</Text>
+      <Text style={styles.footer}>PBA Development Version</Text>
     </ScrollView>
   );
 }

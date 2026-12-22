@@ -48,7 +48,7 @@ export default function ClubDashboardScreen() {
   // ========================================
 
   // Retrieve the active club's branding.
-  // If no club is selected, use MatchVote's
+  // If no club is selected, use PBA's
   // default platform colours.
 
   // Access live player counts.
@@ -506,7 +506,7 @@ export default function ClubDashboardScreen() {
         variant="neutral"
       />
 
-      <Text style={styles.footer}>MatchVote Development Version</Text>
+      <Text style={styles.footer}>PBA Development Version</Text>
     </ScrollView>
   );
 }

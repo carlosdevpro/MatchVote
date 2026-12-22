@@ -455,7 +455,7 @@ export default function HomeScreen() {
 
         <Text style={styles.logo}>🏆</Text>
 
-        <Text style={styles.title}>MatchVote</Text>
+        <Text style={styles.title}>PBA</Text>
 
         <Text style={styles.subtitle}>Every performance counts</Text>
 

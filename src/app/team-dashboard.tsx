@@ -111,7 +111,7 @@ export default function TeamDashboardScreen() {
   // Teams automatically inherit their
   // parent club's branding.
   //
-  // Independent teams use MatchVote's
+  // Independent teams use PBA's
   // default platform branding.
 
   const clubId = activeTeam?.clubId ?? undefined;
@@ -517,7 +517,7 @@ export default function TeamDashboardScreen() {
         variant="neutral"
       />
 
-      <Text style={styles.footer}>MatchVote Development Version</Text>
+      <Text style={styles.footer}>PBA Development Version</Text>
     </ScrollView>
   );
 }

@@ -26,7 +26,7 @@ export const enUS: Translations = {
   colour: "Color",
 
   // Welcome screen
-  welcomeTitle: "Welcome to MatchVote",
+  welcomeTitle: "Welcome to PBA",
 
   welcomeSubtitle: "Bring your soccer community together one game at a time.",
 

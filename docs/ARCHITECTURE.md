@@ -1,4 +1,4 @@
-# MatchVote — Technical Architecture
+# PBA — Technical Architecture
 
 Last updated: 21 December 2026
 
@@ -353,3 +353,8 @@ Next session: Stage 6B — Supabase backend, secure authentication,
 persistent storage and database-level permissions.
 
 No real personal data until production security is implemented.
+
+
+## PBA rebranding — 22 December 2026
+
+Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.

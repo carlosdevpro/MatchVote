@@ -663,7 +663,7 @@ function TeamSettingsForm({
         variant="neutral"
       />
 
-      <Text style={styles.footer}>MatchVote Development Version</Text>
+      <Text style={styles.footer}>PBA Development Version</Text>
     </ScrollView>
   );
 }
