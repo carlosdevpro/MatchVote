@@ -15,7 +15,13 @@ import { supabase } from "../lib/supabase";
 
 export const MIN_PASSWORD_LENGTH = 10;
 
+export type AccountPreference =
+  | "manager_coach"
+  | "player_parent_guardian"
+  | "supporter_fan";
+
 export type UserProfile = {
+  preferred_account_type: AccountPreference | null;
   id: string;
   first_name: string;
   last_name: string;
@@ -32,6 +38,7 @@ type RegisterInput = {
 
 type AuthContextValue = {
   session: Session | null;
+  isPasswordRecovery: boolean;
   user: User | null;
   profile: UserProfile | null;
   isLoading: boolean;
@@ -50,6 +57,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,7 +81,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!mounted) return;
 
       authEventReceived = true;
-      setSession(nextSession);
+      if (_event === "PASSWORD_RECOVERY" && nextSession) {
+          setIsPasswordRecovery(true);
+        }
+
+        if (_event === "SIGNED_OUT" || !nextSession) {
+          setIsPasswordRecovery(false);
+        }
+
+        setSession(nextSession);
       setAuthError(null);
       setIsLoading(false);
     });
@@ -147,7 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { data, error } = await supabase
           .from("profiles")
-          .select("id, first_name, last_name, created_at, updated_at")
+          .select("id, first_name, last_name, created_at, updated_at, preferred_account_type")
           .eq("id", userId)
           .single();
 
@@ -232,6 +248,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Sign out of the current device.
 
   async function signOut() {
+    setIsPasswordRecovery(false);
     const { error } = await supabase.auth.signOut({
       scope: "local",
     });
@@ -261,6 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         session,
+        isPasswordRecovery,
         user,
         profile: profile?.id === userId ? profile : null,
         isLoading,

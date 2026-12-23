@@ -20,9 +20,10 @@ import { useAppTheme } from "../hooks/useAppTheme";
 
 type Props = {
   mode: "register" | "sign-in";
+  onSignedIn?: () => void;
 };
 
-export default function AuthScreen({ mode }: Props) {
+export default function AuthScreen({ mode, onSignedIn }: Props) {
   const router = useRouter();
   const { theme } = useAppTheme();
 
@@ -121,12 +122,12 @@ export default function AuthScreen({ mode }: Props) {
             "Confirm your email, then return to PBA and sign in."
           );
         } else {
-          router.replace("/my-account");
+          (onSignedIn ? onSignedIn() : router.replace("/my-account"));
         }
       } else {
         await signIn(cleanEmail, password);
         setPassword("");
-        router.replace("/my-account");
+        (onSignedIn ? onSignedIn() : router.replace("/my-account"));
       }
     } catch (value) {
       setError(getErrorMessage(value));
@@ -190,10 +191,10 @@ export default function AuthScreen({ mode }: Props) {
               styles.button,
               { backgroundColor: theme.primary },
             ]}
-            onPress={() => router.replace("/my-account")}
+            onPress={() => (onSignedIn ? onSignedIn() : router.replace("/my-account"))}
           >
             <Text style={styles.buttonText}>
-              Continue to my account
+              {onSignedIn ? "Continue invitation" : "Continue to my account"}
             </Text>
           </Pressable>
         ) : awaitingConfirmation ? (

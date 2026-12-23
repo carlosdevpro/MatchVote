@@ -244,3 +244,19 @@ Next:
 
 Production email configuration, mobile redirects, security
 testing and safeguarding remain required before external beta.
+
+## Current priorities - 23 December 2026
+
+Stage 6F.16:
+- Complete independent identity verification workflow.
+- Correct pending verification labels and invitation controls.
+- Complete recipient notifications and unread badge behaviour.
+- Complete end-to-end registration security testing.
+
+Before external testing:
+- Configure verified email sender and hosted HTTPS links.
+- Remove development email routing restrictions safely.
+- Complete privacy, safeguarding and permission checks.
+
+Continue with permanent fixtures, availability, calendar,
+live matches, voting, statistics and awards.

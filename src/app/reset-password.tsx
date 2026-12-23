@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
@@ -19,7 +19,12 @@ import { useAppTheme } from "../hooks/useAppTheme";
 export default function ResetPasswordScreen() {
   const router = useRouter();
   const { theme } = useAppTheme();
-  const { session, isLoading, signOut } = useAuth();
+  const {
+    session,
+    isLoading,
+    signOut,
+    isPasswordRecovery: recoveryReady,
+  } = useAuth();
 
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -27,19 +32,6 @@ export default function ResetPasswordScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [updated, setUpdated] = useState(false);
-  const [recoveryReady, setRecoveryReady] = useState(false);
-
-  useEffect(() => {
-    const { data: { subscription } } =
-      supabase.auth.onAuthStateChange((event) => {
-        if (event === "PASSWORD_RECOVERY") {
-          setRecoveryReady(true);
-        }
-      });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
   async function updatePassword() {
     if (busy || !session || !recoveryReady) return;
 

@@ -286,3 +286,16 @@ Pending:
 - Secure account roles and team permissions.
 
 Current stage: 6D.10.
+
+## Progress - 23 December 2026
+
+- Secure invitation and email verification foundation implemented.
+- Team invitation registration and manager approval implemented.
+- Independent identity review database foundation implemented.
+- Recipient registration and My Players interfaces implemented.
+- Signing celebration approved, including signature, club colours,
+  confetti and stamp sound.
+- Date-of-birth formatting updated and TypeScript check passed.
+- Manage Players navigation reorganised into separate views.
+- Slide-and-fade navigation transition adjusted to 400ms.
+- Final compilation and Git synchronisation to be confirmed.

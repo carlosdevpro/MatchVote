@@ -1,3 +1,4 @@
+import NotificationBell from "../components/NotificationBell";
 import { AuthProvider } from "../context/AuthContext";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 
@@ -121,6 +122,8 @@ function AppNavigation() {
 
       <Stack
         screenOptions={{
+          headerRight: () => <NotificationBell />,
+
           headerStyle: {
             backgroundColor: platformTheme.surface,
           },
@@ -171,6 +174,44 @@ function AppNavigation() {
           }}
         />
 
+        {/* PASSWORD RECOVERY */}
+
+        <Stack.Screen
+          name="forgot-password"
+          options={{ title: "Forgot Password" }}
+        />
+
+        <Stack.Screen
+          name="reset-password"
+          options={{
+            title: "Reset Password",
+            headerBackVisible: false,
+            gestureEnabled: false,
+          }}
+        />
+
+        <Stack.Screen
+          name="create-permanent-team"
+          options={{ title: "Create a Team" }}
+        />
+
+        <Stack.Screen
+          name="my-teams"
+          options={{ title: "My Teams" }}
+        />
+
+        <Stack.Screen
+          name="permanent-team-dashboard"
+          options={{ title: "Team Dashboard" }}
+        />
+
+        <Stack.Screen name="join-permanent-team" options={{ title: "Join a Team" }} />
+        <Stack.Screen name="permanent-coaching-staff" options={{ title: "Coaching Staff" }} />
+
+        <Stack.Screen name="notification-centre" options={{ title: "Notifications" }} />
+
+        <Stack.Screen name="permanent-manage-players" options={{ title: "Manage Players" }} />
+        <Stack.Screen name="player-invitation" options={{ title: "Player Invitation", headerRight: () => null }} />
         {/* CLUB REGISTRATION */}
 
         <Stack.Screen

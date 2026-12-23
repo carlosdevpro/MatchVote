@@ -152,3 +152,20 @@ Outstanding issue:
 
 Do not request previously supplied source files unnecessarily.
 Continue with focused changes and minimal testing instructions.
+
+## Handover - 23 December 2026
+
+Current stage: 6F.16, Step 8f.1.
+Brand: PBA. Retain legacy MatchVote repository identifiers.
+
+Next session:
+1. Complete independent player identity reviewer setup.
+2. Correct player card status and prevent redundant invitations.
+3. Complete recipient approval and verification notifications.
+4. Synchronise dashboard and header unread notification badges.
+5. Continue towards external testing.
+
+Use existing fictional players Luca Zola and Franchesco
+Folegnani for testing. Avoid unnecessary new registrations.
+Provide consolidated updates and minimal functional checks.
+Navigation transition duration is 400ms.

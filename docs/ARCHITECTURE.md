@@ -419,3 +419,18 @@ accounts and existing prototype team management contexts.
 
 Password recovery currently uses a localhost redirect and
 requires further runtime testing.
+
+## Architecture update - 23 December 2026
+
+Player invitations use Supabase Edge Functions, Resend,
+email verification codes and authorised development accounts.
+Registration approval and permanent identity verification
+are separate operations.
+
+Manage Players uses dedicated internal navigation views
+while retaining existing permission checks and modal actions.
+Transitions respect reduced-motion accessibility preferences.
+
+Development email delivery uses a controlled test inbox.
+Production email delivery and hosted invitation links remain
+outstanding.

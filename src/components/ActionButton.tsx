@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Feather, FontAwesome5 } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
 
 import {
   fontSize,
@@ -27,6 +29,8 @@ export type ButtonVariant =
 
 interface ActionButtonProps {
   label: string;
+  icon?: string;
+  vectorIcon?: ComponentProps<typeof Feather>["name"] | "trophy";
 
   onPress: () => void;
 
@@ -48,6 +52,8 @@ interface ActionButtonProps {
 
 export default function ActionButton({
   label,
+  icon,
+  vectorIcon,
 
   onPress,
 
@@ -160,17 +166,12 @@ export default function ActionButton({
         pressed && !disabled && styles.pressedButton,
       ]}
     >
-      <Text
-        style={[
-          styles.buttonText,
-
-          {
-            color: textColour,
-          },
-        ]}
-      >
-        {label}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        {vectorIcon === "trophy" ? <FontAwesome5 name="trophy" size={24} color={textColour} /> : vectorIcon ? <Feather name={vectorIcon} size={24} color={textColour} /> : null}
+        <Text style={[styles.buttonText, { color: textColour, flexShrink: 1 }]}>
+          {!vectorIcon && icon ? `${icon}  ` : ""}{label}
+        </Text>
+      </View>
     </Pressable>
   );
 }

@@ -33,7 +33,7 @@ import {
 
 export default function WelcomeScreen() {
   const router = useRouter();
-  const { session, isLoading } = useAuth();
+  const { session, isLoading, isPasswordRecovery } = useAuth();
 
   // ========================================
   // GLOBAL APPLICATION THEME
@@ -104,6 +104,10 @@ export default function WelcomeScreen() {
   // ========================================
   if (isLoading) {
     return null;
+  }
+
+  if (session && isPasswordRecovery) {
+    return <Redirect href="/reset-password" />;
   }
 
   if (session) {

@@ -1,14 +1,24 @@
+import OutstandingTasks from "../components/OutstandingTasks";
 import { useState } from "react";
 import { Redirect, useRouter } from "expo-router";
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
+  View,
 } from "react-native";
 
-import { useAuth } from "../context/AuthContext";
+import {
+  useAuth,
+  type AccountPreference,
+} from "../context/AuthContext";
+
+import { supabase } from "../lib/supabase";
 import { useAppTheme } from "../hooks/useAppTheme";
+import ActionButton from "../components/ActionButton";
 
 export default function MyAccountScreen() {
   const router = useRouter();
@@ -20,6 +30,7 @@ export default function MyAccountScreen() {
     profile,
     isLoading,
     isProfileLoading,
+    isPasswordRecovery,
     profileError,
     refreshProfile,
     signOut,
@@ -27,6 +38,47 @@ export default function MyAccountScreen() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [changingPreference, setChangingPreference] =
+    useState(false);
+
+  const preference = profile?.preferred_account_type;
+
+  async function savePreference(
+    value: AccountPreference
+  ) {
+    if (!user || busy) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({
+          preferred_account_type: value,
+        })
+        .eq("id", user.id)
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error("Account preference was not saved.");
+      }
+
+      refreshProfile();
+      setChangingPreference(false);
+    } catch (value) {
+      setError(
+        value instanceof Error
+          ? value.message
+          : "Unable to save your account preference."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleSignOut() {
     if (busy) return;
@@ -44,6 +96,13 @@ export default function MyAccountScreen() {
     }
   }
 
+  function comingSoon(feature: string) {
+    Alert.alert(
+      feature,
+      "This feature will be connected in the next development stage."
+    );
+  }
+
   if (isLoading) {
     return <ActivityIndicator color={theme.primary} />;
   }
@@ -52,98 +111,328 @@ export default function MyAccountScreen() {
     return <Redirect href="/sign-in" />;
   }
 
+  if (isPasswordRecovery) {
+    return <Redirect href="/reset-password" />;
+  }
+
+  const cardStyle = [
+    styles.card,
+    {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+    },
+  ];
+
   return (
     <ScrollView
       style={{ backgroundColor: theme.background }}
-      contentContainerStyle={{
-        width: "100%",
-        maxWidth: 500,
-        alignSelf: "center",
-        padding: 24,
-        gap: 16,
-      }}
+      contentContainerStyle={styles.container}
     >
-      <Text
-        style={{
-          fontSize: 32,
-          fontWeight: "bold",
-          color: theme.primary,
-        }}
-      >
+      <Text style={[styles.brand, { color: theme.primary }]}>
         PBA
       </Text>
 
-      <Text
-        style={{
-          fontSize: 26,
-          fontWeight: "bold",
-          color: theme.text,
-        }}
-      >
-        {profile
-          ? "Welcome, " + profile.first_name
-          : "My account"}
+      <Text style={[styles.tagline, { color: theme.text }]}>
+        Play. Believe. Achieve.
       </Text>
 
       {isProfileLoading ? (
         <ActivityIndicator color={theme.primary} />
-      ) : profile ? (
-        <Text style={{ color: theme.text, fontSize: 18 }}>
-          {profile.first_name} {profile.last_name}
-        </Text>
-      ) : (
-        <>
+      ) : !profile ? (
+        <View style={cardStyle}>
           <Text style={{ color: theme.danger }}>
-            {profileError || "Your profile is not available yet."}
+            {profileError || "Loading your account profile..."}
           </Text>
 
-          <Pressable onPress={refreshProfile}>
-            <Text style={{ color: theme.primary }}>
-              Retry loading profile
+          <ActionButton
+            label="Retry"
+            onPress={refreshProfile}
+            variant="neutral"
+          />
+        </View>
+      ) : !preference || changingPreference ? (
+        <>
+          <Text style={[styles.heading, { color: theme.text }]}>
+            How will you use PBA?
+          </Text>
+
+          <Text style={{ color: theme.secondaryText }}>
+            Choose your preferred account experience.
+            You can change this at any time.
+          </Text>
+
+          <Pressable
+            disabled={busy}
+            accessibilityRole="button"
+            onPress={() => savePreference("manager_coach")}
+            style={cardStyle}
+          >
+            <Text style={styles.optionIcon}>📋</Text>
+
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Manager / Coach
+            </Text>
+
+            <Text style={{ color: theme.secondaryText }}>
+              Create teams, manage players, organise fixtures
+              and manage matches.
             </Text>
           </Pressable>
+
+          <Pressable
+            disabled={busy}
+            accessibilityRole="button"
+            onPress={() =>
+              savePreference("player_parent_guardian")
+            }
+            style={cardStyle}
+          >
+            <Text style={styles.optionIcon}>👥</Text>
+
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Player / Parent / Guardian
+            </Text>
+
+            <Text style={{ color: theme.secondaryText }}>
+              Join teams, manage availability, follow matches
+              and participate in voting.
+            </Text>
+          </Pressable>
+
+          <Pressable
+            disabled={busy}
+            accessibilityRole="button"
+            onPress={() => savePreference("supporter_fan")}
+            style={cardStyle}
+          >
+            <Text style={styles.optionIcon}>📣</Text>
+
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Supporter / Fan
+            </Text>
+
+            <Text style={{ color: theme.secondaryText }}>
+              Follow your favourite teams, view fixtures,
+              receive live match updates and participate
+              in eligible match voting.
+            </Text>
+          </Pressable>
+
+          <Text style={{
+            color: theme.secondaryText,
+            textAlign: "center",
+          }}>
+            One account. Multiple roles.
+          </Text>
+
+          {busy && (
+            <ActivityIndicator color={theme.primary} />
+          )}
+
+          {changingPreference && preference && (
+            <ActionButton
+              label="Cancel"
+              onPress={() => {
+                if (!busy) setChangingPreference(false);
+              }}
+              variant="neutral"
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <Text style={[styles.heading, { color: theme.text }]}>
+            Welcome, {profile.first_name}
+          </Text>
+
+          <Text style={{
+            color: theme.secondaryText,
+            fontSize: 16,
+          }}>
+            {preference === "manager_coach"
+              ? "Manager / Coach"
+              : preference === "supporter_fan"
+                ? "Supporter / Fan"
+                : "Player / Parent / Guardian"}
+          </Text>
+
+          <View style={cardStyle}>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              {preference === "supporter_fan"
+                ? "My Football Community"
+                : "Team Management"}
+            </Text>
+
+            {preference === "manager_coach" && (
+              <ActionButton
+                label="Create a Team" vectorIcon="plus-circle"
+                onPress={() => router.push("/create-permanent-team")}
+                variant="primary"
+              />
+            )}
+
+            {preference !== "supporter_fan" && (
+              <ActionButton
+                label="Join a Team" vectorIcon="user-plus"
+                onPress={() => router.push("/join-permanent-team")}
+                variant="primary"
+              />
+            )}
+
+            <ActionButton
+              label="Follow a Team" vectorIcon="heart"
+              onPress={() => comingSoon("Follow a Team")}
+              variant="primary"
+            />
+
+            <>
+            <OutstandingTasks />
+            <ActionButton
+              label="My Teams" vectorIcon="shield"
+              onPress={() => router.push("/my-teams")}
+              variant="primary"
+            />
+            </>
+          </View>
+
+          {preference !== "supporter_fan" && (
+            <View style={cardStyle}>
+              <Text style={[styles.cardTitle, { color: theme.text }]}>
+                Player & Family
+              </Text>
+
+              <ActionButton
+                label="My Players" vectorIcon="users"
+                onPress={() => comingSoon("My Players")}
+                variant="primary"
+              />
+
+              <ActionButton
+                label="Player Availability" vectorIcon="calendar"
+                onPress={() => comingSoon("Player Availability")}
+                variant="primary"
+              />
+            </View>
+          )}
+
+          <View style={cardStyle}>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Matchday
+            </Text>
+
+            <ActionButton
+              label="Upcoming Fixtures" vectorIcon="calendar"
+              onPress={() => comingSoon("Upcoming Fixtures")}
+              variant="primary"
+            />
+
+            <ActionButton
+              label="Live Matches" vectorIcon="play-circle"
+              onPress={() => comingSoon("Live Matches")}
+              variant="primary"
+            />
+
+            <ActionButton
+              label="Player Voting" vectorIcon="star"
+              onPress={() => comingSoon("Player Voting")}
+              variant="primary"
+            />
+
+            <ActionButton
+              label="Results & Awards" vectorIcon="trophy"
+              onPress={() => comingSoon("Results & Awards")}
+              variant="primary"
+            />
+          </View>
+
+          <View style={cardStyle}>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Notifications
+            </Text>
+
+            <ActionButton
+              label="My Notifications"
+              onPress={() => comingSoon("My Notifications")}
+              variant="neutral"
+            />
+          </View>
+
+          <View style={cardStyle}>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Account Settings
+            </Text>
+
+            <Text style={{ color: theme.text }}>
+              {profile.first_name} {profile.last_name}
+            </Text>
+
+            <Text style={{ color: theme.secondaryText }}>
+              {user?.email}
+            </Text>
+
+            <ActionButton
+              label="Change Account Preference"
+              onPress={() => {
+                if (!busy) setChangingPreference(true);
+              }}
+              variant="neutral"
+            />
+          </View>
         </>
       )}
 
-      <Text style={{ color: theme.text }}>
-        {user?.email}
-      </Text>
-
-      <Text style={{ color: theme.text }}>
-        Your PBA account is signed in.
-      </Text>
-
-      <Text style={{ color: theme.text }}>
-        Team access and account roles are coming in the next
-        development stage.
-      </Text>
-
-      <Pressable
-        disabled={busy}
-        onPress={handleSignOut}
-        style={{
-          backgroundColor: theme.primary,
-          padding: 16,
-          borderRadius: 10,
-          alignItems: "center",
-          opacity: busy ? 0.6 : 1,
-        }}
-      >
-        <Text
-          style={{
-            color: "#FFFFFF",
-            fontWeight: "bold",
-          }}
-        >
-          {busy ? "Signing out..." : "Sign out"}
-        </Text>
-      </Pressable>
-
       {!!error && (
-        <Text style={{ color: theme.danger }}>
+        <Text
+          accessibilityRole="alert"
+          style={{ color: theme.danger }}
+        >
           {error}
         </Text>
       )}
+
+      <ActionButton
+        label={busy ? "Please wait..." : "Sign out"}
+        onPress={handleSignOut}
+        variant="neutral"
+      />
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    width: "100%",
+    maxWidth: 500,
+    alignSelf: "center",
+    padding: 24,
+    paddingBottom: 48,
+    gap: 16,
+  },
+  brand: {
+    fontSize: 42,
+    fontWeight: "900",
+    textAlign: "center",
+  },
+  tagline: {
+    fontSize: 16,
+    textAlign: "center",
+    marginBottom: 12,
+  },
+  heading: {
+    fontSize: 26,
+    fontWeight: "bold",
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 20,
+    gap: 12,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  optionIcon: {
+    fontSize: 32,
+  },
+});

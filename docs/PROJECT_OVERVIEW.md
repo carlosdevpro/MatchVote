@@ -181,3 +181,15 @@ from permanent authenticated accounts.
 
 The next major milestone is secure permanent team creation
 and authorised team membership.
+
+## Current development position - 23 December 2026
+
+PBA - Play. Believe. Achieve.
+
+Permanent team and player registration functionality is
+being developed and tested using fictional player data.
+Secure invitations and manager registration approval are
+implemented. Independent identity verification and remaining
+notification workflows are the next priorities.
+
+Not yet ready for real youth player data or external release.

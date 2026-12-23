@@ -285,3 +285,17 @@ Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every perf
 - Account role preferences must not grant database permissions.
 - Retain fictional demonstration access during development.
 - Do not introduce real children's data before security testing.
+
+## Decisions - 23 December 2026
+
+- Active Squad and Archived Players have dedicated views.
+- Requests contains outstanding invitations, incoming
+  registrations and membership requests.
+- Red badges identify actionable incoming requests.
+- Navigation uses a 400ms slide-and-fade transition.
+- Two-digit birth years infer the most recent nonfuture year;
+  explicit four-digit years are also accepted.
+- Signing celebrations are presentation features, not legal
+  signatures or evidence of consent.
+- Independent identity verification remains mandatory before
+  issuing permanent registration numbers.
