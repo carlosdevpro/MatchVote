@@ -46,3 +46,6 @@ example
 .matchvote-backups/
 
 .env
+
+# Supabase local CLI files
+supabase/.temp/
