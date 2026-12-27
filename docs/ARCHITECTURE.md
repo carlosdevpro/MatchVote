@@ -434,3 +434,27 @@ Transitions respect reduced-motion accessibility preferences.
 Development email delivery uses a controlled test inbox.
 Production email delivery and hosted invitation links remain
 outstanding.
+
+## Identity verification architecture — 27 December 2026
+
+PBA uses dedicated administrator accounts with TOTP MFA,
+account separation and historical conflict-of-interest protection.
+
+Private evidence storage:
+- Bucket: pba-identity-evidence
+- Metadata: public.pba_identity_evidence
+- Audit: public.pba_identity_evidence_audit
+- Edge Function: identity-evidence
+- Applicant route: src/app/identity-verification.tsx
+- Administrator component: src/components/AdminPortal.tsx
+
+Applicants retrieve their own pending verification applications.
+The Edge Function authorises uploads, checks file size and
+signature, transfers files into private storage and records
+quarantine status and audit events.
+
+Migration 099 grants required service-role table permissions.
+Ordinary accounts retain no direct evidence-table access.
+
+Development uploads are restricted to an explicitly allowlisted
+test account. Real identity documents are not permitted.

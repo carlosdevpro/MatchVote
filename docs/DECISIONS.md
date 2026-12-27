@@ -299,3 +299,20 @@ Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every perf
   signatures or evidence of consent.
 - Independent identity verification remains mandatory before
   issuing permanent registration numbers.
+
+## Decisions — 27 December 2026
+
+- PBA will initially use manual independent identity verification.
+- Paid automated verification may be introduced later.
+- Dedicated administrator accounts are authentication and
+  administration accounts, not ordinary participation accounts.
+- Identity documents must not be exchanged by email.
+- Evidence must remain private and quarantined until screened.
+- File signature checks are not malware screening.
+- Permanent player registration remains separate from ordinary
+  free participation.
+- Preserve permanent player identity across teams and seasons.
+- Season management will support season closure, awards,
+  historical statistics and squad rollover.
+- Prioritise functional application testing and consolidated
+  implementation steps.

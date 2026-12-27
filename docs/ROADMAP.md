@@ -260,3 +260,22 @@ Before external testing:
 
 Continue with permanent fixtures, availability, calendar,
 live matches, voting, statistics and awards.
+
+## Roadmap update — 27 December 2026
+
+Stage 6F.16:
+- A: Remove registrar architecture — complete.
+- B: Independent verification foundations — installed.
+- C: Private evidence upload — fictional web test successful.
+- D: Applicant screen — initial version working; integration pending.
+- E: Administrator verification dashboard — next.
+- F: Approval, rejection and additional evidence workflow — pending.
+- G: Permanent number issuance and security testing — pending.
+- H: Future automated verification integration.
+
+Stage 6F.17: Permanent season management foundations.
+Stage 6G: Permanent fixtures, availability and calendar.
+Stage 6H: Live matches, voting, statistics and awards.
+
+Continue toward private external testing after the required
+functional, security, privacy and safeguarding checks.

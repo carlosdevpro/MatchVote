@@ -169,3 +169,24 @@ Use existing fictional players Luca Zola and Franchesco
 Folegnani for testing. Avoid unnecessary new registrations.
 Provide consolidated updates and minimal functional checks.
 Navigation transition duration is 400ms.
+
+## Session handover — 27 December 2026
+
+Current position: Stage 6F.16C, Step 16 complete.
+Resume with Stage 6F.16E: administrator verification dashboard,
+then complete the applicant navigation and review workflow.
+
+The applicant document upload has been successfully tested
+through the PBA web application using a fictional PNG.
+
+Do not repeat migrations 083–099.
+All have been applied and saved locally.
+
+The administrator portal still displays its original
+secure-access confirmation placeholder.
+
+Prioritise visible application functionality and consolidated
+changes. Avoid unnecessary intermediate checks or repeated
+requests for recently supplied source code.
+
+Use fictional documents only.

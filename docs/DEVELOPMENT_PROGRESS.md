@@ -299,3 +299,40 @@ Current stage: 6D.10.
 - Manage Players navigation reorganised into separate views.
 - Slide-and-fade navigation transition adjusted to 400ms.
 - Final compilation and Git synchronisation to be confirmed.
+
+## Development progress — 27 December 2026
+
+Completed:
+- Removed unused registrar architecture.
+- Installed dedicated administrator portal and TOTP MFA.
+- Implemented administrator account separation.
+- Added historical reviewer conflict protection.
+- Added private evidence storage, metadata and audit foundations.
+- Installed applicant evidence authorisation functions.
+- Installed Expo document picker.
+- Deployed identity-evidence Edge Function.
+- Created applicant Identity Verification screen.
+- Corrected React Native absoluteFill compatibility.
+- Added detailed upload error reporting.
+- Corrected service-role permissions through migration 099.
+
+Confirmed functional results:
+- Administrator authentication successful.
+- Gianfranco account displays two pending applications.
+- Fictional PNG uploaded successfully through PBA.
+- Upload service returned successful quarantine confirmation.
+
+Outstanding:
+- Administrator verification dashboard.
+- Applicant dashboard navigation and player names.
+- Required versus optional document presentation.
+- Secure document viewing and screening.
+- Approval, rejection and further evidence requests.
+- Successful independent permanent-number issuance test.
+- Failed-upload cleanup and retention procedures.
+- Concurrent review protection testing.
+- Production security and privacy assessment.
+- Seven reported npm vulnerabilities require investigation.
+
+Operational review submission remains suspended.
+No real identity documents permitted.

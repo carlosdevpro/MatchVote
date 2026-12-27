@@ -193,3 +193,21 @@ implemented. Independent identity verification and remaining
 notification workflows are the next priorities.
 
 Not yet ready for real youth player data or external release.
+
+## Project update — 27 December 2026
+
+Product name: PBA — Play. Believe. Achieve.
+Legacy MatchVote repository and directory names remain unchanged.
+
+PBA is developing permanent player identities, team memberships,
+family participation, independent identity verification,
+season management and lifetime performance history.
+
+Manual identity verification is the initial approach.
+Automated verification is a potential future enhancement.
+
+The first fictional identity evidence upload has succeeded.
+The administrator review dashboard is the next visible milestone.
+
+The application remains a development prototype and is not
+ready to process real identity documents or external youth users.

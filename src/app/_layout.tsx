@@ -1,5 +1,9 @@
 import NotificationBell from "../components/NotificationBell";
-import { AuthProvider } from "../context/AuthContext";
+import { AuthProvider, useAuth } from "../context/AuthContext";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { usePathname, useRouter, useRootNavigationState } from "expo-router";
+import { supabase } from "../lib/supabase";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 
 import * as SplashScreen from "expo-splash-screen";
@@ -174,6 +178,14 @@ function AppNavigation() {
           }}
         />
 
+        <Stack.Screen
+          name="admin-portal"
+          options={{
+            headerShown: false,
+            gestureEnabled: false,
+          }}
+        />
+
         {/* PASSWORD RECOVERY */}
 
         <Stack.Screen
@@ -332,6 +344,227 @@ function AppNavigation() {
           }}
         />
       </Stack>
+
+      <ReviewerNavigation />
     </ThemeProvider>
+  );
+}
+
+
+function ReviewerNavigation() {
+  const {
+    user,
+    isLoading,
+    isPasswordRecovery,
+    signOut,
+  } = useAuth();
+
+  const { theme } = useAppTheme();
+  const router = useRouter();
+  const pathname = usePathname();
+  const navigation = useRootNavigationState();
+  const userId = user?.id ?? null;
+
+  const [attempt, setAttempt] = useState(0);
+  const [signOutError, setSignOutError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+
+  const [result, setResult] = useState<{
+    id: string;
+    attempt: number;
+    status: "administrator" | "ordinary" | "error";
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setResult(null);
+
+    if (!userId || isPasswordRecovery) return;
+
+    const id = userId;
+
+    async function check() {
+      try {
+        const { data, error } =
+          await supabase.rpc("is_pba_administrator_account");
+
+        if (!active) return;
+
+        setResult({
+          id,
+          attempt,
+          status:
+            error || typeof data !== "boolean"
+              ? "error"
+              : data
+                ? "administrator"
+                : "ordinary",
+        });
+      } catch {
+        if (active) {
+          setResult({ id, attempt, status: "error" });
+        }
+      }
+    }
+
+    void check();
+
+    return () => {
+      active = false;
+    };
+  }, [userId, isPasswordRecovery, attempt]);
+
+  const status =
+    result?.id === userId && result.attempt === attempt
+      ? result.status
+      : null;
+
+  useEffect(() => {
+    if (
+      isLoading ||
+      !navigation?.key ||
+      isPasswordRecovery
+    ) return;
+
+    if (!userId && pathname === "/admin-portal") {
+      router.replace("/sign-in");
+      return;
+    }
+
+    if (!userId) return;
+
+    if (
+      status === "administrator" &&
+      pathname !== "/admin-portal"
+    ) {
+      router.replace("/admin-portal");
+    } else if (
+      status === "ordinary" &&
+      pathname === "/admin-portal"
+    ) {
+      router.replace("/my-account");
+    }
+  }, [
+    userId,
+    status,
+    pathname,
+    navigation?.key,
+    isLoading,
+    isPasswordRecovery,
+    router,
+  ]);
+
+  async function handleSignOut() {
+    if (signingOut) return;
+
+    setSigningOut(true);
+    setSignOutError("");
+
+    try {
+      await signOut();
+    } catch {
+      setSignOutError("Unable to sign out. Please try again.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  const blocked =
+    isLoading ||
+    (!isPasswordRecovery &&
+      ((!userId && pathname === "/admin-portal") ||
+        (!!userId &&
+          (!status ||
+            status === "error" ||
+            (status === "administrator" &&
+              pathname !== "/admin-portal") ||
+            (status === "ordinary" &&
+              pathname === "/admin-portal")))));
+
+  if (!blocked) return null;
+
+  return (
+    <View
+      accessibilityViewIsModal
+      style={[
+        StyleSheet.absoluteFill,
+        {
+          backgroundColor: theme.background,
+          zIndex: 9999,
+          elevation: 9999,
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+          gap: 20,
+        },
+      ]}
+    >
+      <Text
+        style={{
+          color: theme.primary,
+          fontSize: 42,
+          fontWeight: "900",
+        }}
+      >
+        PBA
+      </Text>
+
+      {status === "error" ? (
+        <>
+          <Text
+            accessibilityRole="alert"
+            style={{
+              color: theme.text,
+              fontSize: 18,
+              textAlign: "center",
+            }}
+          >
+            Unable to confirm your account permissions.
+          </Text>
+
+          <Pressable
+            accessibilityRole="button"
+            disabled={signingOut}
+            onPress={() => setAttempt((value) => value + 1)}
+            style={{
+              backgroundColor: theme.primary,
+              padding: 16,
+              borderRadius: 10,
+            }}
+          >
+            <Text style={{ color: "#FFFFFF", fontWeight: "bold" }}>
+              Retry
+            </Text>
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <ActivityIndicator size="large" color={theme.primary} />
+
+          <Text style={{ color: theme.text }}>
+            Confirming account access...
+          </Text>
+        </>
+      )}
+
+      {!!userId && (
+        <Pressable
+          accessibilityRole="button"
+          disabled={signingOut}
+          onPress={handleSignOut}
+          style={{ padding: 12 }}
+        >
+          <Text style={{ color: theme.secondaryText }}>
+            {signingOut ? "Signing out..." : "Sign out"}
+          </Text>
+        </Pressable>
+      )}
+
+      {!!signOutError && (
+        <Text style={{ color: theme.danger }}>
+          {signOutError}
+        </Text>
+      )}
+    </View>
   );
 }
