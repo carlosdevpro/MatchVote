@@ -49,3 +49,5 @@ example
 
 # Supabase local CLI files
 supabase/.temp/
+
+.pba-backups/
