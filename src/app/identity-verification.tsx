@@ -250,7 +250,7 @@ function EvidenceScreen() {
                 </Text>
 
                 <Text style={styles.body}>
-                  Application reference: {app.review_id.slice(0, 8)}
+                  Application reference: {app.review_id.slice(0, 8).toUpperCase()}
                 </Text>
 
                 {types.map((type) => (

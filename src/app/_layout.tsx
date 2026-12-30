@@ -186,6 +186,9 @@ function AppNavigation() {
           }}
         />
 
+        <Stack.Screen name="my-players" options={{ title: "My Players" }} />
+        <Stack.Screen name="my-player-profile" options={{ title: "Player Profile" }} />
+
         {/* PASSWORD RECOVERY */}
 
         <Stack.Screen

@@ -1,3 +1,4 @@
+import AdminVerificationDashboard from "./AdminVerificationDashboard";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -338,6 +339,10 @@ export default function AdminPortal() {
         )}
 
         {stage === "ready" && (
+          <AdminVerificationDashboard />
+        )}
+
+        {false && stage === "ready" && (
           <>
             <Text style={[styles.title, { color: theme.text }]}>
               Secure access confirmed

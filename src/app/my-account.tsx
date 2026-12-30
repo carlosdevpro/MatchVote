@@ -1,6 +1,6 @@
 import OutstandingTasks from "../components/OutstandingTasks";
-import { useState } from "react";
-import { Redirect, useRouter } from "expo-router";
+import { useState, useCallback } from "react";
+import { Redirect, useRouter, useFocusEffect } from "expo-router";
 import {
   ActivityIndicator,
   Alert,
@@ -17,6 +17,7 @@ import {
 } from "../context/AuthContext";
 
 import { supabase } from "../lib/supabase";
+import { getMyPbaPlayers } from "../lib/myPbaPlayers";
 import { useAppTheme } from "../hooks/useAppTheme";
 import ActionButton from "../components/ActionButton";
 
@@ -40,6 +41,114 @@ export default function MyAccountScreen() {
   const [error, setError] = useState("");
   const [changingPreference, setChangingPreference] =
     useState(false);
+
+  const [registrationSummary, setRegistrationSummary] =
+    useState<{
+      userId: string;
+      count: number;
+    } | null>(null);
+
+  const [playerSummary, setPlayerSummary] =
+    useState<{
+      userId: string;
+      count: number;
+    } | null>(null);
+
+  const registrationUserId = user?.id;
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+
+      setPlayerSummary(null);
+
+      if (!registrationUserId || isPasswordRecovery) {
+        return;
+      }
+
+      const userId = registrationUserId;
+
+      async function loadPlayers() {
+        try {
+          const players = await getMyPbaPlayers();
+
+          if (active) {
+            setPlayerSummary({
+              userId,
+              count: players.length,
+            });
+          }
+        } catch {
+          if (active) {
+            setPlayerSummary({
+              userId,
+              count: -1,
+            });
+          }
+        }
+      }
+
+      void loadPlayers();
+
+      return () => {
+        active = false;
+      };
+    }, [registrationUserId, isPasswordRecovery])
+  );
+
+  const playerCount =
+    playerSummary &&
+    playerSummary.userId === registrationUserId
+      ? playerSummary.count
+      : -1;
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+
+      setRegistrationSummary(null);
+
+      if (!registrationUserId || isPasswordRecovery) {
+        return;
+      }
+
+      async function loadRegistrations() {
+        try {
+          const { data, error } = await supabase.rpc(
+            "get_my_pba_identity_applications"
+          );
+
+          if (error) throw error;
+
+          if (active && registrationUserId) {
+            setRegistrationSummary({
+              userId: registrationUserId,
+              count: Array.isArray(data) ? data.length : 0,
+            });
+          }
+        } catch {
+          if (active && registrationUserId) {
+            setRegistrationSummary({
+              userId: registrationUserId,
+              count: -1,
+            });
+          }
+        }
+      }
+
+      void loadRegistrations();
+
+      return () => {
+        active = false;
+      };
+    }, [registrationUserId, isPasswordRecovery])
+  );
+
+  const registrationCount =
+    registrationSummary &&
+    registrationSummary.userId === registrationUserId
+      ? registrationSummary.count
+      : 0;
 
   const preference = profile?.preferred_account_type;
 
@@ -302,10 +411,30 @@ export default function MyAccountScreen() {
               </Text>
 
               <ActionButton
-                label="My Players" vectorIcon="users"
-                onPress={() => comingSoon("My Players")}
+                label={
+                  playerCount >= 0
+                    ? `My Players (${playerCount})`
+                    : "My Players"
+                }
+                vectorIcon="users"
+                onPress={() => router.push("/my-players")}
                 variant="primary"
               />
+
+              {registrationCount !== 0 && (
+                <ActionButton
+                  label={
+                    registrationCount > 0
+                      ? `Permanent Player Registration (${registrationCount})`
+                      : "Permanent Player Registration"
+                  }
+                  vectorIcon="users"
+                  onPress={() =>
+                    router.push("/identity-verification")
+                  }
+                  variant="primary"
+                />
+              )}
 
               <ActionButton
                 label="Player Availability" vectorIcon="calendar"
