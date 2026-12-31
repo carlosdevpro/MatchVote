@@ -76,14 +76,24 @@ const POSITIONS: Record<string, string> = {
   ST: "Striker",
   UT: "Utility Player",
 };
+const PRIMARY_POSITIONS: Record<string, string> = {
+  GK: "Goalkeeper",
+  DEF: "Defender",
+  MID: "Midfielder",
+  ATT: "Attacker",
+};
+function primaryPositionLabel(code: string) {
+  return PRIMARY_POSITIONS[code] ?? positionLabel(code);
+}
 const legacyPositions: Record<string, string> = {
   Goalkeeper: "GK",
-  Defender: "",
-  Midfielder: "",
-  Forward: "",
+  Defender: "DEF",
+  Midfielder: "MID",
+  Forward: "ATT",
   "Utility Player": "UT",
 };
 function positionLabel(code: string) {
+  if (PRIMARY_POSITIONS[code] && code !== "GK") return PRIMARY_POSITIONS[code];
   return POSITIONS[code] ? `${POSITIONS[code]} (${code})` : code;
 }
 
@@ -148,7 +158,7 @@ export default function PermanentManagePlayers() {
   const generation = useRef(0);
   const [confirm, setConfirm] = useState<{
     id: string;
-    kind: "remove" | "withdraw" | "delete";
+    kind: "remove" | "withdraw";
     name: string;
   } | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
@@ -336,11 +346,11 @@ export default function PermanentManagePlayers() {
     setShirt(p?.shirt_number == null ? "" : String(p.shirt_number));
     const previous = p?.position ?? "";
     setPosition(
-      POSITIONS[previous] ? previous : (legacyPositions[previous] ?? ""),
+      (PRIMARY_POSITIONS[previous] || POSITIONS[previous]) ? previous : (legacyPositions[previous] ?? ""),
     );
     setAdditional(p?.additional_positions ?? []);
     setLegacyUnresolved(
-      !!previous && !POSITIONS[previous] && !legacyPositions[previous],
+      !!previous && !PRIMARY_POSITIONS[previous] && !POSITIONS[previous] && !legacyPositions[previous],
     );
     setPositionMenu(null);
     setCode("");
@@ -687,7 +697,7 @@ export default function PermanentManagePlayers() {
         </Text>
         <Text style={{ color: theme.secondaryText }}>
           Shirt: {p.shirt_number ?? "Not set"} ·{" "}
-          {p.position ? positionLabel(p.position) : "Position not set"}
+          {p.position ? primaryPositionLabel(p.position) : "Position not set"}
         </Text>
         {!!p.additional_positions?.length && (
           <Text style={{ color: theme.secondaryText }}>
@@ -739,21 +749,6 @@ export default function PermanentManagePlayers() {
               />
             )}
           </>
-        )}
-        {manager && (
-          <ActionButton
-            label="Delete Player"
-            variant="danger"
-            disabled={busy}
-            onPress={() => {
-              setSelectedPlayer(null);
-              setConfirm({
-                id: p.membership_id,
-                kind: "delete",
-                name: `${p.first_name} ${p.last_name}`,
-              });
-            }}
-          />
         )}
         <ActionButton
           label="Close"
@@ -1085,7 +1080,7 @@ export default function PermanentManagePlayers() {
                     <Text style={{ color: theme.text, fontWeight: "600" }}>
                       Primary position (optional)
                     </Text>
-                    {editing?.position && !POSITIONS[editing.position] && (
+                    {editing?.position && !PRIMARY_POSITIONS[editing.position] && !POSITIONS[editing.position] && (
                       <Text style={{ color: theme.secondaryText }}>
                         Previous position: {editing.position}. Select a new
                         position if required.
@@ -1093,7 +1088,7 @@ export default function PermanentManagePlayers() {
                     )}
                     <ActionButton
                       label={
-                        (position ? positionLabel(position) : "Not assigned") +
+                        (position ? primaryPositionLabel(position) : "Not assigned") +
                         " ▾"
                       }
                       variant="neutral"
@@ -1106,11 +1101,11 @@ export default function PermanentManagePlayers() {
                     />
                     {positionMenu === "primary" && (
                       <View style={{ gap: 5 }}>
-                        {["", ...Object.keys(POSITIONS)].map((p) => (
+                        {["", ...Object.keys(PRIMARY_POSITIONS)].map((p) => (
                           <ActionButton
                             key={p || "none"}
                             label={
-                              (p ? positionLabel(p) : "Not assigned") +
+                              (p ? primaryPositionLabel(p) : "Not assigned") +
                               (position === p ? " ✓" : "")
                             }
                             variant={position === p ? "primary" : "neutral"}
@@ -1447,23 +1442,17 @@ export default function PermanentManagePlayers() {
       <ConfirmationModal
         visible={!!confirm && loaded === scope}
         title={
-          confirm?.kind === "delete"
-            ? "Delete player?"
-            : confirm?.kind === "remove"
+          confirm?.kind === "remove"
               ? "Archive player?"
               : "Withdraw request?"
         }
         message={
-          confirm?.kind === "delete"
-            ? `Permanently delete ${confirm.name} from this squad? This cannot be undone. Players with protected history cannot be deleted.`
-            : confirm?.kind === "remove"
-              ? `Archive ${confirm.name} from this squad? Their permanent identity and history will be retained.`
+          confirm?.kind === "remove"
+              ? `Archive ${confirm.name} from this squad? Their permanent identity and history will be retained. Any eligible linked player, parent or guardian accounts will automatically be notified.`
               : `Withdraw the request for ${confirm?.name ?? ""}?`
         }
         confirmLabel={
-          confirm?.kind === "delete"
-            ? "Delete Player"
-            : confirm?.kind === "remove"
+          confirm?.kind === "remove"
               ? "Archive Player"
               : "Withdraw Request"
         }
@@ -1475,18 +1464,14 @@ export default function PermanentManagePlayers() {
           const c = confirm;
           void mutate(
             () =>
-              c.kind === "delete"
-                ? supabase.rpc("delete_team_player", { p_membership_id: c.id })
-                : c.kind === "remove"
+              c.kind === "remove"
                   ? supabase.rpc("remove_team_player", {
                       p_membership_id: c.id,
                     })
                   : supabase.rpc("withdraw_team_player_request", {
                       p_request_id: c.id,
                     }),
-            c.kind === "delete"
-              ? "Player deleted from squad."
-              : c.kind === "remove"
+            c.kind === "remove"
                 ? "Player archived."
                 : "Request withdrawn.",
           );

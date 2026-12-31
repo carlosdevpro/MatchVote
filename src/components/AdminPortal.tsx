@@ -1,3 +1,4 @@
+import AdminPermanentPlayers from "./AdminPermanentPlayers";
 import AdminVerificationDashboard from "./AdminVerificationDashboard";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -21,6 +22,7 @@ export default function AdminPortal() {
   const { theme } = useAppTheme();
   const { user, signOut } = useAuth();
 
+  const [section, setSection] = useState<"verification" | "players">("verification");
   const [stage, setStage] = useState<Stage>("loading");
   const [factorId, setFactorId] = useState("");
   const [secret, setSecret] = useState("");
@@ -81,7 +83,8 @@ export default function AdminPortal() {
   }
 
   useEffect(() => {
-    void initialise();
+    const timer = setTimeout(() => { void initialise(); }, 0);
+    return () => clearTimeout(timer);
   }, [user?.id]);
 
   async function enrol() {
@@ -339,7 +342,10 @@ export default function AdminPortal() {
         )}
 
         {stage === "ready" && (
-          <AdminVerificationDashboard />
+          <>
+            <ActionButton label={section === "verification" ? "Manage Permanent Players" : "Verification Dashboard"} onPress={() => setSection(value => value === "verification" ? "players" : "verification")} />
+            {section === "verification" ? <AdminVerificationDashboard /> : <AdminPermanentPlayers />}
+          </>
         )}
 
         {false && stage === "ready" && (
