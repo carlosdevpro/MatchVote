@@ -1,3 +1,6 @@
+import PermanentFootballOperations from "../components/PermanentFootballOperations";
+import { useLocalSearchParams } from "expo-router";
+
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 
@@ -52,7 +55,7 @@ function getStatusLabel(status: CalendarEventStatus): string {
 // FIXTURES SCREEN
 // ==========================================
 
-export default function FixturesScreen() {
+function LegacyFixturesScreen() {
   const router = useRouter();
   const { activeTeam } = useClubs();
   const { theme } = useAppTheme(activeTeam?.clubId ?? undefined);
@@ -540,3 +543,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 });
+
+
+export default function FixturesScreen() {
+ const {teamId} = useLocalSearchParams<{teamId?: string}>();
+ return typeof teamId === "string" && teamId ? <PermanentFootballOperations teamId={teamId} mode="fixtures" /> : <LegacyFixturesScreen />;
+}

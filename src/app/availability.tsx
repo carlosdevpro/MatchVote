@@ -1,3 +1,5 @@
+import PermanentFootballOperations from "../components/PermanentFootballOperations";
+
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -47,7 +49,7 @@ function formatDate(date: string) {
   });
 }
 
-export default function AvailabilityScreen() {
+function LegacyAvailabilityScreen() {
   const router = useRouter();
 
   const { fixtureId } = useLocalSearchParams<{
@@ -521,4 +523,10 @@ function createStyles(theme: ThemeColours) {
       color: theme.secondaryText,
     },
   });
+}
+
+
+export default function AvailabilityScreen() {
+ const {teamId} = useLocalSearchParams<{teamId?: string}>();
+ return typeof teamId === "string" && teamId ? <PermanentFootballOperations teamId={teamId} mode="availability" /> : <LegacyAvailabilityScreen />;
 }

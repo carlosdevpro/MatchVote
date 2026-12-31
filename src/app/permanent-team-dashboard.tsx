@@ -1,3 +1,4 @@
+
 import DashboardCard from "../components/DashboardCard";
 import OutstandingTasks from "../components/OutstandingTasks";
 import TeamIdentityBanner from "../components/TeamIdentityBanner";
@@ -214,7 +215,7 @@ export default function PermanentTeamDashboard() {
   function renderTiles(items: { label: string; icon: string }[]) {
     return <View style={styles.grid}>
       {items.map((item) => {
-        const enabled = item.label === "Manage Players";
+        const enabled = MANAGEMENT.some(entry => entry.label === item.label);
         const icons = {
           "Manage Players": "people-outline",
           "Team Calendar": "calendar-outline",
@@ -225,10 +226,10 @@ export default function PermanentTeamDashboard() {
           "Season Awards": "trophy-outline",
         } as const;
         return <DashboardCard key={item.label} title={item.label}
-          subtitle={enabled ? "Squad & registration" : "Coming soon"}
+          subtitle={enabled ? (item.label === "Manage Players" ? "Squad & registration" : "Team operations") : "Coming soon"}
           icon={icons[item.label as keyof typeof icons] ?? "apps-outline"}
           enabled={enabled}
-          onPress={() => { if (enabled && visibleTeam) router.push({pathname: "/permanent-manage-players", params: {teamId: visibleTeam.id}}); }} />;
+          onPress={() => { if (!enabled || !visibleTeam) return; const pathname = item.label === "Manage Players" ? "/permanent-manage-players" : item.label === "Fixtures" ? "/fixtures" : item.label === "Team Calendar" ? "/team-calendar" : "/availability"; router.push({pathname, params: {teamId: visibleTeam.id}}); }} />;
       })}
     </View>;
   }
@@ -486,3 +487,4 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
 });
+

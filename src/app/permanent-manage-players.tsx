@@ -95,7 +95,7 @@ type Player = {
   additional_positions: string[];
   first_name: string;
   last_name: string;
-  date_of_birth: string;
+  date_of_birth: string | null;
   shirt_number: number | null;
   position: string | null;
   status: string;
@@ -392,16 +392,21 @@ export default function PermanentManagePlayers() {
       return;
     }
     if (form === "new") {
-      if (!first.trim() || !last.trim() || !birthOptions.length) {
-        setError(
-          "Enter both names and a valid date of birth in DD/MM/YYYY format.",
-        );
+      if (!first.trim() || !last.trim()) {
+        setError("Enter both names.");
         return;
       }
-      const iso = birthOptions.length === 1 ? birthOptions[0] : birthYearChoice;
-      if (!birthOptions.includes(iso)) {
-        setError("Please select the full birth year.");
-        return;
+      let iso: string | null = null;
+      if (dob.trim()) {
+        if (!birthOptions.length) {
+          setError("Enter a valid date of birth or leave it blank.");
+          return;
+        }
+        iso = birthOptions.length === 1 ? birthOptions[0] : birthYearChoice;
+        if (!birthOptions.includes(iso)) {
+          setError("Please select the full birth year.");
+          return;
+        }
       }
       void mutate(
         () =>
@@ -471,7 +476,7 @@ export default function PermanentManagePlayers() {
             label === "First name" || label === "Last name" ? "words" : "none"
           }
           keyboardType={
-            label === "Date of birth" || label === "Shirt number (optional)"
+            label === "Date of birth (optional)" || label === "Shirt number (optional)"
               ? "number-pad"
               : "default"
           }
@@ -689,9 +694,14 @@ export default function PermanentManagePlayers() {
             Additional: {p.additional_positions.map(positionLabel).join(", ")}
           </Text>
         )}
+        {p.date_of_birth === null && (
+          <Text style={{ color: theme.secondaryText }}>
+            Date of birth: Not provided. Registration invitations require a later identity-details update.
+          </Text>
+        )}
         {p.status === "active" && (
           <>
-            {manager && p.registration_status !== "verified" && (
+            {manager && p.registration_status !== "verified" && p.date_of_birth !== null && (
               <ActionButton
                 label="Invite to Register"
                 disabled={busy}
@@ -1014,7 +1024,7 @@ export default function PermanentManagePlayers() {
                       100,
                     )}
                     {field(
-                      "Date of birth",
+                      "Date of birth (optional)",
                       dob,
                       (v) => {
                         setDob(formatBirthDate(v));
@@ -1023,6 +1033,9 @@ export default function PermanentManagePlayers() {
                       "DD/MM/YYYY",
                       10,
                     )}
+                    <Text style={{ color: theme.secondaryText }}>
+                      Leave blank if unknown. Required before permanent PBA verification.
+                    </Text>
                     {birthOptions.length === 1 && (
                       <Text style={{ color: theme.secondaryText }}>
                         Date of birth:{" "}
@@ -1346,6 +1359,7 @@ export default function PermanentManagePlayers() {
           "guardian",
           ...(teamInvite ||
           (invite &&
+            invite.date_of_birth !== null &&
             invite.date_of_birth <=
               new Date(
                 new Date().getFullYear() - 18,

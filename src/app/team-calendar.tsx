@@ -1,3 +1,6 @@
+import PermanentFootballOperations from "../components/PermanentFootballOperations";
+import { useLocalSearchParams } from "expo-router";
+
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
@@ -47,7 +50,7 @@ function capitalise(value: string): string {
 // TEAM CALENDAR SCREEN
 // ==========================================
 
-export default function TeamCalendarScreen() {
+function LegacyTeamCalendarScreen() {
   const router = useRouter();
 
   const { activeTeam } = useClubs();
@@ -840,4 +843,10 @@ function createStyles(theme: ThemeColours) {
       fontWeight: "bold",
     },
   });
+}
+
+
+export default function TeamCalendarScreen() {
+ const {teamId} = useLocalSearchParams<{teamId?: string}>();
+ return typeof teamId === "string" && teamId ? <PermanentFootballOperations teamId={teamId} mode="calendar" /> : <LegacyTeamCalendarScreen />;
 }
