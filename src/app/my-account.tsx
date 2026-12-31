@@ -369,7 +369,9 @@ export default function MyAccountScreen() {
             <Text style={[styles.cardTitle, { color: theme.text }]}>
               {preference === "supporter_fan"
                 ? "My Football Community"
-                : "Team Management"}
+                : preference === "manager_coach"
+                  ? "Team Management & Coaching"
+                  : "My Football Teams"}
             </Text>
 
             {preference === "manager_coach" && (
@@ -380,19 +382,13 @@ export default function MyAccountScreen() {
               />
             )}
 
-            {preference !== "supporter_fan" && (
+            {preference === "manager_coach" && (
               <ActionButton
-                label="Join a Team" vectorIcon="user-plus"
+                label="Join a Coaching Team" vectorIcon="user-plus"
                 onPress={() => router.push("/join-permanent-team")}
                 variant="primary"
               />
             )}
-
-            <ActionButton
-              label="Follow a Team" vectorIcon="heart"
-              onPress={() => comingSoon("Follow a Team")}
-              variant="primary"
-            />
 
             <>
             <OutstandingTasks />
@@ -421,6 +417,7 @@ export default function MyAccountScreen() {
                 variant="primary"
               />
 
+              <ActionButton label="Register a Player" vectorIcon="user-plus" onPress={() => router.push("/pba-register-player")} variant="primary" />
               {registrationCount !== 0 && (
                 <ActionButton
                   label={
@@ -481,7 +478,7 @@ export default function MyAccountScreen() {
 
             <ActionButton
               label="My Notifications"
-              onPress={() => comingSoon("My Notifications")}
+              onPress={() => router.push("/notification-centre")}
               variant="neutral"
             />
           </View>
