@@ -1,3 +1,4 @@
+import PermanentMatchReport from "../components/PermanentMatchReport";
 import { useEffect, useState } from "react";
 
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -344,20 +345,20 @@ function LegacyMatchdaySquadScreen() {
 
 
 type PermanentPlayer = { membership_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string | null; availability: string; selected: boolean };
-type PermanentSquad = { opposition: string; kickoff_at: string; schedule_version: number; match_updated_at: string | null; editable: boolean; players: PermanentPlayer[] };
+type PermanentSquad = { match_status?: string; squad_confirmed: boolean; squad_confirmed_at: string | null; can_confirm_squad: boolean; can_open_live_reporting: boolean; selection_opens_at: string; opposition: string; kickoff_at: string; schedule_version: number; match_updated_at: string | null; editable: boolean; players: PermanentPlayer[] };
 export default function MatchdaySquadScreen() {
-  const { teamId, fixtureId } = useLocalSearchParams<{teamId?: string; fixtureId?: string}>();
-  if (typeof teamId === "string" && teamId) return <PermanentGate teamId={teamId} fixtureId={typeof fixtureId === "string" ? fixtureId : ""}/>;
+  const { teamId, fixtureId, viewReport } = useLocalSearchParams<{teamId?: string; fixtureId?: string; viewReport?: string}>();
+  if (typeof teamId === "string" && teamId) return <PermanentGate viewReport={viewReport === "1"} teamId={teamId} fixtureId={typeof fixtureId === "string" ? fixtureId : ""}/>;
   return <LegacyMatchdaySquadScreen/>;
 }
-function PermanentGate({teamId, fixtureId}: {teamId:string; fixtureId:string}) {
+function PermanentGate({teamId, fixtureId, viewReport}: {teamId:string; fixtureId:string; viewReport:boolean}) {
   const {user, session, isLoading, isPasswordRecovery} = useAuth();
   if (isLoading) return <ActivityIndicator/>;
   if (!user || !session) return <Redirect href="/sign-in"/>;
   if (isPasswordRecovery) return <Redirect href="/reset-password"/>;
-  return <PermanentSquadScreen key={`${user.id}:${teamId}:${fixtureId}`} teamId={teamId} fixtureId={fixtureId}/>;
+  return <PermanentSquadScreen viewReport={viewReport} key={`${user.id}:${teamId}:${fixtureId}:${viewReport}`} teamId={teamId} fixtureId={fixtureId}/>;
 }
-function PermanentSquadScreen({teamId, fixtureId}: {teamId:string; fixtureId:string}) {
+function PermanentSquadScreen({teamId, fixtureId, viewReport}: {teamId:string; fixtureId:string; viewReport:boolean}) {
   const router = useRouter();
   const {theme} = useAppTheme();
   const [data,setData] = useState<PermanentSquad|null>(null);
@@ -366,6 +367,7 @@ function PermanentSquadScreen({teamId, fixtureId}: {teamId:string; fixtureId:str
   const [saved,setSaved] = useState(false);
   const [busy,setBusy] = useState(false);
   const [attempt,setAttempt] = useState(0);
+  const [loadedAt,setLoadedAt] = useState(0);
   useEffect(()=>{
     let current = true;
     async function load(){
@@ -373,15 +375,32 @@ function PermanentSquadScreen({teamId, fixtureId}: {teamId:string; fixtureId:str
       if (!current) return;
       if (result.error) {setError(result.error.message);return;}
       const next = result.data as PermanentSquad;
-      setData(next);setSelectedIds(next.players.filter(p=>p.selected).map(p=>p.membership_id));
+      setLoadedAt(Date.now());setData(next);setSelectedIds(next.players.filter(p=>p.selected).map(p=>p.membership_id));
     }
     void load().catch(e=>{if(current)setError(e instanceof Error?e.message:"Unable to load squad.");});
     return ()=>{current=false;};
   },[teamId,fixtureId,attempt]);
   const canSelect = Boolean(data?.editable && !busy);
-  function choose(ids:string[]){if(!canSelect)return;setSelectedIds(ids);setSaved(false);setError("");}
+  const persistedIds = data?.players.filter(p=>p.selected).map(p=>p.membership_id) ?? [];
+  const dirty = selectedIds.length !== persistedIds.length || selectedIds.some(id=>!persistedIds.includes(id));
+  const canConfirm = Boolean(data?.can_confirm_squad && !dirty && !busy);
+  const canReport = Boolean((data?.can_open_live_reporting || (data?.squad_confirmed && (data.match_status === "completed" || new Date(data.kickoff_at).getTime() <= loadedAt))) && !dirty && !busy);
+  const [reportPreview,setReportPreview] = useState(viewReport);
+  async function confirmSquad(){
+    if(!data || !canConfirm)return;
+    setBusy(true);setError("");setSaved(false);
+    try {
+      const result=await supabase.rpc("pba_staff_confirm_matchday_squad",{p_team_id:teamId,p_fixture_id:fixtureId,p_expected_version:data.schedule_version,p_expected_match_updated_at:data.match_updated_at});
+      if(result.error)throw new Error(result.error.message);
+      const refreshed=await supabase.rpc("pba_staff_matchday_squad",{p_team_id:teamId,p_fixture_id:fixtureId});
+      if(refreshed.error)throw new Error("Confirmation submitted, but refresh failed. Please refresh the squad.");
+      const next=refreshed.data as PermanentSquad;
+      setLoadedAt(Date.now());setData(next);setSelectedIds(next.players.filter(p=>p.selected).map(p=>p.membership_id));
+    }catch(e){setData(null);setError(e instanceof Error?e.message:"Unable to confirm squad.");}finally{setBusy(false);}
+  }
+  function choose(ids:string[]){if(!canSelect)return;setSelectedIds(ids);setReportPreview(false);setSaved(false);setError("");}
   async function saveSquad(){
-    if(!data || !canSelect || !selectedIds.length)return;
+    if(!data || !canSelect || !dirty)return;
     setBusy(true);setError("");setSaved(false);
     try {
       const result=await supabase.rpc("pba_staff_save_matchday_squad",{p_team_id:teamId,p_fixture_id:fixtureId,p_membership_ids:selectedIds,p_expected_version:data.schedule_version,p_expected_match_updated_at:data.match_updated_at});
@@ -389,30 +408,38 @@ function PermanentSquadScreen({teamId, fixtureId}: {teamId:string; fixtureId:str
       const refreshed=await supabase.rpc("pba_staff_matchday_squad",{p_team_id:teamId,p_fixture_id:fixtureId});
       if(refreshed.error){setData(null);throw new Error("Squad saved, but refresh failed. Please reload.");}
       const next=refreshed.data as PermanentSquad;
-      setData(next);setSelectedIds(next.players.filter(p=>p.selected).map(p=>p.membership_id));setSaved(true);
+      setLoadedAt(Date.now());setData(next);setSelectedIds(next.players.filter(p=>p.selected).map(p=>p.membership_id));setSaved(true);
     }catch(e){setError(e instanceof Error?e.message:"Unable to save squad.");}finally{setBusy(false);}
   }
-  function reload(){setData(null);setError("");setSaved(false);setAttempt(a=>a+1);}
+  function reload(){setReportPreview(false);setData(null);setError("");setSaved(false);setAttempt(a=>a+1);}
+  if(reportPreview) return <PermanentMatchReport teamId={teamId} fixtureId={fixtureId} onClose={reload} onBackToFixtures={()=>router.dismissTo({pathname:"/fixtures",params:{teamId}})}/>;
   return <ScrollView style={[styles.screen,{backgroundColor:theme.background}]} contentContainerStyle={styles.content}>
     <Text style={[styles.heading,{color:theme.text}]}>Matchday Squad</Text>
     {!data&&!error&&<ActivityIndicator/>}
     {data&&<>
       <Text style={[styles.fixtureTitle,{color:theme.text}]}>vs {data.opposition}</Text>
-      <Text style={{color:theme.secondaryText}}>{new Date(data.kickoff_at).toLocaleString("en-GB")}</Text>
-      <Text style={[styles.description,{color:theme.secondaryText}]}>Select the players who are actually attending today&apos;s match.</Text>
+      <View style={[styles.summary,{backgroundColor:theme.surface,borderColor:theme.border,gap:4}]}><Text style={{color:theme.text,fontSize:18,fontWeight:"700"}}>{new Date(data.kickoff_at).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"})}</Text><Text style={{color:theme.secondaryText}}>KICK-OFF</Text><Text style={{color:theme.primary,fontSize:28,fontWeight:"800"}}>{new Date(data.kickoff_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}</Text></View>
+      <Text style={[styles.description,{color:theme.secondaryText}]}>{data.editable?"Select the players attending today’s match.":"Squad selection is available only on matchday."}</Text>
       <View style={[styles.summary,{backgroundColor:theme.surface,borderColor:theme.border}]}><Text style={[styles.selectedCount,{color:theme.success}]}>{selectedIds.length}</Text><Text style={{color:theme.secondaryText}}>Players selected</Text></View>
       {canSelect&&<View style={styles.shortcuts}>{[{label:"Available",ids:data.players.filter(p=>p.availability==="available").map(p=>p.membership_id)},{label:"Select All",ids:data.players.map(p=>p.membership_id)},{label:"Clear All",ids:[]}].map(o=><Pressable key={o.label} style={[styles.shortcutButton,{backgroundColor:theme.surface,borderColor:theme.border}]} onPress={()=>choose(o.ids)}><Text style={[styles.shortcutText,{color:theme.text}]}>{o.label}</Text></Pressable>)}</View>}
       <Text style={[styles.sectionHeading,{color:theme.text}]}>Squad Players</Text>
       <Text style={[styles.description,{color:theme.secondaryText}]}>Availability is a guide only. You can select any active player.</Text>
       {!data.players.length&&<Text style={{color:theme.secondaryText}}>No active players.</Text>}
       {data.players.map(p=>{const selected=selectedIds.includes(p.membership_id);return <Pressable key={p.membership_id} disabled={!canSelect} accessibilityRole="checkbox" accessibilityState={{checked:selected,disabled:!canSelect}} onPress={()=>choose(selected?selectedIds.filter(id=>id!==p.membership_id):[...selectedIds,p.membership_id])} style={[styles.playerCard,{backgroundColor:selected?theme.successBackground:theme.surface,borderColor:selected?theme.success:theme.border}]}><View style={[styles.shirtNumber,{backgroundColor:theme.surfaceSecondary}]}><Text style={[styles.shirtText,{color:theme.text}]}>{p.shirt_number??"–"}</Text></View><View style={styles.playerInfo}><Text style={[styles.playerName,{color:theme.text}]}>{p.first_name} {p.last_name}</Text><Text style={[styles.availability,{color:p.availability==="available"?theme.success:p.availability==="unavailable"?theme.danger:p.availability==="unsure"?theme.warning:theme.secondaryText}]}>{p.availability==="available"?"Available":p.availability==="unavailable"?"Unavailable":p.availability==="unsure"?"Unsure":"No response"}</Text></View><View style={[styles.checkbox,selected&&styles.checkedBox]}>{selected&&<Text style={styles.checkmark}>✓</Text>}</View></Pressable>;})}
-      {!data.editable&&<Text style={{color:theme.secondaryText}}>This matchday squad is locked.</Text>}
-      {data.editable&&<Pressable disabled={!canSelect||!selectedIds.length} style={[styles.saveButton,{backgroundColor:theme.primary,opacity:canSelect&&selectedIds.length?1:0.5}]} onPress={()=>void saveSquad()}><Text style={[styles.saveButtonText,{color:theme.onPrimary}]}>{busy?"Saving…":`Save Matchday Squad (${selectedIds.length})`}</Text></Pressable>}
+      {!data.editable&&<Text style={{color:theme.secondaryText}}>{data.selection_opens_at && new Date(data.selection_opens_at).getTime()>loadedAt ? `Squad selection opens on ${new Date(data.selection_opens_at).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/London"})} at 00:00 (UK time). Refresh on matchday.` : "This matchday squad is locked."}</Text>}
+      {data.editable&&<Pressable disabled={!canSelect||!dirty} style={[styles.saveButton,{backgroundColor:theme.primary,opacity:canSelect&&dirty?1:0.5}]} onPress={()=>void saveSquad()}><Text style={[styles.saveButtonText,{color:theme.onPrimary}]}>{busy?"Saving…":`Save Matchday Squad (${selectedIds.length})`}</Text></Pressable>}
+      <View style={[styles.summary,{backgroundColor:theme.surface,borderColor:theme.border,gap:8}]}>
+        <Text style={{color:data.squad_confirmed&&!dirty?theme.success:theme.text,fontWeight:"700",fontSize:16}}>{dirty?"Unsaved squad changes":data.squad_confirmed?"Matchday squad confirmed":persistedIds.length?"Saved squad — awaiting confirmation":"No saved players"}</Text>
+        {dirty&&<Text style={{color:theme.secondaryText}}>Save your changes before confirming or opening live reporting.</Text>}
+        {data.editable&&!data.squad_confirmed&&<Pressable disabled={!canConfirm} style={[styles.saveButton,{backgroundColor:theme.primary,opacity:canConfirm?1:0.5,alignSelf:"stretch"}]} onPress={()=>void confirmSquad()}><Text style={[styles.saveButtonText,{color:theme.onPrimary}]}>Confirm Matchday Squad</Text></Pressable>}
+        {canReport&&<Pressable style={[styles.saveButton,{backgroundColor:theme.primary,alignSelf:"stretch"}]} onPress={()=>setReportPreview(true)}><Text style={[styles.saveButtonText,{color:theme.onPrimary}]}>Match Reporting</Text></Pressable>}
+
+      </View>
     </>}
     {!!error&&<Text style={{color:theme.danger}}>{error}</Text>}
     {saved&&<Text style={{color:theme.success}}>Matchday squad saved successfully.</Text>}
     <Pressable disabled={busy} style={[styles.secondaryButton,{borderColor:theme.border}]} onPress={reload}><Text style={[styles.secondaryButtonText,{color:theme.text}]}>Refresh Squad</Text></Pressable>
-    <Pressable disabled={busy} style={[styles.secondaryButton,{borderColor:theme.border}]} onPress={()=>router.back()}><Text style={[styles.secondaryButtonText,{color:theme.text}]}>Back to Fixture</Text></Pressable>
+    <Pressable disabled={busy} style={[styles.secondaryButton,{borderColor:theme.border}]} onPress={()=>router.dismissTo({pathname:"/fixtures",params:{teamId}})}><Text style={[styles.secondaryButtonText,{color:theme.text}]}>Back to Fixtures</Text></Pressable>
   </ScrollView>;
 }
 

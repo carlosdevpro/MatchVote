@@ -106,3 +106,19 @@ export function getPlayerBirthDetails(value: string | null, today = new Date()) 
   if (age < 0) return null;
   return { date: `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}`, age };
 }
+
+// Application IDs are not player identity IDs. Keep these records separate.
+export type PendingChild = {
+  submission_id: string;
+  first_name: string;
+  last_name: string;
+  date_of_birth: string;
+  relationship: string;
+};
+
+export async function getMyPendingChildren(): Promise<PendingChild[]> {
+  const { data, error } = await supabase.rpc("get_my_pba_pending_children");
+  if (error) throw error;
+  if (!Array.isArray(data)) throw new Error("Unable to retrieve pending registrations.");
+  return data as PendingChild[];
+}

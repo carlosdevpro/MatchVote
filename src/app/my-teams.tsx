@@ -1,3 +1,4 @@
+import { ChildSchedule, getChildTeams, type ChildTeam } from "../components/ChildFootball";
 import OutstandingTasks from "../components/OutstandingTasks";
 import { useCallback, useState } from "react";
 import {
@@ -54,6 +55,7 @@ export default function MyTeamsScreen() {
 
   const userId = user?.id;
 
+  const [children, setChildren] = useState<ChildTeam[]>([]);
   const [teams, setTeams] = useState<ManagedTeam[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -63,9 +65,11 @@ export default function MyTeamsScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      void reload; // Explicit refresh token.
       let active = true;
 
       setTeams([]);
+      setChildren([]);
       setError("");
       setLoading(true);
       setLoadedFor(null);
@@ -77,6 +81,8 @@ export default function MyTeamsScreen() {
         }
 
         try {
+          const childTeams = await getChildTeams();
+          if (active) setChildren(childTeams);
           const {
             data: membershipData,
             error: membershipError,
@@ -227,7 +233,7 @@ export default function MyTeamsScreen() {
             variant="neutral"
           />
         </View>
-      ) : visibleTeams.length === 0 ? (
+      ) : visibleTeams.length === 0 && children.length === 0 ? (
         <View style={cardStyle}>
           <Text style={[
             styles.cardTitle,
@@ -237,15 +243,14 @@ export default function MyTeamsScreen() {
           </Text>
 
           <Text style={{ color: theme.secondaryText }}>
-            Your authorised coaching memberships
-            will appear here.
+            Your coaching memberships and children’s authorised teams will appear here.
           </Text>
         </View>
       ) : (
         <>
           <Text style={{ color: theme.secondaryText }}>
-            {visibleTeams.length} active{" "}
-            {visibleTeams.length === 1
+            {new Set([...visibleTeams.map(t=>t.id), ...children.map(c=>c.team_id)]).size} active{" "}
+            {new Set([...visibleTeams.map(t=>t.id), ...children.map(c=>c.team_id)]).size === 1
               ? "team"
               : "teams"}
           </Text>
@@ -322,8 +327,17 @@ export default function MyTeamsScreen() {
                 variant="primary"
               />
               </>
+              {children.filter(c => c.team_id === team.id).map(c => <ChildSchedule key={c.membership_id} child={c} />)}
             </View>
           ))}
+          {Array.from(new Set(children.filter(c => !visibleTeams.some(t => t.id === c.team_id)).map(c => c.team_id))).map(id => {
+            const members = children.filter(c => c.team_id === id);
+            return <View key={id} style={cardStyle}>
+              <Text style={[styles.cardTitle,{color:theme.text}]}>{members[0].team_name}</Text>
+              <Text style={{color:theme.secondaryText}}>{members[0].age_group} · {members[0].season}</Text>
+              {members.map(c => <View key={c.membership_id} style={{gap:8}}><Text style={{color:theme.text}}>{c.relationship === 'parent' ? 'Parent' : 'Guardian'} — {c.first_name} {c.last_name}</Text><ChildSchedule child={c}/></View>)}
+            </View>;
+          })}
         </>
       )}
 

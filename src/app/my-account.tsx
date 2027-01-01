@@ -17,7 +17,7 @@ import {
 } from "../context/AuthContext";
 
 import { supabase } from "../lib/supabase";
-import { getMyPbaPlayers } from "../lib/myPbaPlayers";
+import { getMyPbaPlayers, getMyPendingChildren } from "../lib/myPbaPlayers";
 import { useAppTheme } from "../hooks/useAppTheme";
 import ActionButton from "../components/ActionButton";
 
@@ -70,12 +70,12 @@ export default function MyAccountScreen() {
 
       async function loadPlayers() {
         try {
-          const players = await getMyPbaPlayers();
+          const [players, pendingChildren] = await Promise.all([getMyPbaPlayers(), getMyPendingChildren()]);
 
           if (active) {
             setPlayerSummary({
               userId,
-              count: players.length,
+              count: players.length + pendingChildren.length,
             });
           }
         } catch {

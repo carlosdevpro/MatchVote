@@ -1,3 +1,4 @@
+import { ManagerChildRequests, TeamRequestSettings } from "../components/ChildFootball";
 import {
   Redirect,
   useFocusEffect,
@@ -134,10 +135,12 @@ export default function PermanentManagePlayers() {
   const [loaded, setLoaded] = useState("");
   const [team, setTeam] = useState<Team | null>(null);
   const [manager, setManager] = useState(false);
+  const [childCount, setChildCount] = useState(0);
   const [players, setPlayers] = useState<Player[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
+  const loadScope = `${scope}:${reload}`;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState<Form>(null);
@@ -257,6 +260,7 @@ export default function PermanentManagePlayers() {
       setTeam(null);
       setPlayers([]);
       setRequests([]);
+      setChildCount(0);
       setForm(null);
       setConfirm(null);
       setError("");
@@ -295,15 +299,17 @@ export default function PermanentManagePlayers() {
           if (p.error) throw p.error;
           if (r.error) throw r.error;
           if (m.data.role === "manager") {
-            const [i, q] = await Promise.all([
+            const [i, q, c] = await Promise.all([
               supabase.rpc("get_team_outstanding_player_invitations", {
                 p_team_id: teamId,
               }),
               supabase.rpc("get_team_invitation_registration_requests", {
                 p_team_id: teamId,
               }),
+              supabase.rpc("pba_get_incoming_child_team_requests", { p_team_id: teamId }),
             ]);
             if (active) {
+              setChildCount(c.error ? 0 : (c.data ?? []).length);
               setOutstanding((i.data ?? []) as Outstanding[]);
               setIncoming((q.data ?? []) as Incoming[]);
               if (i.error || q.error)
@@ -315,7 +321,7 @@ export default function PermanentManagePlayers() {
             setManager(m.data.role === "manager");
             setPlayers((p.data ?? []) as Player[]);
             setRequests((r.data ?? []) as Request[]);
-            setLoaded(scope);
+            setLoaded(loadScope);
           }
         } catch (e) {
           if (active) setError(message(e));
@@ -328,7 +334,7 @@ export default function PermanentManagePlayers() {
         active = false;
         generation.current++;
       };
-    }, [scope, teamId, user?.id, isPasswordRecovery, reload]),
+    }, [scope, teamId, user?.id, isPasswordRecovery, loadScope]),
   );
   function message(e: unknown) {
     return typeof e === "object" && e !== null && "message" in e
@@ -360,7 +366,7 @@ export default function PermanentManagePlayers() {
     fn: () => PromiseLike<{ error: unknown }>,
     success: string,
   ) {
-    if (lock.current || loaded !== scope) return;
+    if (lock.current || loaded !== loadScope) return;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -508,7 +514,7 @@ export default function PermanentManagePlayers() {
       (!invite && !teamInvite) ||
       !manager ||
       lock.current ||
-      loaded !== scope
+      loaded !== loadScope
     )
       return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -554,7 +560,7 @@ export default function PermanentManagePlayers() {
   }
   async function changeInvitation() {
     const c = invitationConfirm;
-    if (!c || !manager || lock.current || loaded !== scope) return;
+    if (!c || !manager || lock.current || loaded !== loadScope) return;
     if (c.action === "cancel") {
       setInvitationConfirm(null);
       await mutate(
@@ -768,7 +774,7 @@ export default function PermanentManagePlayers() {
       <Text style={[styles.brand, { color: theme.primary }]}>PBA</Text>
       {loading ? (
         <ActivityIndicator color={theme.primary} />
-      ) : loaded === scope && team ? (
+      ) : loaded === loadScope && team ? (
         <>
           <View style={card}>
             <TeamIdentityBanner
@@ -857,7 +863,7 @@ export default function PermanentManagePlayers() {
                   `Active Squad (${players.filter((p) => p.status === "active").length})`,
                   "active",
                 )}
-                {menu("Requests", "requests", pending)}
+                {menu("Player Requests", "requests", pending + childCount)}
                 {menu(
                   `Archived Players (${players.filter((p) => p.status === "archived").length})`,
                   "archived",
@@ -866,7 +872,9 @@ export default function PermanentManagePlayers() {
             )}
             {page === "requests" && (
               <View style={card}>
-                <Text style={heading}>Requests</Text>
+                <Text style={heading}>Player Requests</Text>
+                {manager && <TeamRequestSettings key={`settings:${scope}`} teamId={teamId} />}
+                {manager && <ManagerChildRequests key={scope} teamId={teamId} onReviewed={() => setReload(x => x + 1)} />}
                 {manager &&
                   menu(
                     `Outstanding Invitations (${outstanding.filter((i) => i.status === "pending").length})`,
@@ -988,7 +996,7 @@ export default function PermanentManagePlayers() {
             )}
             {form && (
               <FormModal
-                visible={loaded === scope}
+                visible={loaded === loadScope}
                 busy={busy}
                 onCancel={() => {
                   setForm(null);
@@ -1302,7 +1310,7 @@ export default function PermanentManagePlayers() {
           })
         }
       />
-      {registrationId && manager && loaded === scope && (
+      {registrationId && manager && loaded === loadScope && (
         <RegistrationRequestModal
           teamId={teamId}
           requestId={registrationId}
@@ -1316,7 +1324,7 @@ export default function PermanentManagePlayers() {
       {selectedPlayer && (
         <FormModal
           visible={
-            loaded === scope &&
+            loaded === loadScope &&
             !form &&
             !invite &&
             !teamInvite &&
@@ -1331,7 +1339,7 @@ export default function PermanentManagePlayers() {
         </FormModal>
       )}
       <FormModal
-        visible={(!!invite || teamInvite) && loaded === scope && manager}
+        visible={(!!invite || teamInvite) && loaded === loadScope && manager}
         title={
           teamInvite
             ? "Invite Player to Join Team"
@@ -1403,7 +1411,7 @@ export default function PermanentManagePlayers() {
         />
       </FormModal>
       <ConfirmationModal
-        visible={!!invitationConfirm && loaded === scope && manager}
+        visible={!!invitationConfirm && loaded === loadScope && manager}
         title={
           invitationConfirm?.action === "resend"
             ? "Resend invitation?"
@@ -1440,7 +1448,7 @@ export default function PermanentManagePlayers() {
         onConfirm={() => void changeInvitation()}
       />
       <ConfirmationModal
-        visible={!!confirm && loaded === scope}
+        visible={!!confirm && loaded === loadScope}
         title={
           confirm?.kind === "remove"
               ? "Archive player?"

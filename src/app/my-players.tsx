@@ -1,3 +1,4 @@
+import { ChildJoin } from "../components/ChildFootball";
 import { useCallback, useState } from "react";
 import {
   Redirect,
@@ -19,7 +20,7 @@ import { useAuth } from "../context/AuthContext";
 import { useAppTheme } from "../hooks/useAppTheme";
 import ActionButton from "../components/ActionButton";
 
-import { getMyPbaPlayers, type MyPbaPlayer as Player } from "../lib/myPbaPlayers";
+import { getMyPbaPlayers, getMyPendingChildren, getPlayerBirthDetails, type PendingChild, type MyPbaPlayer as Player } from "../lib/myPbaPlayers";
 
 
 export default function MyPlayersScreen() {
@@ -44,6 +45,8 @@ function PlayerList() {
   const router = useRouter();
   const { theme, isDark } = useAppTheme();
 
+  const [pendingChildren, setPendingChildren] = useState<PendingChild[]>([]);
+  const [expandedSubmission, setExpandedSubmission] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -59,14 +62,17 @@ function PlayerList() {
       setLoading(true);
       setError("");
       setPlayers([]);
+      setPendingChildren([]);
+      setExpandedSubmission(null);
 
       async function load() {
         try {
-          const playerResult = await getMyPbaPlayers();
+          const [playerResult, pendingResult] = await Promise.all([getMyPbaPlayers(), getMyPendingChildren()]);
 
           if (!active) return;
 
           setPlayers(playerResult);
+          setPendingChildren(pendingResult);
 
 
 
@@ -116,7 +122,7 @@ function PlayerList() {
         </Text>
 
         <Text style={[styles.body, { color: theme.text }]}>
-          Manage your linked players and permanent registrations.
+          Manage your players and registration applications.
         </Text>
 
         <ActionButton
@@ -141,10 +147,10 @@ function PlayerList() {
         ) : (
           <>
             <Text style={[styles.heading, { color: theme.text }]}>
-              Linked players ({players.length})
+              My players ({players.length + pendingChildren.length})
             </Text>
 
-            {players.length > 0 && (
+            {players.length + pendingChildren.length > 0 && (
               <TextInput
                 value={search}
                 onChangeText={setSearch}
@@ -155,7 +161,29 @@ function PlayerList() {
               />
             )}
 
-            {players.length === 0 ? (
+            {pendingChildren.filter((child) => `${child.first_name} ${child.last_name}`.toLowerCase().includes(query)).map((child) => {
+              const expanded = expandedSubmission === child.submission_id;
+              const birth = getPlayerBirthDetails(child.date_of_birth);
+              return (
+                <View key={child.submission_id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpandedSubmission(expanded ? null : child.submission_id)}>
+                    <Text style={[styles.name, { color: theme.text }]}>{child.first_name} {child.last_name} {expanded ? "⌄" : "›"}</Text>
+                    <Text style={[styles.status, { color: theme.warning }]}>Verification pending</Text>
+                    <Text style={[styles.description, { color: theme.secondaryText }]}>Permanent PBA ID not issued</Text>
+                  </Pressable>
+                  {expanded && (
+                    <View>
+                      <Text style={[styles.description, { color: theme.text }]}>Relationship: {child.relationship === "parent" ? "Parent" : "Guardian"}</Text>
+                      {birth && <Text style={[styles.description, { color: theme.text }]}>Date of birth: {birth.date} (Age {birth.age})</Text>}
+                      <ChildJoin key={child.submission_id} submissionId={child.submission_id} />
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+            {players.length === 0 && pendingChildren.length > 0 ? (
+              query && !pendingChildren.some((child) => `${child.first_name} ${child.last_name}`.toLowerCase().includes(query)) ? <Text style={[styles.body, { color: theme.text }]}>No matching players.</Text> : null
+            ) : players.length === 0 ? (
               <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                 <Text style={[styles.name, { color: theme.text }]}>
                   No linked players yet

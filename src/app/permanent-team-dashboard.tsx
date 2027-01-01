@@ -12,7 +12,6 @@ import {
 
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -84,6 +83,7 @@ export default function PermanentTeamDashboard() {
 
   useFocusEffect(
     useCallback(() => {
+      void reload; // Explicit refresh token.
       let active = true;
 
       setTeam(null);
@@ -205,12 +205,6 @@ export default function PermanentTeamDashboard() {
       borderColor: theme.border,
     },
   ];
-
-  function comingSoon(label: string) {
-    setNotice(
-      `${label} will be connected in a later development stage.`
-    );
-  }
 
   function renderTiles(items: { label: string; icon: string }[]) {
     return <View style={styles.grid}>

@@ -1,3 +1,4 @@
+import PermanentTeamVenues, { blank, fields, formatVenueField, surfaceLabels, venueFieldError, venueFieldLabel } from "../components/PermanentTeamVenues";
 import {
   Redirect,
   Stack,
@@ -102,6 +103,16 @@ export default function CreatePermanentTeamScreen() {
 
   const [secondaryColour, setSecondaryColour] = useState("#202124");
 
+  const [validateHome, setValidateHome] = useState(false);
+  const [home, setHome] = useState(() => ({...blank(), name: "Home Ground"}));
+  const [history, setHistory] = useState<{id:string;previous_name:string;new_name:string;season:string;changed_at:string}[] | null>(null);
+  const [historyError, setHistoryError] = useState("");
+  async function loadHistory() {
+    setHistoryError("");
+    const {data,error} = await supabase.rpc("pba_staff_get_team_name_history", {p_team_id:teamId});
+    if(error) {setHistoryError(error.message);return;}
+    setHistory(data ?? []);
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [createdTeamId, setCreatedTeamId] = useState<string | null>(null);
@@ -122,19 +133,22 @@ export default function CreatePermanentTeamScreen() {
   useEffect(() => {
     let active = true;
 
-    setSettingsReady(false);
-    setSettingsScope("");
-
-    if (!isEditing || !userId ||
-        isPasswordRecovery) {
-      setSettingsLoading(false);
-      return;
-    }
-
-    setSettingsLoading(true);
-    setError("");
-
     async function loadSettings() {
+      // Defer state updates until after the effect has subscribed.
+      await Promise.resolve();
+      if (!active) return;
+
+      setSettingsReady(false);
+      setSettingsScope("");
+
+      if (!isEditing || !userId || isPasswordRecovery) {
+        setSettingsLoading(false);
+        return;
+      }
+
+      setSettingsLoading(true);
+      setError("");
+
       try {
         const {
           data: membership,
@@ -220,6 +234,10 @@ export default function CreatePermanentTeamScreen() {
       return;
     }
 
+    if (!isEditing) {
+      setValidateHome(true);
+      if (fields.some(([key]) => venueFieldError(key, home[key]))) return;
+    }
     setBusy(true);
 
     try {
@@ -244,7 +262,9 @@ export default function CreatePermanentTeamScreen() {
         return;
       }
 
-      const { data, error } = await supabase.rpc("create_independent_team", {
+      const { data, error } = await supabase.rpc("create_independent_team_with_venue", {
+        ...Object.fromEntries(fields.map(([key]) => [key === "name" ? "p_venue_name" : `p_${key}`, formatVenueField(key, home[key] ?? "").trim()])),
+        p_surface_type: home.surface_type,
         p_name: name.trim(),
         p_age_group: ageGroup,
         p_season: season,
@@ -552,6 +572,26 @@ export default function CreatePermanentTeamScreen() {
             </Text>
           </View>
 
+
+          {!isEditing && <View style={cardStyle}>
+            <Text style={[styles.cardTitle,{color:theme.text}]}>Home Venue *</Text>
+            <Text style={{color:theme.secondaryText}}>Used automatically for home fixtures and training. Add separate training venues later.</Text>
+            <Text style={{color:theme.secondaryText}}>* Required fields</Text>
+            {fields.map(([key,label])=><View key={key} style={{gap:4}}>
+              <Text style={{color:theme.text}}>{venueFieldLabel(key,label)}</Text>
+              <TextInput value={home[key]??""} editable={!busy} onChangeText={value=>setHome(h=>({...h,[key]:formatVenueField(key,value)}))} autoCapitalize={key==="postcode"?"characters":key==="meeting_point"||key==="instructions"?"sentences":"words"} style={[styles.input,{color:theme.text,borderColor:validateHome&&venueFieldError(key,home[key])?theme.danger:theme.border,backgroundColor:theme.background}]}/>
+              {validateHome&&!!venueFieldError(key,home[key])&&<Text accessibilityRole="alert" style={{color:theme.danger}}>{venueFieldError(key,home[key])}</Text>}
+            </View>)}
+            <Text style={{color:theme.text}}>Playing surface</Text>
+            <View style={styles.options}>{Object.entries(surfaceLabels).map(([value,label])=><ActionButton key={value} label={label} disabled={busy} variant={home.surface_type===value?"primary":"neutral"} onPress={()=>setHome(h=>({...h,surface_type:value}))}/>)}</View>
+          </View>}
+          {isEditing && <View style={cardStyle} key={scope+":history"}>
+            <ActionButton label="View team name history" variant="neutral" onPress={()=>void loadHistory()}/>
+            {!!historyError&&<Text style={{color:theme.danger}}>{historyError}</Text>}
+            {history?.length===0&&<Text style={{color:theme.secondaryText}}>No recorded name changes.</Text>}
+            {history?.map(h=><View key={h.id}><Text style={{color:theme.text}}>{h.previous_name} → {h.new_name}</Text><Text style={{color:theme.secondaryText}}>{new Date(h.changed_at).toLocaleDateString("en-GB")} · {h.season}</Text></View>)}
+          </View>}
+          {isEditing && <View style={cardStyle}><PermanentTeamVenues key={scope} teamId={teamId} /></View>}
           {!!error && (
             <Text accessibilityRole="alert" style={{ color: theme.danger }}>
               {error}
