@@ -1,15 +1,16 @@
-# PBA — Technical Architecture
+# PBA — Current checkpoint (2 January 2027)
 
-Last updated: 21 December 2026
+Product name: PBA. Repository remains MatchVote. This current section supersedes conflicting historical material below. Historical material is retained for traceability, not as current implementation instructions.
 
-<!-- matchvote-checkpoint-2026-12-21 -->
-## Current architecture — 21 December 2026
-Provider hierarchy now includes FixtureProvider, TeamEventProvider and LiveMatchProvider between PlayerProvider and AppThemeProvider. Fixture and calendar contexts maintain team/season-scoped records and availability. LiveMatchContext and lib/liveMatches.ts, matchEvents.ts, matchVoting.ts and matchStatistics.ts implement match lifecycle, events, awards and derived statistics. Matchday squad snapshots preserve membership identity; TeamPlayer is flat (id is permanent identity, membershipId is membership). Screens include fixtures, player-fixtures, matchday-squad, live-match, voting-leaderboard, team-statistics, season-awards and season-award-voting. Season award voting is currently in memory. All client checks are prototype checks only. Planned Supabase design must enforce server-side role and ownership checks, unique vote constraints, transactional match/award updates, private storage, audit history, server-authoritative deadlines where applicable, and realtime authorised subscriptions. Design reconnect and offline event handling before pitch-side beta. No schema or hosting has yet been deployed.
+Current stack: Expo SDK 58, React Native, TypeScript, Expo Router, Supabase remote PostgreSQL/Auth/RLS. Permanent player identities separate from memberships and account links. Core tables: player_identities, player_memberships, player_account_links, teams, team_staff, team_supporters, fixtures, team_events, team_venues, live_matches, match_squad_players, match_periods, match_events, match_voting_sessions, match_voting_candidates, match_voting_geofences, match_voting_attendance, match_votes, match_award_winners. Match reporting supports live and manual modes. Full time completes fixture but finalisation is separate. Voting RPCs are currently private pending app integration; SECURITY DEFINER with empty search path and explicit authorisation. Relevant UI: src/app/matchday-squad.tsx, src/components/PermanentMatchReport.tsx, PermanentFootballOperations.tsx, PermanentTeamVenues.tsx, ChildFootball.tsx. Verify actual schemas and function definitions before migrations; this is not a schema dump.
 
 ---
 
-Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+# Historical reference — 20 December 2026 (superseded where conflicting)
 
+# MatchVote — Technical Architecture
+
+Last updated: 20 December 2026
 
 ## Development environment
 
@@ -331,130 +332,3 @@ permission tests, age eligibility and full audit timestamps remain open.
 New-player direct registration and club editing of global identity still
 need reconciliation with ownership requirements. Notifications are in-app
 counts, not push notifications.
-
-## Stage 6A.4 — Team-first registration
-
-Agreed 21 December 2026.
-
-- Public welcome screen offers Register and Sign In.
-- Club creation is hidden, not deleted.
-- Independent teams are the initial release priority.
-- Team creation and joining follow account registration.
-- Managers/coaches can create or join teams.
-- Players/parents/guardians can join teams.
-- Multiple authorised roles under one account are recommended.
-- Development access remains available for fictional testing.
-- Revised welcome screen approved by project owner.
-- MatchVote successfully opened on a physical phone using Expo Go.
-- Registration and Sign In remain placeholders.
-- Presentation Mode and certificates are deferred.
-
-Next session: Stage 6B — Supabase backend, secure authentication,
-persistent storage and database-level permissions.
-
-No real personal data until production security is implemented.
-
-
-## PBA rebranding — 22 December 2026
-
-Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
-
----
-
-## Supabase database foundation — 22 December 2026
-
-The backend foundation consists of 27 public tables:
-
-- profiles
-- clubs, teams, club_staff, team_staff
-- player_identities
-- player_memberships, player_account_links
-- team_staff_requests, player_membership_requests,
-  player_link_requests
-- fixtures, team_events, fixture_availability,
-  event_availability
-- live_matches, match_squad_players, match_periods,
-  match_events
-- match_voting_sessions, match_voting_candidates,
-  match_votes
-- season_voting_sessions, season_voting_candidates,
-  season_votes
-- season_awards, season_award_winners
-
-All 27 tables have Row Level Security enabled.
-Application access is restricted by default.
-Profile policies permit users to read and update
-their own permitted profile fields.
-
-The eight migrations were applied manually through
-the Supabase SQL Editor and saved locally.
-Automated migration deployment is not yet configured.
-
-The existing prototype remains in-memory.
-Backend integration will proceed incrementally.
-
----
-## 22 December 2026 - Authentication architecture
-
-Supabase Authentication is integrated through AuthContext.
-
-New files:
-- src/context/AuthContext.tsx
-- src/components/AuthScreen.tsx
-- src/app/register.tsx
-- src/app/sign-in.tsx
-- src/app/my-account.tsx
-- src/app/forgot-password.tsx
-- src/app/reset-password.tsx
-
-Root layout includes AuthProvider.
-
-The welcome screen redirects authenticated users to My Account.
-
-Automatic database profile creation is implemented through:
-supabase/migrations/20261222000900_create_auth_profiles.sql
-
-Real authenticated accounts remain separate from demonstration
-accounts and existing prototype team management contexts.
-
-Password recovery currently uses a localhost redirect and
-requires further runtime testing.
-
-## Architecture update - 23 December 2026
-
-Player invitations use Supabase Edge Functions, Resend,
-email verification codes and authorised development accounts.
-Registration approval and permanent identity verification
-are separate operations.
-
-Manage Players uses dedicated internal navigation views
-while retaining existing permission checks and modal actions.
-Transitions respect reduced-motion accessibility preferences.
-
-Development email delivery uses a controlled test inbox.
-Production email delivery and hosted invitation links remain
-outstanding.
-
-## Identity verification architecture — 27 December 2026
-
-PBA uses dedicated administrator accounts with TOTP MFA,
-account separation and historical conflict-of-interest protection.
-
-Private evidence storage:
-- Bucket: pba-identity-evidence
-- Metadata: public.pba_identity_evidence
-- Audit: public.pba_identity_evidence_audit
-- Edge Function: identity-evidence
-- Applicant route: src/app/identity-verification.tsx
-- Administrator component: src/components/AdminPortal.tsx
-
-Applicants retrieve their own pending verification applications.
-The Edge Function authorises uploads, checks file size and
-signature, transfers files into private storage and records
-quarantine status and audit events.
-
-Migration 099 grants required service-role table permissions.
-Ordinary accounts retain no direct evidence-table access.
-
-Development uploads are restricted to an explicitly allowlisted
-test account. Real identity documents are not permitted.

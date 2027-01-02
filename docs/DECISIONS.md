@@ -1,20 +1,16 @@
-# PBA — Project Decisions
+# PBA — Current checkpoint (2 January 2027)
 
-Last updated: 21 December 2026
+Product name: PBA. Repository remains MatchVote. This current section supersedes conflicting historical material below. Historical material is retained for traceability, not as current implementation instructions.
 
-<!-- matchvote-checkpoint-2026-12-21 -->
-## Decisions agreed 21 December 2026 (supersede conflicting earlier plans)
-- Matchday squad: all selected players receive an appearance on completed matches, including unused substitutes. No starting lineup, substitution tracking or minutes played in current scope.
-- Two halves; configurable duration, paused clock, additional time, event corrections, goals, assists, penalties, own goals and cards.
-- Match voting opens manually in second half or automatically with ten minutes of normal time remaining; early full time opens voting if needed. Manager selects own award before seeing public results; close only at full time and publish both awards together. Joint public winners supported; zero public votes does not prevent manager award. Match voting currently one vote per eligible account.
-- Season statistical awards: Golden Boot, Playmaker, Most Season Votes, Most Voted Player of the Match Awards and Most Manager's Player of the Match Awards. Appearances remain a statistic, not an award.
-- Only Players' Player of the Season uses live voting: one vote per registered player, no self-voting by default, no duration or automatic deadline, manager manually closes, live participation and private individual results, reminders for nonvoters. Manager's Player, Most Improved and custom awards use manager selection. Winners private until publication. Presentation and certificates deferred.
-- Prioritise production infrastructure over new features. Expo Go for fictional-data mobile testing; Supabase planned backend. Private beta only after security and privacy gates. Hosting provider and commercial plans not finalised.
+Current voting rules supersede earlier parent-only/manual-opening proposals. All verified eligible followers may vote regardless of player relationship, including assistant managers and unrelated fans; manager and own-team players excluded. One vote per account per match. Attendance verified during live match within five miles (8047m); no new attendance after full time, existing verified supporters may vote until closure. Automatic opening at ten minutes normal time remaining, stays open through stoppage/full time until manager closes. Joint highest vote winners each receive full award; zero votes is valid. Manager award independent and mandatory before finalisation; manager can change selection before finalisation. Publish both awards together, no premature permanent awards. Hide totals before publication (implementation decision to review). Live and manual reporting both free; manual attendance timing unresolved. Notifications: kickoff eligible followers, voting opening verified eligible nonvoters, publication all followers; deduplicate. No continuous location history; client GPS spoofing remains a limitation. Future finances: shared team income/spending/balance visible to connected users, private individual fees and bank details, audited transactions.
 
 ---
 
-Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+# Historical reference — 20 December 2026 (superseded where conflicting)
 
+# MatchVote — Project Decisions
+
+Last updated: 20 December 2026
 
 This document records agreed product and technical decisions.
 
@@ -224,95 +220,3 @@ script is an alternative when large file copying fails.
 
 Prioritise a private fictional-data web demonstration, followed by secure
 persistent storage, real authentication and permissions before real-data beta.
-
-## Stage 6A.4 — Team-first registration
-
-Agreed 21 December 2026.
-
-- Public welcome screen offers Register and Sign In.
-- Club creation is hidden, not deleted.
-- Independent teams are the initial release priority.
-- Team creation and joining follow account registration.
-- Managers/coaches can create or join teams.
-- Players/parents/guardians can join teams.
-- Multiple authorised roles under one account are recommended.
-- Development access remains available for fictional testing.
-- Revised welcome screen approved by project owner.
-- MatchVote successfully opened on a physical phone using Expo Go.
-- Registration and Sign In remain placeholders.
-- Presentation Mode and certificates are deferred.
-
-Next session: Stage 6B — Supabase backend, secure authentication,
-persistent storage and database-level permissions.
-
-No real personal data until production security is implemented.
-
-
-## PBA rebranding — 22 December 2026
-
-Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
-
----
-
-## Backend decisions — 22 December 2026
-
-- Supabase selected for authentication and persistence.
-- PBA supports independent and club-affiliated teams.
-- One account can hold multiple team-specific roles.
-- Permanent player identities remain separate from memberships.
-- Guardian relationships require verified approval.
-- Joining codes and registration numbers are not credentials.
-- Database access is denied by default.
-- Match voting remains one vote per authorised account.
-- Season voting remains one vote per registered player.
-- Statistics will be derived from match records.
-- Historical matchday squad snapshots will be retained.
-- Database timestamps are timezone-aware.
-- Public branding is PBA; legacy repository and folder
-  names remain unchanged for compatibility.
-- No real youth player data before security testing.
-
----
-## 22 December 2026 - Authentication decisions
-
-- Minimum password length remains 10 characters.
-- Email confirmation remains mandatory.
-- Use default Supabase confirmation links during development.
-- Defer custom SMTP and branded verification emails.
-- No domain name or website purchase required at this stage.
-- Capitalise the first character of names when leaving fields.
-- Returning authenticated users enter My Account automatically.
-- Account role preferences must not grant database permissions.
-- Retain fictional demonstration access during development.
-- Do not introduce real children's data before security testing.
-
-## Decisions - 23 December 2026
-
-- Active Squad and Archived Players have dedicated views.
-- Requests contains outstanding invitations, incoming
-  registrations and membership requests.
-- Red badges identify actionable incoming requests.
-- Navigation uses a 400ms slide-and-fade transition.
-- Two-digit birth years infer the most recent nonfuture year;
-  explicit four-digit years are also accepted.
-- Signing celebrations are presentation features, not legal
-  signatures or evidence of consent.
-- Independent identity verification remains mandatory before
-  issuing permanent registration numbers.
-
-## Decisions — 27 December 2026
-
-- PBA will initially use manual independent identity verification.
-- Paid automated verification may be introduced later.
-- Dedicated administrator accounts are authentication and
-  administration accounts, not ordinary participation accounts.
-- Identity documents must not be exchanged by email.
-- Evidence must remain private and quarantined until screened.
-- File signature checks are not malware screening.
-- Permanent player registration remains separate from ordinary
-  free participation.
-- Preserve permanent player identity across teams and seasons.
-- Season management will support season closure, awards,
-  historical statistics and squad rollover.
-- Prioritise functional application testing and consolidated
-  implementation steps.

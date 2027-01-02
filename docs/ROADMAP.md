@@ -1,34 +1,16 @@
-# PBA — Development Roadmap
+# PBA — Current checkpoint (2 January 2027)
 
-Last updated: 21 December 2026
+Product name: PBA. Repository remains MatchVote. This current section supersedes conflicting historical material below. Historical material is retained for traceability, not as current implementation instructions.
 
-<!-- matchvote-checkpoint-2026-12-21 -->
-## Active roadmap — Stage 6 production readiness (21 December 2026)
-This section supersedes older next-step priorities; historical numbered work remains for reference.
-- [x] Stage 3 fixtures, calendar and availability prototype; pushed checkpoint 9aef81c.
-- [x] Stage 4 live match, reporting and match voting prototype.
-- [x] Stage 5 dashboard, leaderboard, statistics and simplified season awards prototype.
-- [x] Expo Go mobile launch and latest TypeScript check (owner confirmed).
-- [ ] 6A Documentation, commit, push and verify checkpoint.
-- [ ] 6B Supabase project and development connection.
-- [ ] 6C Database schema, migrations, constraints and access policy design.
-- [ ] 6D Authentication, registration and recovery.
-- [ ] 6E Server-enforced roles, ownership, guardian verification and isolation tests.
-- [ ] 6F Persistent clubs, teams, identities and memberships.
-- [ ] 6G Persistent fixtures, calendar and availability.
-- [ ] 6H Persistent matches, voting, statistics and awards.
-- [ ] 6I Realtime sync, concurrency and reconnect/offline reliability.
-- [ ] 6J Notifications.
-- [ ] 6K Production demo exclusion, error handling, regression and security testing.
-- [ ] 6L Privacy, safeguarding, retention/deletion, backups and recovery.
-- [ ] 6M Secure private beta deployment after readiness review.
-- [ ] 6N Native distribution testing (TestFlight/Android as appropriate).
-Deferred: award publication/history, presentation, certificates, premium features. Existing ownership, duplicate detection, archiving, localisation and security gaps remain tracked; resolve release-critical gaps before real data. No production deployment yet.
+Current: Stage 47E.2 passed. Next: independent database schema backup; 47F.1 finalisation and permanent awards, including immutable closed tally/winner identities; 47G automatic notifications and server scheduling; 47H app integration and carefully scoped RPC grants; 47I full matchday tests. Resolve manual reporting attendance and historical unprepared matches, child name exposure, concurrency, actual authenticated role tests, GPS limitations and production test-location policy. Kickoff guard remains disabled pending integration. Future proposed sequence: 48 statistics, 49 personal account, 50 sponsorship, 51 fees, 52 payments, 53 team finances, 54 club finances. Not release-ready.
 
 ---
 
-Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+# Historical reference — 20 December 2026 (superseded where conflicting)
 
+# MatchVote — Development Roadmap
+
+Last updated: 20 December 2026
 
 ## Current development phase
 
@@ -174,108 +156,3 @@ R11 withdrawal and R12 interface tests passed. Before real-data testing:
 
 Suggested near-term priority: private fictional-data web demo, subject to
 MVP scope review. Existing numbered roadmap remains in place.
-
-## Stage 6A.4 — Team-first registration
-
-Agreed 21 December 2026.
-
-- Public welcome screen offers Register and Sign In.
-- Club creation is hidden, not deleted.
-- Independent teams are the initial release priority.
-- Team creation and joining follow account registration.
-- Managers/coaches can create or join teams.
-- Players/parents/guardians can join teams.
-- Multiple authorised roles under one account are recommended.
-- Development access remains available for fictional testing.
-- Revised welcome screen approved by project owner.
-- MatchVote successfully opened on a physical phone using Expo Go.
-- Registration and Sign In remain placeholders.
-- Presentation Mode and certificates are deferred.
-
-Next session: Stage 6B — Supabase backend, secure authentication,
-persistent storage and database-level permissions.
-
-No real personal data until production security is implemented.
-
-
-## PBA rebranding — 22 December 2026
-
-Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
-
----
-
-## Roadmap checkpoint — 22 December 2026
-
-- [x] 6A — Prototype checkpoint
-- [x] 6B — Supabase foundation and Auth connectivity
-- [x] 6C — Initial database schema and RLS coverage
-- [ ] 6D — Registration, sign-in and session management
-- [ ] 6E — Secure roles, permissions and access testing
-- [ ] 6F — Permanent club, team and player management
-- [ ] 6G — Fixtures, calendar and availability persistence
-- [ ] 6H — Live matches, voting, statistics and awards
-- [ ] 6I — Realtime and offline synchronisation
-- [ ] 6J — Notifications
-- [ ] 6K — Production readiness and error handling
-- [ ] 6L — Privacy, safeguarding and security verification
-- [ ] 6M — Private beta
-- [ ] 6N — TestFlight and Android distribution
-
-Stage 6C completion refers to the initial schema foundation,
-not full database security certification.
-
----
-## 22 December 2026 - Roadmap checkpoint
-
-Stage 6D - Authentication:
-- Registration and email verification: complete.
-- Sign-in and sign-out: complete.
-- Automatic profile creation: complete.
-- Returning-user navigation: complete.
-- Password recovery: installed, testing outstanding.
-
-Next:
-1. Complete password recovery.
-2. Finish authentication session testing.
-3. Stage 6E - Secure roles and account onboarding.
-4. Stage 6F - Permanent teams and player identities.
-5. Connect existing football management functionality
-   to the permanent backend.
-
-Production email configuration, mobile redirects, security
-testing and safeguarding remain required before external beta.
-
-## Current priorities - 23 December 2026
-
-Stage 6F.16:
-- Complete independent identity verification workflow.
-- Correct pending verification labels and invitation controls.
-- Complete recipient notifications and unread badge behaviour.
-- Complete end-to-end registration security testing.
-
-Before external testing:
-- Configure verified email sender and hosted HTTPS links.
-- Remove development email routing restrictions safely.
-- Complete privacy, safeguarding and permission checks.
-
-Continue with permanent fixtures, availability, calendar,
-live matches, voting, statistics and awards.
-
-## Roadmap update — 27 December 2026
-
-Stage 6F.16:
-- A: Remove registrar architecture — complete.
-- B: Independent verification foundations — installed.
-- C: Private evidence upload — fictional web test successful.
-- D: Applicant screen — initial version working; integration pending.
-- E: Administrator verification dashboard — next.
-- F: Approval, rejection and additional evidence workflow — pending.
-- G: Permanent number issuance and security testing — pending.
-- H: Future automated verification integration.
-
-Stage 6F.17: Permanent season management foundations.
-Stage 6G: Permanent fixtures, availability and calendar.
-Stage 6H: Live matches, voting, statistics and awards.
-
-Continue toward private external testing after the required
-functional, security, privacy and safeguarding checks.

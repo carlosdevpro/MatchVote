@@ -1,17 +1,16 @@
-# PBA — Development Progress
+# PBA — Current checkpoint (2 January 2027)
 
-Last updated: 21 December 2026
+Product name: PBA. Repository remains MatchVote. This current section supersedes conflicting historical material below. Historical material is retained for traceability, not as current implementation instructions.
 
-<!-- matchvote-checkpoint-2026-12-21 -->
-## Latest checkpoint — 21 December 2026
-Last verified pushed commit: 9aef81c (Stage 3 fixtures, calendar and availability), branch feature/global-player-identity. Stage 4 and 5 changes local, awaiting commit. Owner terminal confirmed npx tsc --noEmit passed after simplified season awards; owner confirmed app opens on phone via Expo Go. Installer backups excluded via .gitignore.
-Stage 3: fixtures, calendar, per-player availability, parent access and event availability. Stage 4: matchday squads, two-half clock, additional time, event reporting/corrections, penalties, own goals, cards, parent live view, availability reminders, match voting and dual awards. Stage 5: dashboard, voting leaderboard, season statistics, automatic awards, simplified Players' Player voting and manager-selected awards. Owner confirmed simplified awards working; this is not exhaustive regression or security testing.
-Outstanding: award publication/history, presentation and certificates; persistence, authentication, authorisation, real-time sync, push notifications, offline reliability, privacy and safeguarding. Recheck fixture rescheduling/reconfirmation, completed-match statistics, multi-account/team isolation and voting concurrency. Next: commit/push and verify, then Supabase setup. No real data or production deployment yet.
+Latest verified Git checkpoint a48f0b8, branch feature/global-player-identity, pushed successfully; 13 files committed, working tree clean. Stage 44 account/registration interface developed; registration backend activation remains deferred. Stage 45 venues, scheduling, availability and matchday squad. Stage 46 squad confirmation, live/manual match reporting, events, cards, clock adjustment/stoppage, completed fixtures and report navigation. Stage 47A–E database foundations, supporters, eligibility, voting preparation, geofence, threshold, attendance, supporter status, candidates, submission, manager award and closure. Latest user-reported test: 47E.2,21,21,ALL TESTS PASSED. 47D.2 17/17; 47C.3 25/25. Some earlier tests only returned cleanup results, not explicit assertion counts. Earlier TS/ESLint errors in venues, squad and report were followed by corrected replacements and clean targeted checks. No full integration or concurrency testing yet. Database backup failed: Docker/Podman absent, generated SQL 0 bytes. Remote changes remain installed; independent backup outstanding.
 
 ---
 
-Earlier documentation retained below for historical reference; current checkpoint above takes precedence.
+# Historical reference — 20 December 2026 (superseded where conflicting)
 
+# MatchVote — Development Progress
+
+Last updated: 20 December 2026
 
 ## Latest verified source-code checkpoint
 
@@ -196,143 +195,3 @@ number throughout all relevant player screens.
 Next: install updated docs, commit/push and verify clean tree. Then review
 MVP release scope and remaining integration gaps before choosing the next
 implementation step. No deployment has been performed.
-
-## Stage 6A.4 — Team-first registration
-
-Agreed 21 December 2026.
-
-- Public welcome screen offers Register and Sign In.
-- Club creation is hidden, not deleted.
-- Independent teams are the initial release priority.
-- Team creation and joining follow account registration.
-- Managers/coaches can create or join teams.
-- Players/parents/guardians can join teams.
-- Multiple authorised roles under one account are recommended.
-- Development access remains available for fictional testing.
-- Revised welcome screen approved by project owner.
-- MatchVote successfully opened on a physical phone using Expo Go.
-- Registration and Sign In remain placeholders.
-- Presentation Mode and certificates are deferred.
-
-Next session: Stage 6B — Supabase backend, secure authentication,
-persistent storage and database-level permissions.
-
-No real personal data until production security is implemented.
-
-
-## PBA rebranding — 22 December 2026
-
-Commercial development brand: PBA (Play. Believe. Achieve.). Tagline: Every performance counts. Approved black, grey and blue logo. Existing MatchVote references in historical notes, repository paths, Expo slug/scheme, package name and permanent identifiers remain intentional. Club-specific branding and voting logic unchanged. Brand clearance outstanding. Rebranding requires TypeScript and device testing before commit. Next: Stage 6B Supabase.
-
----
-
-## Development checkpoint — 22 December 2026
-
-Stage 6B: Supabase foundation established.
-
-- Development project created.
-- Supabase dependencies installed.
-- Internal npm package renamed to pba.
-- Environment variables configured and ignored by Git.
-- Reusable Supabase client created.
-- Auth endpoint connectivity confirmed.
-
-Stage 6C: Initial database foundation established.
-
-- Eight SQL migrations created and applied.
-- 27 public database tables verified.
-- RLS enabled on all 27 tables.
-- All eight local migration files present and non-empty.
-- TypeScript verification passed.
-
-Outstanding:
-- Full migration replay and schema comparison.
-- Authenticated security and isolation tests.
-- Secure database operations and approval workflows.
-- Mobile connectivity and session lifecycle testing.
-- Database audit and deletion procedures.
-- npm audit reported 14 vulnerabilities:
-  2 moderate and 12 high.
-- Dependency vulnerabilities require investigation.
-  Do not apply forced upgrades without compatibility review.
-
-Next stage: 6D — registration and sign-in.
-
----
-## 22 December 2026 - Authentication checkpoint
-
-Completed and verified:
-- Real account registration.
-- Email validation.
-- Confirmation email delivery.
-- Email verification across devices.
-- Automatic database profile creation and retrieval.
-- Password sign-in.
-- Sign-out and subsequent sign-in.
-- Automatic authenticated account navigation.
-
-Implemented:
-- Name capitalisation.
-- Forgot password screen.
-- Reset password screen.
-- Password reset email request.
-
-Pending:
-- Resolve localhost port mismatch.
-- Complete password recovery runtime test.
-- Verify recovery event handling.
-- Verify session persistence across browser restarts.
-- Production email delivery and redirects.
-- Secure account roles and team permissions.
-
-Current stage: 6D.10.
-
-## Progress - 23 December 2026
-
-- Secure invitation and email verification foundation implemented.
-- Team invitation registration and manager approval implemented.
-- Independent identity review database foundation implemented.
-- Recipient registration and My Players interfaces implemented.
-- Signing celebration approved, including signature, club colours,
-  confetti and stamp sound.
-- Date-of-birth formatting updated and TypeScript check passed.
-- Manage Players navigation reorganised into separate views.
-- Slide-and-fade navigation transition adjusted to 400ms.
-- Final compilation and Git synchronisation to be confirmed.
-
-## Development progress — 27 December 2026
-
-Completed:
-- Removed unused registrar architecture.
-- Installed dedicated administrator portal and TOTP MFA.
-- Implemented administrator account separation.
-- Added historical reviewer conflict protection.
-- Added private evidence storage, metadata and audit foundations.
-- Installed applicant evidence authorisation functions.
-- Installed Expo document picker.
-- Deployed identity-evidence Edge Function.
-- Created applicant Identity Verification screen.
-- Corrected React Native absoluteFill compatibility.
-- Added detailed upload error reporting.
-- Corrected service-role permissions through migration 099.
-
-Confirmed functional results:
-- Administrator authentication successful.
-- Gianfranco account displays two pending applications.
-- Fictional PNG uploaded successfully through PBA.
-- Upload service returned successful quarantine confirmation.
-
-Outstanding:
-- Administrator verification dashboard.
-- Applicant dashboard navigation and player names.
-- Required versus optional document presentation.
-- Secure document viewing and screening.
-- Approval, rejection and further evidence requests.
-- Successful independent permanent-number issuance test.
-- Failed-upload cleanup and retention procedures.
-- Concurrent review protection testing.
-- Production security and privacy assessment.
-- Seven reported npm vulnerabilities require investigation.
-
-Operational review submission remains suspended.
-No real identity documents permitted.
