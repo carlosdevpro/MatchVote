@@ -24,3 +24,6 @@ Closed ballots not yet protected at database level; winner identities not frozen
 
 ## Update protocol
 At each meaningful checkpoint record date, stage, exact Git commit and push status, changed files, SQL functions/migrations, actual test outputs, failures and fixes, unresolved risks, decisions and next executable action. Distinguish installed, tested, integrated and released. Preserve previous checkpoints. Update docs before ending a session; review git diff and commit/push documentation with owner approval. Never record secrets or private player data. 
+
+## Latest documentation checkpoint and verification
+Confirmed Git docs commit 1a9fa6a, application commit a48f0b8, both pushed. This new ZIP is not yet installed or committed. Original six uploaded documents were verified as exact byte substrings of previous ZIP. Repository versions at a48f0b8 may differ; archive them using git archive before installing this update. No live DB or current local repo access in this documentation session. Resume only after checking backup status. Schema backup is not a full data backup. No actual new development or tests performed in this documentation update.

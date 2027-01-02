@@ -4,6 +4,37 @@ Product name: PBA. Repository remains MatchVote. This current section supersedes
 
 Current stack: Expo SDK 58, React Native, TypeScript, Expo Router, Supabase remote PostgreSQL/Auth/RLS. Permanent player identities separate from memberships and account links. Core tables: player_identities, player_memberships, player_account_links, teams, team_staff, team_supporters, fixtures, team_events, team_venues, live_matches, match_squad_players, match_periods, match_events, match_voting_sessions, match_voting_candidates, match_voting_geofences, match_voting_attendance, match_votes, match_award_winners. Match reporting supports live and manual modes. Full time completes fixture but finalisation is separate. Voting RPCs are currently private pending app integration; SECURITY DEFINER with empty search path and explicit authorisation. Relevant UI: src/app/matchday-squad.tsx, src/components/PermanentMatchReport.tsx, PermanentFootballOperations.tsx, PermanentTeamVenues.tsx, ChildFootball.tsx. Verify actual schemas and function definitions before migrations; this is not a schema dump.
 
+
+## Stage 47 database implementation inventory (conversation-derived; verify live definitions)
+All voting tables have RLS and no direct client grants. SECURITY DEFINER RPCs use empty search_path. Voting RPC access remains disabled pending integration.
+- team_supporters: unique team/user, active/unfollowed, timestamps; follow by joining code, idempotent unfollow/list.
+- match_voting_sessions: unique match, waiting/open/closed/published/cancelled; manager selection, opened/closed/published metadata, outcome and total_valid_votes.
+- match_voting_candidates: session/membership key, references match squad snapshot.
+- match_votes: unique session/voter, candidate FK, voter nullable on account deletion; anonymous ballots retain tally.
+- match_voting_geofences: session key, coordinates, radius 8047m, test flag, configuration metadata.
+- match_voting_attendance: unique session/voter, distance, accuracy, verification time; no raw supporter coordinates stored.
+- match_award_winners: unique match/membership/type, one manager award per match; PBA votes positive, manager votes null; candidate and squad FKs.
+- live_matches: finalisation_status pending/finalised, finalised_at/by; completed prerequisite.
+
+### RPC contracts (parameter names/signatures to verify before implementation)
+| RPC | Purpose / important behaviour |
+|---|---|
+| pba_follow_team(text) | Active team code, verified profile presence, nonadmin, idempotent follow |
+| pba_unfollow_team(uuid) | Own follow only, idempotent |
+| pba_get_my_followed_teams() | Own active follows |
+| pba_match_supporter_eligibility(uuid) | Verified email, active follow, excludes admin, manager and own-team players |
+| pba_staff_prepare_match_voting(uuid,uuid,double precision,double precision,timestamptz,boolean) | Active staff, confirmed squad, optimistic version, candidates/geofence, pre-kickoff only |
+| pba_refresh_match_voting_status(uuid) | Locks match/session; opens final period at <=600 normal seconds remaining or completed live match; never reopens |
+| pba_distance_metres(double precision,double precision,double precision,double precision) | Haversine, validates bounds |
+| pba_verify_match_attendance(uuid,double precision,double precision,double precision,timestamptz) | Live attendance, conservative distance + accuracy, idempotent |
+| pba_get_supporter_matchday_status(uuid) | Own attendance/vote and availability; no totals |
+| pba_get_match_voting_candidates(uuid) | Eligible verified supporter while open; nonremoved squad snapshots |
+| pba_submit_match_vote(uuid,uuid) | One ballot, same-choice retry receipt, different choice rejected |
+| pba_manager_select_match_award(uuid,uuid,uuid,timestamptz) | Manager only, completed match, pending finalisation, candidate selection/change; same-choice retry |
+| pba_manager_close_match_voting(uuid,uuid,timestamptz) | Manager only, completed match, open session; locks, validates candidates, counts all ballots, closes and stores outcome/total; no permanent awards |
+
+Kickoff guard disabled until integration; squad invalidation trigger enabled. Match clock, report and schedule RPCs already used by app. Completed fixture sync trigger enabled. Match event eligibility replay prevents events after dismissal and invalid second yellows. Match clock version trigger advances updated_at monotonically. Current closure does not freeze winner IDs or prevent closed ballot mutation. Finalisation must address this before publication.
+
 ---
 
 # Historical reference — 20 December 2026 (superseded where conflicting)

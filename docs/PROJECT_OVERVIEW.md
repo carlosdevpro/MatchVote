@@ -4,6 +4,10 @@ Product name: PBA. Repository remains MatchVote. This current section supersedes
 
 PBA is a sports management platform, football first, for clubs, teams, staff, players, guardians and supporters. Permanent player identity, independent registration and approved account links; separate seasonal team memberships. Supporters can follow multiple teams using joining codes, without needing a player relationship. Matchday reporting and supporter voting plus manager award; permanent statistics and awards planned. Personal account, sponsorship, subscriptions, payments and transparent team/club finances are future workstreams. Preserve child privacy and consent.
 
+
+## Current product direction
+PBA is a permanent player identity and grassroots football operations platform, not merely a voting app. Personal accounts can follow multiple teams and link authorised players independently of team membership. Football operations include venues, calendar, availability, confirmed matchday squads, live/manual reporting and completed fixtures. Voting and awards backend in development; not released. Future personal account areas include My Players, Teams, Calendar, Finances, Sponsorships, Awards, Notifications and Settings. Team finances should be transparent to connected members at aggregate level, while individual fees and banking details remain private.
+
 ---
 
 # Historical reference — 20 December 2026 (superseded where conflicting)

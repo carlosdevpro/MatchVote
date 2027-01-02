@@ -4,6 +4,25 @@ Product name: PBA. Repository remains MatchVote. This current section supersedes
 
 Latest verified Git checkpoint a48f0b8, branch feature/global-player-identity, pushed successfully; 13 files committed, working tree clean. Stage 44 account/registration interface developed; registration backend activation remains deferred. Stage 45 venues, scheduling, availability and matchday squad. Stage 46 squad confirmation, live/manual match reporting, events, cards, clock adjustment/stoppage, completed fixtures and report navigation. Stage 47A–E database foundations, supporters, eligibility, voting preparation, geofence, threshold, attendance, supporter status, candidates, submission, manager award and closure. Latest user-reported test: 47E.2,21,21,ALL TESTS PASSED. 47D.2 17/17; 47C.3 25/25. Some earlier tests only returned cleanup results, not explicit assertion counts. Earlier TS/ESLint errors in venues, squad and report were followed by corrected replacements and clean targeted checks. No full integration or concurrency testing yet. Database backup failed: Docker/Podman absent, generated SQL 0 bytes. Remote changes remain installed; independent backup outstanding.
 
+
+## Detailed Stage 47 test ledger
+| Stage | Result / evidence |
+|---|---|
+| 47A.3C | 8 passed: follow/list/unfollow/re-follow/invalid code/admin |
+| 47A.4C | 8 passed: eligibility, assistant, manager/admin exclusion |
+| 47A.5B | 8 passed: preparation |
+| 47A.5D | Cleanup output 0,D,O only; assertion count not independently confirmed |
+| 47A.5F | 10 passed: threshold, stoppage, backwards clock, full time, no reopen |
+| 47B.1 | 5 passed: distance helper |
+| 47B.3 | Cleanup output 0,false,false only; attendance assertion count not independently confirmed |
+| 47B.5 | 6 passed: supporter status and privacy |
+| 47C.3 | 25/25 passed: candidates, attendance, voting, retry, closure |
+| 47D.2 | 17/17 passed: manager award selection, changes, permissions |
+| 47E.2 | 21/21 passed: closure, stale version, role checks, single/joint/all-tied/zero, retry, no awards, no reopen |
+47E.2 used synthetic anonymous ballots, not actual vote submission for tally tests; separate 47C.3 tested submission. Tests use temporary fixtures and rollback. No concurrency or actual authenticated-role proof. Earlier venue refs, squad scope and report purity/lint failures were followed by corrected ZIPs and targeted clean checks. Latest app ZIP 46D completed fixtures; voting UI not integrated.
+
+2 January: documentation commit 1a9fa6a pushed, clean tree. Previous application commit a48f0b8. Original uploaded six docs verified byte-for-byte contained in prior updated ZIP; Git diff nevertheless removed 736 lines relative to repository versions, so preserve those separately. Schema dump failed due to Docker/Podman absent; empty file is not backup.
+
 ---
 
 # Historical reference — 20 December 2026 (superseded where conflicting)

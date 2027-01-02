@@ -4,6 +4,16 @@ Product name: PBA. Repository remains MatchVote. This current section supersedes
 
 Current: Stage 47E.2 passed. Next: independent database schema backup; 47F.1 finalisation and permanent awards, including immutable closed tally/winner identities; 47G automatic notifications and server scheduling; 47H app integration and carefully scoped RPC grants; 47I full matchday tests. Resolve manual reporting attendance and historical unprepared matches, child name exposure, concurrency, actual authenticated role tests, GPS limitations and production test-location policy. Kickoff guard remains disabled pending integration. Future proposed sequence: 48 statistics, 49 personal account, 50 sponsorship, 51 fees, 52 payments, 53 team finances, 54 club finances. Not release-ready.
 
+
+## Current ordered roadmap
+1. Recovery: preserve Git historical docs; verify independent schema backup; plan data/auth/storage recovery separately.
+2. 47F.1: inspect live closure/session/vote/award definitions; immutable closed tally, protect ballots while permitting account anonymisation; atomic finalisation and publication, mandatory manager award, joint/zero outcomes, stale/retry and duplicate tests.
+3. Resolve manual reporting attendance and historical unprepared fixtures; do not silently bypass rules.
+4. 47G: scheduler and notification outbox/deduplication, eligibility and delivery tests.
+5. 47H: app preparation, location permission, supporter voting, manager award/closure/finalisation, published report; enable only necessary grants and kickoff guard after integration.
+6. 47I: full matchday, real roles, concurrency, privacy, own-team player exclusion, manual mode, recovery tests.
+7. Proposed stages 48 statistics, 49 personal account, 50 sponsorship, 51 fees/subscriptions, 52 payments, 53 team finances, 54 club finances. Not implemented. Registration backend activation, evidence/erasure safeguards and production readiness remain separate gates.
+
 ---
 
 # Historical reference — 20 December 2026 (superseded where conflicting)

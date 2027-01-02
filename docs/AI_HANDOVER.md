@@ -4,6 +4,10 @@ Product name: PBA. Repository remains MatchVote. This current section supersedes
 
 Read all six documents and RECOVERY_CHECKPOINT.md before continuing. Verify current source and database definitions before editing. SQL goes directly in chat for Supabase SQL Editor; app replacement files delivered as ZIP with exact paths and timestamped .pba-backups before installation. No manual source edits or Git commits unless agreed. Run npx tsc --noEmit and targeted ESLint. Do not run supabase db push: remote SQL changes are not fully represented by local migrations. Do not claim tests passed without actual output. Record failures, fixes, assumptions and next action at each checkpoint. For Expo APIs consult applicable SDK documentation and repository AGENTS instructions. Resume with database backup then 47F.1; do not repeat 47E.2.
 
+
+## Recovery workflow — 2 January 2027
+Latest confirmed documentation commit: 1a9fa6a; application checkpoint a48f0b8. Both pushed, clean tree. Never assume documentation commit equals database migration state. Before work, read recovery checkpoint, inspect git status and relevant source and query live SQL definitions. If context is lost, upload docs and relevant current source, not secrets. Preserve old Git documentation at a48f0b8 separately if it differs from the supplied historical archive. Use actual test output, distinguish cleanup-only results from assertion results. No unapproved Git commits, production mutations or migration pushes. Update progress after each major stage and before ending sessions. Record failures and exact next action. Keep database dumps private and outside tracked files.
+
 ---
 
 # Historical reference — 20 December 2026 (superseded where conflicting)

@@ -4,6 +4,16 @@ Product name: PBA. Repository remains MatchVote. This current section supersedes
 
 Current voting rules supersede earlier parent-only/manual-opening proposals. All verified eligible followers may vote regardless of player relationship, including assistant managers and unrelated fans; manager and own-team players excluded. One vote per account per match. Attendance verified during live match within five miles (8047m); no new attendance after full time, existing verified supporters may vote until closure. Automatic opening at ten minutes normal time remaining, stays open through stoppage/full time until manager closes. Joint highest vote winners each receive full award; zero votes is valid. Manager award independent and mandatory before finalisation; manager can change selection before finalisation. Publish both awards together, no premature permanent awards. Hide totals before publication (implementation decision to review). Live and manual reporting both free; manual attendance timing unresolved. Notifications: kickoff eligible followers, voting opening verified eligible nonvoters, publication all followers; deduplicate. No continuous location history; client GPS spoofing remains a limitation. Future finances: shared team income/spending/balance visible to connected users, private individual fees and bank details, audited transactions.
 
+
+## Current voting and reporting decisions
+- All followers may vote regardless of player relationship; assistant managers eligible, managers and own-team players excluded. Verified email required by current implementation; name validation outstanding.
+- One vote per eligible account, verified attendance during live match, may leave after verification. Radius five miles (8047m); implementation requires accuracy <=100m, capture within 60s and no more than 5s future, distance plus accuracy within radius. Client location spoofing remains possible.
+- Voting opens automatically with ten minutes of normal time remaining, stays open through stoppage and full time until manager closes. No reopen. Manager award separate and mandatory for finalisation. Joint highest winners each receive full award; zero votes valid outcome. No individual totals or winner identities before publication under current implementation approach.
+- Kickoff notification to eligible followers; voting-open notification only verified eligible nonvoters; late arrivals while open; publication notification all followers. No manager manual sends. Deduplicate notifications.
+- Live and manual reporting free, same screen; manual has no clock, supports retrospective events without fake times. Manual attendance/voting unresolved; do not invent times. Full time distinct from finalisation.
+- Permanent awards only at publication; statistics link membership to global identity. Remove duplicate bottom events and Full Time label in completed report when integrating awards.
+- Child privacy review required before exposing full candidate names; test location flag restriction and rate limiting outstanding.
+
 ---
 
 # Historical reference — 20 December 2026 (superseded where conflicting)
